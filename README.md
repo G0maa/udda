@@ -21,3 +21,4 @@ Sign in as `admin@udda.local` / `Password1!`. A new Zitadel admin has no app rol
 - What the stack is, how it measures, known issues: [docs/personal-stack.md](docs/personal-stack.md)
 - Commands, layout, agent rules and skills: [.claude/CLAUDE.md](.claude/CLAUDE.md), also `AGENTS.md`
 - Reference feature: the `contacts` module (`server/features/contacts`, `app/features/contacts`)
+- Learn Udda by building a feature module yourself: [onboarding/README.md](onboarding/README.md)

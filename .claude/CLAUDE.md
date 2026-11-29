@@ -19,6 +19,7 @@ When proposing options (tooling, structure, naming, libraries, patterns), the **
 | `layers/platform` | `@udda/platform`: auth, oRPC handler, Drizzle/pg, pg-boss jobs, events, realtime, files, search, inbox, outbound. Reusable: imports nothing from the app |
 | `layers/ui` | Nuxt UI shell (dashboard layout, toasts, helpers) |
 | `layers/notifications` | `@udda/notifications`: a full feature layer (server + client), imports the platform by package name |
+| `onboarding/` | Quests for building a feature module by hand; `scripts/onboarding-start.mjs` opens them as issues |
 | `test/` | `e2e/` (built server), `fullstack/` (Playwright against compose), `integration/`, `support/` |
 
 ## Commands
