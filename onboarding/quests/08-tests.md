@@ -21,7 +21,7 @@ Cover todos at the level where each behaviour is cheapest to prove. Udda tests a
 - Tests share the dev database. Track what you create and delete it in `afterAll`, with random names.
 
 ## Done when
-- [ ] An e2e test of the todo API covers create, read, update, delete and one forbidden call with a limited user; `pnpm test:e2e` passes.
+- [ ] An e2e test of the todo API covers create, read, update, delete and one forbidden call with the limited user you seeded in quest 5; `pnpm test:e2e` passes.
 - [ ] A full-stack spec drives the todo page in a browser (create, edit, delete); `pnpm test:fullstack` passes locally.
 - [ ] Your tests leave no rows behind.
 - [ ] You can say, for each behaviour you tested, why that level was the right one.

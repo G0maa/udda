@@ -12,23 +12,23 @@ Expose your use cases as oRPC procedures and guard each one with `requirePermiss
 - `server/features/contacts/contact.router.ts`
 - `server/features/router.ts`
 - `layers/platform/server/lib/api/permissions.ts`
+- `server/features/users/user-resolver.ts`
 - `.claude/rules/server/procedure.md`
-- `db/seed/dev.sql`
 
 ## Hints
 - Register your router in `server/features/router.ts`, or the contract implementation exists but nothing serves it.
 - A new permission string grants nothing by itself. Roles keep their permissions in a column; read the rule on how existing roles get new ones, and how the seeded `Udda admin` role differs from a limited role.
-- Roles reach the app through Zitadel and the `user_role` table. Skim the README for the dev logins, and for the 403 a fresh Zitadel user gets on first login: it names the fix, so don't reinvent it.
+- Zitadel proves who you are; the app's own tables decide what you may do. The resolver reads `user_role` and `role.permissions`, not Zitadel roles. Skim the README for the dev logins, and for the 403 a fresh Zitadel user gets on first login: it names the fix.
+- For your own limited role and user, seed them like `Contact viewer` and `test-viewer` in `db/seed/dev.sql`, and add the user next to `USERS` in `test/support/env.ts`. Only the viewer fixture exists today.
 - Domain errors, not `createError`: the not-found error from your use cases already maps to a response.
 
 ## Done when
 - [ ] `server/features/<feature>/<feature>.router.ts` implements every todo contract procedure, each with `requirePermissions`, and is mounted in `server/features/router.ts`.
-- [ ] A migration (`pnpm db:generate`, then edit it) adds your permissions to the roles that should have them; `pnpm cli:dev migrate` applies it.
+- [ ] A migration adds your permissions to the roles that should have them (a custom SQL file from `pnpm exec drizzle-kit generate --custom --name <name>`, or in the table migration from quest 1); `pnpm cli:dev migrate` applies it.
 - [ ] You signed in through Zitadel and called a todo procedure with allowed and forbidden permissions, and saw the 403 for the forbidden one.
-- [ ] A test you wrote proves a user without `todo.create` gets 403 on create (an e2e case with a limited user, or an integration test on the middleware). Run it with `pnpm test:e2e` or `pnpm test:integration`.
+- [ ] A test you wrote proves a user without `todo.create` gets 403 on create (an e2e case with the limited user you seeded, or an integration test on the middleware). Run it with `pnpm test:e2e` or `pnpm test:integration`.
 
 ## Further reading
 - [oRPC: middleware](https://orpc.dev/docs/middleware)
-- [Zitadel: roles](https://zitadel.com/docs/guides/manage/console/roles)
-- [Zitadel: retrieve user roles](https://zitadel.com/docs/guides/integrate/retrieve-user-roles)
+- [Zitadel: OIDC endpoints and claims](https://zitadel.com/docs/apis/openidoauth/claims)
 - [OpenID Connect: how it works](https://openid.net/developers/how-connect-works/)
