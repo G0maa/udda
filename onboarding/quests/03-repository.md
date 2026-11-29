@@ -20,7 +20,7 @@ Write the data access for todos as plain functions over Drizzle, with no busines
 - Export the row and value types from the table so mappers and use cases share them.
 
 ## Done when
-- [ ] `server/features/<feature>/<feature>.repository.ts` has insert, find, list, update and soft-delete functions, each taking a `DrizzleExecutor`.
+- [ ] `server/features/<feature>/<feature>.repository.ts` has insert, find, update and soft-delete functions, each taking a `DrizzleExecutor`. The list query may live there or in its use-case folder, as the rules allow.
 - [ ] Every read and write ignores soft-deleted rows.
 - [ ] An integration test covers a soft-deleted todo staying invisible and not updatable.
 - [ ] `pnpm test:integration` passes with your test (it needs `docker compose up -d`).
