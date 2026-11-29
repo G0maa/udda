@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
 import { join, matchesGlob, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parseQuest, validateQuests } from '../../scripts/lib/quests.mjs'
 
 const RULES_DIR = '.claude/rules'
 const SKILLS_DIR = '.claude/skills'
@@ -26,7 +27,7 @@ const EXPECTED_SKILLS: string[] = ['full-stack-feature', 'local-env', 'resolve-n
 /** Rules whose pattern also lives in the notifications layer, so a glob must reach it. */
 const SHARED_PATTERN_RULES: string[] = ['server/procedure.md', 'server/use-case.md', 'server/jobs.md', 'app/data-fetching.md']
 
-const REPO_PATH = /`((?:app|server|layers|shared|db|test|scripts|docs|cli|i18n|\.claude)\/[^`\s]+)`/g
+const REPO_PATH = /`((?:app|server|layers|shared|db|test|scripts|docs|cli|i18n|onboarding|\.claude)\/[^`\s]+)`/g
 
 function read(path: string): string {
   return readFileSync(path, 'utf8')
@@ -123,9 +124,24 @@ describe('agent harness', () => {
   })
 
   it('names only repo paths that exist', () => {
-    const files = ['.claude/CLAUDE.md', ...markdownFiles(RULES_DIR), ...markdownFiles(SKILLS_DIR)]
+    const files = [
+      '.claude/CLAUDE.md',
+      'README.md',
+      'onboarding/README.md',
+      ...markdownFiles(RULES_DIR),
+      ...markdownFiles(SKILLS_DIR),
+      ...markdownFiles('onboarding/quests'),
+    ]
     const missing = files.flatMap(file => repoPaths(read(file)).filter(path => !existsSync(path)).map(path => `${file}: ${path}`))
     expect(missing).toEqual([])
+  })
+
+  it('keeps every onboarding quest well formed', () => {
+    const files = markdownFiles('onboarding/quests')
+    const quests = files.map(file => parseQuest(read(file), file))
+    expect(quests.filter(q => q.track === 'core')).toHaveLength(8)
+    expect(quests.filter(q => q.track === 'side')).toHaveLength(8)
+    expect(validateQuests(quests)).toEqual([])
   })
 
   it('gives every skill a SKILL.md with its name and a description', () => {
