@@ -18,6 +18,7 @@ export function parseQuest(markdown, file) {
     title: fields.title,
     track: fields.track,
     depends: parseList(fields.depends),
+    dependsDeclared: fields.depends !== undefined,
     body: match[2].trim(),
   }
   if (fields.order !== undefined && fields.order !== '') quest.order = Number(fields.order)
@@ -65,6 +66,7 @@ export function validateQuests(quests) {
     if (quest.track === 'side' && quest.order !== undefined) errors.push(`${quest.file}: side quest must not have an order`)
     if (quest.track === 'side' && quest.depends.length > 0) errors.push(`${quest.file}: side quest must not have depends`)
     if (quest.track === 'core') {
+      if (quest.dependsDeclared === false) errors.push(`${quest.file}: core quest needs a depends list (use [] for none)`)
       const unknown = quest.depends.filter(order => !coreOrders.has(order))
       if (unknown.length > 0) errors.push(`${quest.file}: depends on unknown core order ${unknown.join(', ')}`)
       const notEarlier = quest.depends.filter(order => coreOrders.has(order) && order >= quest.order)

@@ -4,6 +4,7 @@ export type Quest = {
   track: 'core' | 'side'
   order?: number
   depends: number[]
+  dependsDeclared?: boolean
   body: string
 }
 

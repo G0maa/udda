@@ -23,7 +23,8 @@ Expose your use cases as oRPC procedures and guard each one with `requirePermiss
 - Domain errors, not `createError`: the not-found error from your use cases already maps to a response.
 
 ## Done when
-- [ ] `server/features/<feature>/<feature>.router.ts` implements every todo contract procedure, each with `requirePermissions`, and is mounted in `server/features/router.ts`.
+- [ ] `server/features/<feature>/<feature>.router.ts` implements every todo contract procedure, each with `requirePermissions`, and is mounted in `server/features/router.ts`, with the contract registered in `shared/contract/index.ts`.
+- [ ] An e2e test you wrote fetches `/api/spec.json` and asserts your todo paths are in it, in the style of `test/e2e/api.test.ts`; run it with `pnpm test:e2e` (it builds the app).
 - [ ] A migration adds your permissions to the roles that should have them (a custom SQL file from `pnpm exec drizzle-kit generate --custom --name <name>`, or in the table migration from quest 1); `pnpm cli:dev migrate` applies it.
 - [ ] You signed in through Zitadel and called a todo procedure with allowed and forbidden permissions, and saw the 403 for the forbidden one.
 - [ ] A test you wrote proves a user without `todo.create` gets 403 on create (an e2e case with the limited user you seeded, or an integration test on the middleware). Run it with `pnpm test:e2e` or `pnpm test:integration`.

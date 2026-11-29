@@ -27,4 +27,4 @@ Push a todo change to every open browser tab without a reload. The server sends 
 
 ## Further reading
 - [MDN: using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)
-- [Redis: pub/sub](https://redis.io/docs/latest/develop/interact/pubsub/)
+- [PostgreSQL: NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html)

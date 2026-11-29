@@ -15,9 +15,15 @@ Each quest becomes an issue in your own repository. Make that repository from th
 node scripts/onboarding-start.mjs <you>/todos --create
 ```
 
-`--create` makes the repository from the `G0maa/udda` template (public; add `--private` for a private one) and then creates the issues. Without `--create`, the repository must already exist, from the template or as a fork: `node scripts/onboarding-start.mjs <you>/todos`.
+`--create` makes the repository from the `G0maa/udda` template (public; add `--private` for a private one) and then creates the issues. Then clone it, run the quick start in it and build your module there:
 
-Add `--dry-run` to print the issue titles without calling `gh`. It still needs the repository argument. Running the command again skips quests that already exist as issues, so it is safe to repeat after a failure.
+```bash
+gh repo clone <you>/todos
+```
+
+Without `--create`, the repository must already exist, from the template or as a fork: `node scripts/onboarding-start.mjs <you>/todos`. Forks have Issues turned off, so turn them on first with `gh repo edit <you>/todos --enable-issues`.
+
+Add `--dry-run` to print the issue titles without calling `gh`. It still needs the repository argument. Running the command again, with or without `--create`, skips a repository that already exists and quests that already exist as issues, so it is safe to repeat after a failure.
 
 ## How the quests work
 
@@ -28,4 +34,4 @@ Add `--dry-run` to print the issue titles without calling `gh`. It still needs t
 
 ## After onboarding
 
-A project started from the template can delete `onboarding/` and `scripts/onboarding-start.mjs`.
+A project started from the template can delete the kit. Remove `onboarding/`, `scripts/onboarding-start.mjs`, `scripts/lib/quests.mjs` with its `quests.d.mts` and `quests.test.ts`, the `onboarding/` row in `.claude/CLAUDE.md` and the onboarding line in the root `README.md`. Nothing else imports it.

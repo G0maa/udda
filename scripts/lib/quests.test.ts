@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { issueBody, issueTitle, missingSections, openQuests, parseArgs, parseQuest, sortQuests, validateQuests } from './quests.mjs'
 
@@ -47,6 +48,12 @@ describe('validateQuests', () => {
     expect(errors[0]).toContain('01.md')
     expect(errors[1]).toContain('02.md')
   })
+  it('rejects a core quest without a depends key', () => {
+    const noDepends = parseQuest(`---\ntitle: T\ntrack: core\norder: 1\n---\n${sections}\n`, 'nd.md')
+    const errors = validateQuests([noDepends])
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain('nd.md')
+  })
   it('rejects two side quests with the same title', () => {
     const errors = validateQuests([core(1), side('Dup'), side('Dup')])
     expect(errors).toHaveLength(1)
@@ -91,4 +98,12 @@ describe('parseArgs', () => {
   it.each([[[]], [['todos']], [['me/todos', '--force']], [['me/todos', '--private']]])('rejects %j', (argv) => {
     expect(() => parseArgs(argv)).toThrow('usage:')
   })
+})
+
+it('keeps every onboarding quest well formed', () => {
+  const dir = new URL('../../onboarding/quests/', import.meta.url)
+  const quests = readdirSync(dir).filter(file => file.endsWith('.md')).map(file => parseQuest(readFileSync(new URL(file, dir), 'utf8'), file))
+  expect(quests.filter(q => q.track === 'core')).toHaveLength(8)
+  expect(quests.filter(q => q.track === 'side')).toHaveLength(8)
+  expect(validateQuests(quests)).toEqual([])
 })

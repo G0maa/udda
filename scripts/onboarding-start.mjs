@@ -39,6 +39,16 @@ function loadQuests() {
   return { quests, errors: [...errors, ...validateQuests(quests)] }
 }
 
+function repoExists(repo) {
+  try {
+    gh(['api', `repos/${repo}`])
+    return true
+  }
+  catch {
+    return false
+  }
+}
+
 function waitForRepo(repo) {
   const deadline = Date.now() + READY_TIMEOUT_MS
   while (Date.now() < deadline) {
@@ -81,15 +91,20 @@ catch {
 const { repo } = options
 try {
   if (options.create) {
-    gh(['repo', 'create', repo, '--template', TEMPLATE_REPO, options.private ? '--private' : '--public'])
-    waitForRepo(repo)
+    if (repoExists(repo)) {
+      console.log(`${repo} already exists, skipping creation.`)
+    }
+    else {
+      gh(['repo', 'create', repo, '--template', TEMPLATE_REPO, options.private ? '--private' : '--public'])
+      waitForRepo(repo)
+    }
   }
   for (const [name, color] of LABELS) {
     gh(['label', 'create', name, '--repo', repo, '--force', '--color', color])
   }
 }
 catch (error) {
-  fail(String(error.stderr ?? error.message).trim())
+  fail(String(error.stderr || error.message).trim())
 }
 
 const realGh = {
@@ -111,5 +126,5 @@ try {
   console.log(`https://github.com/${repo}/issues`)
 }
 catch (error) {
-  fail(String(error.stderr ?? error.message).trim())
+  fail(String(error.stderr || error.message).trim())
 }
