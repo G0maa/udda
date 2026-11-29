@@ -19,7 +19,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['layers/**/*.test.ts', 'server/**/*.test.ts', 'db/**/*.test.ts', 'shared/**/*.test.ts', 'app/**/*.test.ts', 'test/harness/**/*.test.ts'],
+          include: ['layers/**/*.test.ts', 'server/**/*.test.ts', 'db/**/*.test.ts', 'shared/**/*.test.ts', 'app/**/*.test.ts', 'test/harness/**/*.test.ts', 'scripts/**/*.test.ts'],
           exclude: ['**/*.integration.test.ts', '**/*.int.test.ts', '**/node_modules/**', 'test/fixtures/**'],
         },
       },
