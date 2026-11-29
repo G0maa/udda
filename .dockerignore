@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+.git
+.env
+.env.docker
+test-results
+coverage
+.playwright-mcp
+backups

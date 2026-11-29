@@ -1,0 +1,12 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search",
+    "back": "Back",
+    "none": "None",
+    "saved": "Saved"
+  },
+  "error": { "generic": "Something went wrong" },
+  "nav": { "contacts": "Contacts" }
+}

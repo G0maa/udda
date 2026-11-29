@@ -1,0 +1,12 @@
+{
+  "common": {
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "search": "Zoeken",
+    "back": "Terug",
+    "none": "Geen",
+    "saved": "Opgeslagen"
+  },
+  "error": { "generic": "Er ging iets mis" },
+  "nav": { "contacts": "Contacten" }
+}

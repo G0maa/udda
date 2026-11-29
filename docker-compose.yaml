@@ -1,0 +1,222 @@
+# Fixed project name: volumes and containers do not depend on the folder name.
+name: udda
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - '55432:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: udda
+    volumes:
+      - postgres-udda:/var/lib/postgresql/data
+    # pg_isready over TCP: during the first init the entrypoint's temporary server listens on the socket only.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d udda']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '56379:6379'
+
+  minio:
+    # MinIO stopped publishing images in late 2025 (minio/minio and quay.io/minio/minio refuse
+    # pulls). pgsty/minio is the maintained community build of the same server.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: udda
+      MINIO_ROOT_PASSWORD: udda-password
+    ports:
+      - '59000:9000'
+      - '59001:9001'
+    volumes:
+      - minio-data-pgsty:/data
+
+  # One-shot: creates the bucket (the Bitnami image did this through MINIO_DEFAULT_BUCKETS).
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until mc alias set local http://minio:9000 udda udda-password >/dev/null 2>&1; do sleep 1; done
+        mc mb --ignore-existing local/udda
+    depends_on:
+      - minio
+
+  nats:
+    image: nats:2.15-alpine
+    # JetStream on, file storage, monitoring endpoint for the proof (/jsz).
+    command: ['-js', '-sd', '/data', '-m', '8222']
+    ports:
+      - '54222:4222'
+      - '58222:8222'
+    volumes:
+      - nats-data:/data
+
+  # Search. The image has neither curl nor wget, so no healthcheck: clients wait for /health.
+  typesense:
+    image: typesense/typesense:30.2
+    command: ['--data-dir', '/data', '--api-key', 'udda-typesense-key', '--enable-cors']
+    ports:
+      - '58108:8108'
+    volumes:
+      - typesense-data:/data
+
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v4.15.0
+    command: 'start-from-init --masterkey "MasterkeyNeedsToHave32Characters" --tlsMode disabled'
+    environment:
+      # One name for host and containers: the host resolves *.localhost to 127.0.0.1, containers
+      # reach the host through extra_hosts (host-gateway). Issuer, JWKS and OAuth URLs are then
+      # identical everywhere (zitadel:8080 gives "Instance not found").
+      ZITADEL_EXTERNALDOMAIN: zitadel.localhost
+      ZITADEL_EXTERNALPORT: 58080
+      ZITADEL_EXTERNALSECURE: 'false'
+      ZITADEL_DATABASE_POSTGRES_HOST: postgres
+      ZITADEL_DATABASE_POSTGRES_PORT: 5432
+      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: disable
+      ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME: postgres
+      ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD: password
+      ZITADEL_DATABASE_POSTGRES_ADMIN_SSL_MODE: disable
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin@udda.local
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_EMAIL_ADDRESS: admin@udda.local
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: Password1!
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: 'false'
+      # Machine user with IAM_OWNER; its PAT lets scripts/zitadel-setup.mjs configure the instance.
+      ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME: udda-setup
+      ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_NAME: Udda setup
+      ZITADEL_FIRSTINSTANCE_ORG_MACHINE_PAT_EXPIRATIONDATE: '2030-01-01T00:00:00Z'
+      ZITADEL_FIRSTINSTANCE_PATPATH: /zitadel-setup/admin.pat
+      # v4 defaults new instances to Login V2, which needs a separate login container.
+      # Keep the built-in (v1) login for local development.
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: 'false'
+    ports:
+      - '58080:8080'
+    volumes:
+      - ./docker/zitadel:/zitadel-setup
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web1:
+    image: udda:local
+    build: .
+    profiles: [app]
+    env_file: .env.docker
+    extra_hosts:
+      - 'zitadel.localhost:host-gateway'
+      - 'minio.localhost:host-gateway'
+    environment:
+      NUXT_ROLE: web
+      NUXT_REPLICA_NAME: web1
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      typesense:
+        condition: service_started
+
+  web2:
+    image: udda:local
+    profiles: [app]
+    env_file: .env.docker
+    extra_hosts:
+      - 'zitadel.localhost:host-gateway'
+      - 'minio.localhost:host-gateway'
+    environment:
+      NUXT_ROLE: web
+      NUXT_REPLICA_NAME: web2
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      typesense:
+        condition: service_started
+
+  migrate:
+    image: udda:local
+    profiles: [app, cron]
+    env_file: .env.docker
+    command: ['sh', '-c', 'node .output/cli.mjs migrate && node .output/cli.mjs seed']
+    # Also creates the Typesense collections and the outbound JetStream stream. `seed` loads the dev/test users.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      typesense:
+        condition: service_started
+      nats:
+        condition: service_started
+
+  worker:
+    image: udda:local
+    profiles: [app]
+    env_file: .env.docker
+    environment:
+      NUXT_ROLE: worker
+      NUXT_REPLICA_NAME: worker1
+      NUXT_EXPORTS_DELAY_BEFORE_COMMIT_MS: '${EXPORTS_DELAY_BEFORE_COMMIT_MS:-0}'
+    # pg-boss stops gracefully (waits for the active job, up to 20 s) on SIGTERM.
+    stop_grace_period: 30s
+    extra_hosts:
+      - 'zitadel.localhost:host-gateway'
+      - 'minio.localhost:host-gateway'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      typesense:
+        condition: service_started
+
+  consumer:
+    image: udda:local
+    profiles: [app]
+    env_file: .env.docker
+    environment:
+      NUXT_ROLE: consumer
+      NUXT_REPLICA_NAME: consumer1
+      NUXT_INBOUND_ACK_DELAY_MS: '${INBOUND_ACK_DELAY_MS:-0}'
+    # Drains the NATS connection on SIGTERM; the in-flight message finishes first.
+    stop_grace_period: 30s
+    extra_hosts:
+      - 'zitadel.localhost:host-gateway'
+      - 'minio.localhost:host-gateway'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      typesense:
+        condition: service_started
+      nats:
+        condition: service_started
+
+  # Stands in for the Kubernetes CronJob: `docker compose --profile cron run --rm cron-search-reindex`.
+  cron-search-reindex:
+    image: udda:local
+    profiles: [cron]
+    env_file: .env.docker
+    command: ['node', '.output/cli.mjs', 'enqueue', 'search.reindex', '{"collection":"contacts"}']
+    depends_on:
+      - postgres
+
+  proxy:
+    image: caddy:2-alpine
+    profiles: [app]
+    ports:
+      - '${PROXY_PORT:-3000}:80'
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - web1
+      - web2
+
+volumes:
+  postgres-udda:
+  minio-data-pgsty:
+  nats-data:
+  typesense-data:

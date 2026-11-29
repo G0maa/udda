@@ -1,0 +1,55 @@
+{
+  "name": "@udda/platform",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "main": "./nuxt.config.ts",
+  "files": [
+    "nuxt.config.ts",
+    "app",
+    "cli",
+    "server",
+    "shared",
+    "!**/*.test.ts"
+  ],
+  "peerDependencies": {
+    "@nats-io/jetstream": "^3.4.0",
+    "@nats-io/transport-node": "^3.4.0",
+    "@orpc/client": "1.16.2",
+    "@orpc/contract": "1.16.2",
+    "@orpc/openapi": "1.16.2",
+    "@orpc/openapi-client": "1.16.2",
+    "@orpc/server": "1.16.2",
+    "@orpc/zod": "1.16.2",
+    "aws4fetch": "^1.0.20",
+    "drizzle-orm": "^0.45.4",
+    "esbuild": "^0.28.2",
+    "hookable": "^5.5.3",
+    "ioredis": "^5.11.1",
+    "jose": "^6.2.15",
+    "nuxt": "^4.6.4",
+    "nuxt-auth-utils": "^0.6.2",
+    "pg": "^8.23.1",
+    "pg-boss": "^12.38.1",
+    "typesense": "3.2.0",
+    "unstorage": "^1.17.6",
+    "zod": "^4.6.7"
+  },
+  "peerDependenciesMeta": {
+    "@nats-io/jetstream": {
+      "optional": true
+    },
+    "@nats-io/transport-node": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "esbuild": {
+      "optional": true
+    },
+    "typesense": {
+      "optional": true
+    }
+  }
+}

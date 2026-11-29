@@ -1,0 +1,5 @@
+:80 {
+  reverse_proxy web1:3000 web2:3000 {
+    lb_policy round_robin
+  }
+}

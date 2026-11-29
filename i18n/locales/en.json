@@ -1,0 +1,66 @@
+{
+  "contacts": {
+    "title": "Contacts",
+    "search": "Search contacts",
+    "empty": "No contacts found",
+    "filter": {
+      "label": "Status filter",
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "fields": {
+      "name": "Name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "active": "Active",
+      "address": "Address",
+      "discount": "Discount",
+      "balance": "Balance",
+      "birthDate": "Birth date",
+      "file": "File",
+      "avatar": "Avatar"
+    },
+    "actions": {
+      "new": "New contact",
+      "edit": "Edit",
+      "delete": "Delete",
+      "open": "Actions for {name}"
+    },
+    "form": {
+      "createTitle": "New contact",
+      "updateTitle": "Edit contact",
+      "phoneHint": "International format, e.g. +32 470 12 34 56",
+      "dropFile": "Drop a file or click to choose",
+      "removeFile": "Remove {name}"
+    },
+    "delete": {
+      "title": "Delete contact",
+      "description": "Delete {name}? This cannot be undone."
+    },
+    "detail": {
+      "title": "Contact"
+    },
+    "toast": {
+      "created": "{name} created",
+      "updated": "{name} updated",
+      "deleted": "{name} deleted"
+    },
+    "export": {
+      "button": "Export",
+      "started": "Export started",
+      "ready": "Export ready, downloading",
+      "failed": "Export failed"
+    }
+  },
+  "auth": {
+    "signingIn": "Signing in…"
+  }
+}

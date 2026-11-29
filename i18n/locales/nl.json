@@ -1,0 +1,66 @@
+{
+  "contacts": {
+    "title": "Contacten",
+    "search": "Contacten zoeken",
+    "empty": "Geen contacten gevonden",
+    "filter": {
+      "label": "Statusfilter",
+      "all": "Alle",
+      "active": "Actief",
+      "inactive": "Inactief"
+    },
+    "status": {
+      "active": "Actief",
+      "inactive": "Inactief"
+    },
+    "fields": {
+      "name": "Naam",
+      "firstName": "Voornaam",
+      "lastName": "Achternaam",
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "status": "Status",
+      "active": "Actief",
+      "address": "Adres",
+      "discount": "Korting",
+      "balance": "Saldo",
+      "birthDate": "Geboortedatum",
+      "file": "Bestand",
+      "avatar": "Avatar"
+    },
+    "actions": {
+      "new": "Nieuw contact",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "open": "Acties voor {name}"
+    },
+    "form": {
+      "createTitle": "Nieuw contact",
+      "updateTitle": "Contact bewerken",
+      "phoneHint": "Internationaal formaat, bv. +32 470 12 34 56",
+      "dropFile": "Sleep een bestand of klik om te kiezen",
+      "removeFile": "{name} verwijderen"
+    },
+    "delete": {
+      "title": "Contact verwijderen",
+      "description": "{name} verwijderen? Dit kan niet ongedaan worden gemaakt."
+    },
+    "detail": {
+      "title": "Contact"
+    },
+    "toast": {
+      "created": "{name} aangemaakt",
+      "updated": "{name} bijgewerkt",
+      "deleted": "{name} verwijderd"
+    },
+    "export": {
+      "button": "Exporteren",
+      "started": "Export gestart",
+      "ready": "Export klaar, wordt gedownload",
+      "failed": "Export mislukt"
+    }
+  },
+  "auth": {
+    "signingIn": "Bezig met aanmelden…"
+  }
+}

@@ -1,0 +1,60 @@
+# Udda
+
+**Udda** (عُدّة, a craftsman's kit) is my stack for personal and freelance projects: **one Nuxt 4 app** (web, API for mobile clients, background workers and event consumers) on Nuxt built-ins and community packages only. What it is, how it measures and its known issues: `docs/personal-stack.md`. A `contacts` module (CRUD, search, uploads, CSV export, events in and out) is the reference implementation for new features.
+
+## Recommendations: lead with best practice, flag anti-patterns
+
+When proposing options (tooling, structure, naming, libraries, patterns), the **recommended** option is what is best practice in the Nuxt/Vue/Node ecosystem, not what is closest to existing code or easiest to write. Flag anti-patterns explicitly ("this is unusual in Nuxt; most projects do X because Y"). If asked to implement something that is clearly an anti-pattern, push back and explain why before doing it.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `app/` | Vue side: `pages/`, `layouts/`, `features/<feature>/` (queries, mutations, components), `composables/`, `middleware/`, `plugins/` |
+| `server/features/<feature>/` | Server side per feature: `<feature>.router.ts` (oRPC procedures), `use-cases/<verb>-<entity>/`, `<feature>.repository.ts`, `<feature>.events.ts`, `<feature>.errors.ts`, jobs, search |
+| `server/{events,jobs,plugins,api}/` | Event subscribers, job registry, Nitro plugins (inbound consumer), webhooks |
+| `shared/contract/` | oRPC contract (zod), read by server, client and the OpenAPI spec |
+| `db/drizzle/` | Drizzle schema and migrations; `db/seed/` holds dev and test data |
+| `cli/` | `cli.mjs` entry (migrate, enqueue) |
+| `layers/platform` | `@udda/platform`: auth, oRPC handler, Drizzle/pg, pg-boss jobs, events, realtime, files, search, inbox, outbound. Reusable: imports nothing from the app |
+| `layers/ui` | Nuxt UI shell (dashboard layout, toasts, helpers) |
+| `layers/notifications` | `@udda/notifications`: a full feature layer (server + client), imports the platform by package name |
+| `test/` | `e2e/` (built server), `fullstack/` (Playwright against compose), `integration/`, `support/` |
+
+## Commands
+
+```bash
+pnpm dev                 # nuxt dev
+pnpm build               # nuxt build + .output/cli.mjs
+pnpm lint                # @nuxt/eslint (stylistic rules, no Prettier); pnpm lint:fix
+pnpm typecheck           # nuxt typecheck (~15 s)
+pnpm test:unit           # *.test.ts
+pnpm test:integration    # *.integration.test.ts against real services, files run serially
+pnpm test:e2e            # builds the app; starts worker and consumer processes
+pnpm test:fullstack      # Playwright against the compose app profile
+pnpm db:generate         # drizzle-kit migration from db/drizzle/schema.ts
+pnpm cli:dev migrate     # apply migrations + pg-boss queues (dev); built: node .output/cli.mjs migrate
+pnpm cli:dev seed        # load db/seed/dev.sql (dev and test data)
+```
+
+## Stack conventions
+
+- Everything (web, API for mobile, workers, consumers) lives in this one Nuxt app, run in three roles (`NUXT_ROLE` web, worker, consumer). No separate API service.
+- Prefer Nuxt/Nitro built-ins, then community packages. No experimental Nitro features (e.g. `scheduledTasks`: crons are `cli.mjs enqueue` from a CronJob).
+- `layers/platform` must not import from the root app (`app/`, `server/`, `shared/`).
+- Multi-process problems must show up: test them with 2 web replicas, a worker and a consumer (the full-stack suite).
+- Migrations run through the CLI, never on app startup.
+
+## Rules and skills
+
+Path-scoped rules in `.claude/rules/` load when you touch matching files: `server/` (procedures, use cases, repositories, events, jobs, search), `db/`, `platform/`, `app/` (data fetching, pages and components), `tests.md`, plus the global `comments.md` and `git-workflow.md`. Each section is a WRONG/RIGHT example with its reason, taken from the contacts module. Skills in `.claude/skills/`: `full-stack-feature` (a new feature end to end), `local-env` (bring the stack up, known environment failures), `resolve-npm-vulnerabilities`. A Stop hook runs `pnpm lint` and `pnpm typecheck` after any turn that changed files. `test/harness/harness.test.ts` (unit suite) fails when a rule's globs match nothing or the harness names a path that no longer exists.
+
+## Local environment
+
+- Infrastructure: `docker compose up -d` (Postgres `55432`, Redis `56379`, Zitadel `http://zitadel.localhost:58080`, MinIO `http://minio.localhost:59000` (`pgsty/minio`; the one-shot `minio-init` creates the bucket), console `59001`, NATS `nats://localhost:54222` with JetStream, monitoring `http://localhost:58222`, Typesense `http://localhost:58108` (key `udda-typesense-key`)). Never `docker compose down -v` (wipes seeded data).
+- Zitadel is configured from code: `node scripts/zitadel-setup.mjs --write` (needs `docker/zitadel/admin.pat`, written on first init). Human login `admin@udda.local` / `Password1!`. A new Zitadel admin has no app role (403): after its first login run `INSERT INTO user_role (user_uuid, role_uuid) SELECT u.uuid, r.uuid FROM "user" u, role r WHERE u.email = 'admin@udda.local' AND r.name = 'Udda admin'` and delete its `udda:user-role.<uuid>` Redis key.
+- App replicas: `PROXY_PORT=3300 docker compose --profile app up -d --build` (migrate, web1, web2, worker, consumer, proxy). Copy `.env.docker.example` to `.env.docker` first. CronJob stand-in: `docker compose --profile cron run --rm cron-search-reindex`. For the full-stack suite add `EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000`. Stop the app services (`docker compose stop web1 web2 worker consumer proxy`) before `pnpm test:e2e`: they share the queues and the JetStream consumer.
+- Local built server: `PORT=3200 node --env-file=.env .output/server/index.mjs`; a worker next to it: `PORT=3201 NUXT_ROLE=worker node --env-file=.env .output/server/index.mjs`. Port 3100 is taken on the dev machine.
+- Outside-path proof for the platform layer: `node scripts/prove-outside-layer.mjs both` (ports 3210/3211).
+- NixOS dev machine: the firewall must trust the Docker bridges (`networking.firewall.trustedInterfaces = [ "docker0" "br-+" ]` in your NixOS configuration), else containers cannot reach `zitadel.localhost` / `minio.localhost` through `host-gateway`. Playwright's downloaded Chromium does not run: set `CHROMIUM_PATH=$(nix build --no-link --print-out-paths nixpkgs#chromium)/bin/chromium`.
+- Layers are pnpm workspace packages: `@udda/platform` (`layers/platform`) and `@udda/notifications` (`layers/notifications`).

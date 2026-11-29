@@ -1,0 +1,61 @@
+---
+paths:
+  - 'server/features/**/search/**/*.ts'
+  - 'layers/platform/server/lib/search/**/*.ts'
+  - 'server/features/**/view-*-index/**/*.ts'
+---
+
+# Search (Typesense)
+
+List endpoints read Typesense; detail, update and delete read Postgres. Postgres stays the
+source of truth and Typesense follows it through a sync job.
+
+## One collection definition and one collector per entity
+
+```ts
+// RIGHT — server/features/contacts/search/contact.collection.ts
+export const contactCollection = defineCollection<TypesenseContact>({
+  name: CONTACTS_COLLECTION,
+  fields: [
+    { name: 'isActive', type: 'bool', optional: true },
+    { name: 'name', type: 'string', sort: true, infix: true },
+    // …
+  ],
+})
+```
+
+The collector (`contact.collector.ts`) streams rows changed since a timestamp and the ids removed
+since then, and maps a row to a document (`toTypesenseContact`). Register the pair in
+`search.job-handlers.ts`.
+
+## Writes trigger a sync through the entity event, never a direct call
+
+```ts
+// WRONG — in a use case; lost on rollback, double on retry, slow inside the transaction
+await useSearchClient().collections('contacts').documents().upsert(document)
+
+// RIGHT — a subscriber enqueues the singleton sync job on the emitting transaction
+await enqueue(searchSyncJob, { collection: CONTACTS_COLLECTION }, { db: tx, startAfter: SEARCH_SYNC_DELAY_SECONDS })
+```
+
+## The list is eventually consistent
+
+A change shows up in the list about 3 s after its commit (2 s delay + the sync). UIs and tests
+must tolerate that: tests poll the list, mutations invalidate and refetch.
+
+## Keep the sync overlap
+
+Incremental sync reads rows with `updated_at >= lastSyncedAt - 60 s`
+(`layers/platform/server/lib/search/sync.ts`, `DEFAULT_SYNC_OVERLAP_MS`). Why: `updated_at` is
+written as `now()`, the transaction's **start** time; a transaction that started before a sync
+and committed after it would otherwise be skipped forever (`contact.sync.integration.test.ts`).
+
+## Reindex = new collection + alias swap
+
+`search.reindex` imports everything into `contacts_<timestamp>`, swaps the `contacts` alias and
+drops the old collection. Queries always use the alias name. While a reindex runs, the sync job
+skips (`search-sync.guard.ts`).
+
+## Integration tests use their own collection name
+
+`test_contacts_<random>` with cleanup in `afterAll`, so a test never touches the dev stack's index.

@@ -1,0 +1,62 @@
+---
+paths:
+  - 'server/features/**/*.repository.ts'
+  - 'layers/*/server/**/*.repository.ts'
+---
+
+# Repositories
+
+Data access as plain functions over Drizzle, one file per feature (`<feature>.repository.ts`) or
+per use case when only it needs the query. No business rules: use cases decide.
+
+## Take a `DrizzleExecutor` first
+
+```ts
+// WRONG — only works outside a transaction
+export async function findContact(uuid: string) {
+  return useDrizzle().select().from(contact).where(eq(contact.uuid, uuid))
+}
+
+// RIGHT — server/features/contacts/contact.repository.ts
+export async function findContact(db: DrizzleExecutor, uuid: string): Promise<ContactRow | null> {
+  const [row] = await db.select().from(contact).where(alive(uuid)).limit(1)
+  return row ?? null
+}
+```
+
+Why: `DrizzleExecutor` accepts the database or a transaction, so the same function serves a read
+endpoint and a write use case's transaction.
+
+## Filter soft-deleted rows on every read and write
+
+```ts
+const alive = (uuid: string) => and(eq(contact.uuid, uuid), isNull(contact.deletedAt))
+```
+
+Use the predicate in `find…`, `update…` and `softDelete…` alike. Why: an update that skips it
+resurrects a deleted contact's data; a find that skips it serves a 200 for a deleted contact.
+
+## Write timestamps as UTC wall time
+
+```ts
+// WRONG — cast with the session TimeZone, which the pool does not set
+updatedAt: sql`now()`
+
+// RIGHT
+const utcNow = sql`(now() at time zone 'utc')`
+await db.update(contact).set({ ...values, updatedAt: utcNow }).where(alive(uuid))
+```
+
+Why: the baseline columns are `timestamp without time zone` holding UTC. Note that `now()` is the
+transaction's start time, not its commit time (the search sync's overlap exists for this).
+
+## Return `null` or a boolean, never throw "not found"
+
+`find…` returns the row or `null`; a write returns whether a row changed
+(`rows.length === 1`). The use case turns that into `ContactNotFoundError`. Why: whether a missing
+row is an error depends on the caller (detail: 404; inbox replay: skip).
+
+## Return typed rows
+
+Export the row and value types from the table (`typeof contact.$inferSelect`,
+`Pick<typeof contact.$inferInsert, …>`) so mappers and use cases share them.

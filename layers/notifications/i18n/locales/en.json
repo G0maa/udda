@@ -1,0 +1,14 @@
+{
+  "notifications": {
+    "open": "Open notifications",
+    "title": "Notifications",
+    "empty": "No notifications",
+    "markAllAsRead": "Mark all as read",
+    "markAsRead": "Mark as read",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "loadMore": "Load more"
+  }
+}

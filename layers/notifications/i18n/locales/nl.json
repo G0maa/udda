@@ -1,0 +1,14 @@
+{
+  "notifications": {
+    "open": "Meldingen openen",
+    "title": "Meldingen",
+    "empty": "Geen meldingen",
+    "markAllAsRead": "Alles als gelezen markeren",
+    "markAsRead": "Als gelezen markeren",
+    "tabs": {
+      "all": "Alle",
+      "unread": "Ongelezen"
+    },
+    "loadMore": "Meer laden"
+  }
+}
