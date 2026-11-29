@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { issueBody, issueTitle, missingSections, openQuests, parseQuest, sortQuests, validateQuests } from './quests.mjs'
+import { issueBody, issueTitle, missingSections, openQuests, parseArgs, parseQuest, sortQuests, validateQuests } from './quests.mjs'
 
 const sections = '## Goal\ng\n\n## Look at\nl\n\n## Hints\nh\n\n## Done when\nd\n\n## Further reading\nf'
 const core = (order: number, depends: number[] = []) =>
@@ -41,6 +41,17 @@ describe('validateQuests', () => {
     const sideWithOrder = { ...side('U'), order: 4 }
     expect(validateQuests([core(1), core(1), core(2, [9]), noSections, sideWithOrder])).toHaveLength(4)
   })
+  it('rejects a core quest depending on itself or a later quest', () => {
+    const errors = validateQuests([core(1, [1]), core(2, [3]), core(3)])
+    expect(errors).toHaveLength(2)
+    expect(errors[0]).toContain('01.md')
+    expect(errors[1]).toContain('02.md')
+  })
+  it('rejects two side quests with the same title', () => {
+    const errors = validateQuests([core(1), side('Dup'), side('Dup')])
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain('side-Dup.md')
+  })
 })
 
 it('sorts core by order then side by title, and titles issues', () => {
@@ -69,5 +80,15 @@ describe('openQuests', () => {
     expect(result.skipped).toEqual(['Quest 01: Core 1', 'Quest 02: Core 2'])
     expect(gh.calls[0]!.body).toMatch(/Depends on #8$/)
     expect(gh.calls[1]!.body).toMatch(/Depends on #100$/)
+  })
+})
+
+describe('parseArgs', () => {
+  it('reads repo and flags', () => {
+    expect(parseArgs(['me/todos', '--create', '--private'])).toEqual({ repo: 'me/todos', create: true, private: true, dryRun: false })
+    expect(parseArgs(['me/todos', '--dry-run'])).toMatchObject({ dryRun: true, create: false })
+  })
+  it.each([[[]], [['todos']], [['me/todos', '--force']], [['me/todos', '--private']]])('rejects %j', (argv) => {
+    expect(() => parseArgs(argv)).toThrow('usage:')
   })
 })

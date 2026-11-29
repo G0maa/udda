@@ -20,3 +20,4 @@ export function sortQuests(quests: Quest[]): Quest[]
 export function issueTitle(quest: Quest): string
 export function issueBody(quest: Quest, issueByOrder: Map<number, number>, lastCoreIssue: number | undefined): string
 export function openQuests(quests: Quest[], gh: Gh): { created: string[], skipped: string[] }
+export function parseArgs(argv: string[]): { repo: string, create: boolean, private: boolean, dryRun: boolean }

@@ -54,12 +54,21 @@ export function validateQuests(quests) {
   for (const [order, files] of coreOrders) {
     if (files.length > 1) errors.push(`${files[0]}: duplicate core order ${order} (${files.join(', ')})`)
   }
+  const sideTitles = new Map()
+  for (const quest of quests.filter(q => q.track === 'side')) {
+    sideTitles.set(quest.title, [...(sideTitles.get(quest.title) ?? []), quest.file])
+  }
+  for (const [title, files] of sideTitles) {
+    if (files.length > 1) errors.push(`${files[0]}: duplicate side quest title "${title}" (${files.join(', ')})`)
+  }
   for (const quest of quests) {
     if (quest.track === 'side' && quest.order !== undefined) errors.push(`${quest.file}: side quest must not have an order`)
     if (quest.track === 'side' && quest.depends.length > 0) errors.push(`${quest.file}: side quest must not have depends`)
     if (quest.track === 'core') {
       const unknown = quest.depends.filter(order => !coreOrders.has(order))
       if (unknown.length > 0) errors.push(`${quest.file}: depends on unknown core order ${unknown.join(', ')}`)
+      const notEarlier = quest.depends.filter(order => coreOrders.has(order) && order >= quest.order)
+      if (notEarlier.length > 0) errors.push(`${quest.file}: depends on core order ${notEarlier.join(', ')}, which is not earlier than its own order ${quest.order}`)
     }
     const missing = missingSections(quest.body)
     if (missing.length > 0) errors.push(`${quest.file}: missing sections ${missing.join(', ')}`)
@@ -109,4 +118,19 @@ export function openQuests(quests, gh) {
     }
   }
   return { created, skipped }
+}
+
+const USAGE = 'usage: node scripts/onboarding-start.mjs <owner/repo> [--create] [--private] [--dry-run]'
+
+export function parseArgs(argv) {
+  const options = { repo: '', create: false, private: false, dryRun: false }
+  for (const arg of argv) {
+    if (arg === '--create') options.create = true
+    else if (arg === '--private') options.private = true
+    else if (arg === '--dry-run') options.dryRun = true
+    else if (arg.startsWith('-') || options.repo !== '') throw new Error(USAGE)
+    else options.repo = arg
+  }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(options.repo) || (options.private && !options.create)) throw new Error(USAGE)
+  return options
 }
