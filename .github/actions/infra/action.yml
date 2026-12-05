@@ -7,6 +7,9 @@ inputs:
 runs:
   using: composite
   steps:
+    # The compose host ports (5xxxx) sit in Linux's ephemeral range; an outgoing connection took 58222 once.
+    - run: sudo sysctl -w net.ipv4.ip_local_port_range='32768 49999'
+      shell: bash
     - run: echo '127.0.0.1 zitadel.localhost minio.localhost' | sudo tee -a /etc/hosts
       shell: bash
     # The Zitadel container writes admin.pat into the bind-mounted directory as a non-root user.
