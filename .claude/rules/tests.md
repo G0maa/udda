@@ -22,7 +22,7 @@ no longer exist:
 
 ```bash
 # WRONG — an e2e file named *.test.ts lands in the unit project and tries to build the app
-server/features/contacts/tests/contacts.e2e.ts
+server/features/contacts/tests/contacts.test.ts
 
 # RIGHT — the suffix is the whole routing rule
 server/features/contacts/tests/contacts.e2e.test.ts
