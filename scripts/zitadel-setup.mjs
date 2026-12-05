@@ -60,11 +60,15 @@ async function ensureOidcApp(projectId, name, config) {
   return existing.oidcConfig.clientId
 }
 
-async function ensureMachineUser(userName) {
+async function findUserId(userName) {
   const { result = [] } = await api('POST', '/management/v1/users/_search', {
     queries: [{ userNameQuery: { userName, method: 'TEXT_QUERY_METHOD_EQUALS' } }],
   })
-  const userId = result[0]?.id
+  return result[0]?.id
+}
+
+async function ensureMachineUser(userName) {
+  const userId = await findUserId(userName)
     ?? (await api('POST', '/management/v1/users/machine', { userName, name: userName, accessTokenType: 'ACCESS_TOKEN_TYPE_JWT' })).userId
 
   // Regenerated on every run: a client secret is only readable when it is created.
@@ -101,6 +105,12 @@ const spaClientId = await ensureOidcApp(projectId, 'udda-spa', {
 })
 const machine = await ensureMachineUser('udda-mobile-client')
 
+const devAdminUserId = await findUserId('admin@udda.local')
+
+if (!devAdminUserId) {
+  throw new Error('Zitadel user admin@udda.local not found: Zitadel has not finished its first init, retry in a minute')
+}
+
 const values = {
   NUXT_AUTH_ISSUER: ZITADEL,
   NUXT_AUTH_AUDIENCE: projectId,
@@ -112,6 +122,7 @@ const values = {
   NUXT_PUBLIC_OIDC_CLIENT_ID: spaClientId,
   UDDA_MOBILE_CLIENT_ID: machine.clientId,
   UDDA_MOBILE_CLIENT_SECRET: machine.clientSecret,
+  UDDA_DEV_ADMIN_USER_ID: devAdminUserId,
 }
 
 for (const [key, value] of Object.entries(values)) {

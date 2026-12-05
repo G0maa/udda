@@ -21,3 +21,14 @@ SELECT u.uuid, r.uuid
 FROM public."user" u, public.role r
 WHERE u.user_id = 'test-viewer' AND r.name = 'Contact viewer'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO public."user" (user_id, email, first_name, last_name)
+SELECT current_setting('udda.dev_admin_user_id', true), 'admin@udda.local', 'Udda', 'Admin'
+WHERE NULLIF(current_setting('udda.dev_admin_user_id', true), '') IS NOT NULL
+ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id;
+
+INSERT INTO public.user_role (user_uuid, role_uuid)
+SELECT u.uuid, r.uuid
+FROM public."user" u, public.role r
+WHERE u.email = 'admin@udda.local' AND r.name = 'Udda admin'
+ON CONFLICT DO NOTHING;
