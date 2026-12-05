@@ -2,8 +2,7 @@
 import { notificationJobs } from '@udda/notifications/server/jobs'
 import { outboundPublishJob } from '../../layers/platform/server/lib/outbound/outbound-publish.job'
 import { searchJobs } from '../features/search/search.jobs'
-import { exportContactsJob } from '../features/exports/use-cases/export-contacts/export-contacts.job'
-import { failContactExportJob } from '../features/exports/use-cases/fail-contact-export/fail-contact-export.job'
-import { processInboundEventJob } from '../features/inbound/use-cases/process-inbound-event/process-inbound-event.job'
+import { exportJobs } from '../features/exports/exports.jobs'
+import { inboundJobs } from '../features/inbound/inbound.jobs'
 
-export const jobs = [...searchJobs, exportContactsJob, failContactExportJob, outboundPublishJob, processInboundEventJob, ...notificationJobs] as const
+export const jobs = [...searchJobs, ...exportJobs, outboundPublishJob, ...inboundJobs, ...notificationJobs] as const

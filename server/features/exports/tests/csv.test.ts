@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toCsv } from './csv'
+import { toCsv } from '../csv'
 
 describe('toCsv', () => {
   it('writes a header and quotes fields that need it', () => {

@@ -1,8 +1,8 @@
 import pg from 'pg'
 import { createStorage } from 'unstorage'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createAuthCaches } from './auth-caches'
-import { createUserResolver } from './user-resolver'
+import { createAuthCaches } from '../auth-caches'
+import { createUserResolver } from '../user-resolver'
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? 'postgres://postgres:password@localhost:55432/udda',

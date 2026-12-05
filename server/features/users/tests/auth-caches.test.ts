@@ -1,6 +1,6 @@
 import { createStorage } from 'unstorage'
 import { describe, expect, it, vi } from 'vitest'
-import { createRoleCache, createUserRoleCache } from './auth-caches'
+import { createRoleCache, createUserRoleCache } from '../auth-caches'
 
 describe('createUserRoleCache', () => {
   it('loads the role UUIDs once, then serves them from the cache until cleared', async () => {
