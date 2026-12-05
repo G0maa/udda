@@ -1,5 +1,5 @@
 import { notificationJobHandlers } from '@udda/notifications/server/job-handlers'
-import { outboundPublishJobHandler } from '../features/contacts/integration/outbound-publish.job-handler'
+import { outboundPublishJobHandler } from '~~/layers/platform/server/lib/outbound/outbound-publish.job-handler'
 import { searchRebuildJobHandler, searchSyncJobHandler } from '../features/contacts/search/search.job-handlers'
 import { exportContactsJobHandler } from '../features/exports/use-cases/export-contacts/export-contacts.job-handler'
 import { failContactExportJobHandler } from '../features/exports/use-cases/fail-contact-export/fail-contact-export.job-handler'
