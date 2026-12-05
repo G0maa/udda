@@ -2,11 +2,11 @@ import { $fetch, fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ContactDetailDto } from '#shared/contract/contact'
-import { deleteContacts } from '../support/contacts'
-import { TEST_DATABASE_URL, USERS } from '../support/env'
-import { PNG_1PX } from '../support/png'
-import { configureTestEnv } from './fixtures'
-import { setupApp } from './setup-app'
+import { deleteContacts } from '~~/test/support/contacts'
+import { TEST_DATABASE_URL, USERS } from '~~/test/support/env'
+import { PNG_1PX } from '~~/test/support/png'
+import { configureTestEnv } from '~~/test/e2e/fixtures'
+import { setupApp } from '~~/test/e2e/setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
@@ -128,7 +128,7 @@ describe('contacts', () => {
 
   it('logs created, updated and deleted events in order', async () => {
     const uuid = await createContact({ ...emptyContact, firstName: 'Events' })
-    await $fetch(`/api/v1/contacts/${uuid}`, { method: 'PUT', headers, body: { ...emptyContact, firstName: 'Events', isActive: true } })
+    await $fetch<unknown>(`/api/v1/contacts/${uuid}`, { method: 'PUT', headers, body: { ...emptyContact, firstName: 'Events', isActive: true } })
     await $fetch(`/api/v1/contacts/${uuid}`, { method: 'DELETE', headers })
 
     const { rows } = await pool.query('SELECT type, subject_type, user_uuid FROM domain_event_log WHERE subject_id = $1 ORDER BY created_at', [uuid])
@@ -181,7 +181,7 @@ describe('contact files', () => {
     const avatarUuid = await uploadedFile('me.png', 'image/png')
     const uuid = await createContact({ ...emptyContact, firstName: 'Clear', avatarUuid })
 
-    await $fetch(`/api/v1/contacts/${uuid}`, { method: 'PUT', headers, body: { ...emptyContact, firstName: 'Clear', isActive: true, avatarUuid: null, fileUuid: null } })
-    expect(await $fetch(`/api/v1/contacts/${uuid}`, { headers })).toMatchObject({ file: null, avatar: null })
+    await $fetch<unknown>(`/api/v1/contacts/${uuid}`, { method: 'PUT', headers, body: { ...emptyContact, firstName: 'Clear', isActive: true, avatarUuid: null, fileUuid: null } })
+    expect(await $fetch<ContactDetailDto>(`/api/v1/contacts/${uuid}`, { headers })).toMatchObject({ file: null, avatar: null })
   })
 })

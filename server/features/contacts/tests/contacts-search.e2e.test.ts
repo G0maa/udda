@@ -6,15 +6,15 @@ import { $fetch, url } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ContactIndexItemDto } from '#shared/contract/contact'
-import { deleteContacts, searchClient } from '../support/contacts'
-import { TEST_DATABASE_URL, USERS } from '../support/env'
-import { nextEvent, readSse } from '../support/sse'
-import { configureTestEnv, loginWithCookie } from './fixtures'
-import { startWorkerProcess } from './role-process'
-import { setupApp } from './setup-app'
+import { deleteContacts, searchClient } from '~~/test/support/contacts'
+import { TEST_DATABASE_URL, USERS } from '~~/test/support/env'
+import { nextEvent, readSse } from '~~/test/support/sse'
+import { configureTestEnv, loginWithCookie } from '~~/test/e2e/fixtures'
+import { startWorkerProcess } from '~~/test/e2e/role-process'
+import { setupApp } from '~~/test/e2e/setup-app'
 
 const run = promisify(execFile)
-const root = fileURLToPath(new URL('../..', import.meta.url))
+const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const created: string[] = []

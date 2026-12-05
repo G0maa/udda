@@ -1,10 +1,12 @@
 import { $fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { TEST_DATABASE_URL, USERS } from '../support/env'
-import { PNG_1PX } from '../support/png'
-import { configureTestEnv } from './fixtures'
-import { setupApp } from './setup-app'
+import { TEST_DATABASE_URL, USERS } from '~~/test/support/env'
+import { PNG_1PX } from '~~/test/support/png'
+import { configureTestEnv } from '~~/test/e2e/fixtures'
+import { setupApp } from '~~/test/e2e/setup-app'
+
+interface ApiError { status: number, data: { errors: [{ code: string }, ...{ code: string }[]] } }
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
@@ -66,7 +68,7 @@ describe('files', () => {
     const unknown = '00000000-0000-4000-8000-000000000000'
 
     for (const path of [`/api/v2/files/${unknown}/confirm-upload`, `/api/v1/files/${unknown}/download`]) {
-      const error = await $fetch(path, { method: 'POST', headers, body: { blurHash: null } }).catch(caught => caught)
+      const error = await $fetch<never>(path, { method: 'POST', headers, body: { blurHash: null } }).catch((caught: ApiError) => caught)
       expect(error.status).toBe(404)
       expect(error.data.errors[0].code).toBe('file_not_found')
     }
@@ -78,7 +80,7 @@ describe('files', () => {
   })
 
   it('rejects a type outside the allowed list', async () => {
-    const error = await $fetch('/api/v1/files', { method: 'POST', headers, body: { name: 'x.svg', mimeType: 'image/svg+xml' } }).catch(caught => caught)
+    const error = await $fetch<never>('/api/v1/files', { method: 'POST', headers, body: { name: 'x.svg', mimeType: 'image/svg+xml' } }).catch((caught: ApiError) => caught)
     expect(error.status).toBe(400)
   })
 })
