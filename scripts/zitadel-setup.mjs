@@ -2,7 +2,7 @@
 // Configures the local Zitadel instance from code: the "udda" project, the web app (cookie
 // variant, PKCE), the SPA app (bearer variant) and a machine user for real bearer tokens.
 // Idempotent. Authenticates with the first-instance machine user's PAT (docker/zitadel/admin.pat).
-// Usage: node scripts/zitadel-setup.mjs [--write]   (--write updates .env and .env.docker in place)
+// Usage: node scripts/zitadel-setup.mjs [--write]   (--write updates .env in place)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const ZITADEL = process.env.ZITADEL_URL ?? 'http://zitadel.localhost:58080'
@@ -130,7 +130,7 @@ for (const [key, value] of Object.entries(values)) {
 }
 
 if (process.argv.includes('--write')) {
-  for (const file of ['.env', '.env.docker']) {
+  for (const file of ['.env']) {
     console.log(`${file}: ${upsertEnv(file, values) ? 'updated' : 'not found, skipped'}`)
   }
 }

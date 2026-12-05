@@ -4,7 +4,6 @@ node_modules
 .data
 dist
 .env
-.env.docker
 coverage
 test-results
 .playwright-mcp

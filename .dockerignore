@@ -3,7 +3,6 @@ node_modules
 .output
 .git
 .env
-.env.docker
 test-results
 coverage
 .playwright-mcp
