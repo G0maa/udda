@@ -2,7 +2,7 @@ import type { QueuePolicy } from 'pg-boss'
 import type { z } from 'zod'
 
 export interface JobQueueOptions {
-  /** `stately`: per singleton key at most one job per state (one queued, one running). With `standard`, singletonKey does nothing. */
+  /** `stately`: per singleton key at most one job per state (one queued, one running); `exclusive`: one job per key until it completes. With `standard`, singletonKey does nothing. */
   policy?: QueuePolicy
   retryLimit?: number
   retryDelay?: number

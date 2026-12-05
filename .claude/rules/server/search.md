@@ -52,7 +52,7 @@ and committed after it would otherwise be skipped forever (`contact.sync.integra
 
 ## Reindex = new collection + alias swap
 
-`search.reindex` imports everything into `contacts_<timestamp>`, swaps the `contacts` alias and
+`search.rebuild` imports everything into `contacts_<timestamp>`, swaps the `contacts` alias and
 drops the old collection. Queries always use the alias name. While a reindex runs, the sync job
 skips (`search-sync.guard.ts`).
 

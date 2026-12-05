@@ -208,13 +208,13 @@ services:
       nats:
         condition: service_started
 
-  # Stands in for the Kubernetes CronJob: `docker compose --profile cron run --rm cron-search-reindex`.
-  cron-search-reindex:
+  # Stands in for the Kubernetes CronJob: `docker compose --profile cron run --rm cron-search-rebuild`.
+  cron-search-rebuild:
     image: udda:local
     profiles: [cron]
     env_file: .env
     environment: *app-env
-    command: ['node', '.output/cli.mjs', 'enqueue', 'search.reindex', '{"collection":"contacts"}']
+    command: ['node', '.output/cli.mjs', 'enqueue', 'search.rebuild', '{"collection":"contacts"}']
     depends_on:
       - postgres
 

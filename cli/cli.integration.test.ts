@@ -25,8 +25,8 @@ async function cli(...args: string[]): Promise<string> {
   return stdout
 }
 
-// The CronJob stand-in `cron-search-reindex`.
-const CRON_JOB = 'search.reindex'
+// The CronJob stand-in `cron-search-rebuild`.
+const CRON_JOB = 'search.rebuild'
 const CRON_DATA = '{"collection":"contacts"}'
 
 async function cronJobs(): Promise<number> {
@@ -64,6 +64,13 @@ describe('cli', () => {
 
     expect(outputs.filter(output => output.includes('enqueued'))).toHaveLength(1)
     expect(outputs.filter(output => output.includes('skipped'))).toHaveLength(1)
+    expect(await cronJobs()).toBe(1)
+  }, 60_000)
+
+  it('skips the CronJob job while the previous run is still active', async () => {
+    await pool.query(`UPDATE boss.job SET state = 'active', started_on = now() WHERE name = $1`, [CRON_JOB])
+
+    expect(await cli('enqueue', CRON_JOB, CRON_DATA)).toContain('skipped')
     expect(await cronJobs()).toBe(1)
   }, 60_000)
 
