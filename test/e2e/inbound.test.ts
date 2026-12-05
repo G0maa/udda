@@ -23,11 +23,23 @@ let consumer: Awaited<ReturnType<typeof startRoleProcess>>
 let nc: NatsConnection
 const contacts: string[] = []
 
+async function purgePartnerEvents(jsm: Awaited<ReturnType<typeof jetstreamManager>>): Promise<void> {
+  try {
+    await jsm.streams.info('PARTNER_EVENTS')
+  }
+  catch {
+    return
+  }
+  await jsm.streams.purge('PARTNER_EVENTS')
+}
+
 beforeAll(async () => {
-  worker = await startWorkerProcess()
-  consumer = await startRoleProcess('consumer')
   nc = await connect({ servers: process.env.NUXT_NATS_URL ?? 'nats://localhost:54222' })
   const jsm = await jetstreamManager(nc)
+  // An interrupted run leaves unacked broker messages that the consumer would redeliver mid-test.
+  await purgePartnerEvents(jsm)
+  worker = await startWorkerProcess()
+  consumer = await startRoleProcess('consumer')
   const deadline = Date.now() + 30_000
 
   // The consumer creates the stream and its durable consumer at startup.
