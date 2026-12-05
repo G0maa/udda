@@ -4,7 +4,7 @@ import { presignFile } from '../../../files/file-presigner'
 import { findFiles } from '../../../files/file.repository'
 import { ContactNotFoundError } from '../../contact.errors'
 import { toContactDetailDto } from '../../contact.mappers'
-import { findContact } from '../../contact.repository'
+import { findContact } from './view-contact-detail.repository'
 
 export async function viewContactDetail(db: DrizzleExecutor, uuid: string): Promise<ContactDetailDto> {
   const row = await findContact(db, uuid)

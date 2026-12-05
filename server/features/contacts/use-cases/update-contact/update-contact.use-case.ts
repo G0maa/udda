@@ -7,7 +7,7 @@ import { confirmedFileExists } from '../../../files/file.repository'
 import { ContactNotFoundError } from '../../contact.errors'
 import { contactUpdated } from '../../contact.events'
 import { toContactValues } from '../../contact.mappers'
-import { updateContactRow } from '../../contact.repository'
+import { updateContactRow } from './update-contact.repository'
 
 export async function updateContact(db: DrizzleDb, uuid: string, input: z.output<typeof ContactUpdateSchema>, actorUuid: string): Promise<void> {
   for (const fileUuid of [input.fileUuid, input.avatarUuid]) {

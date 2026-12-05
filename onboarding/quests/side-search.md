@@ -15,7 +15,7 @@ Make todos searchable with Typesense. List endpoints read the search index, whil
 
 ## Hints
 - You need a collection definition, a collector that maps a row to a document and reports removed ids, and the registration of the pair.
-- Sync is triggered from your todo events. Check where the contacts subscriber enqueues, and why it passes the transaction and a delay (`contact.sync.integration.test.ts` reproduces the race).
+- Sync is triggered from your todo events. Check where the contacts subscriber enqueues, and why it passes the transaction and a delay (`server/features/contacts/search/tests/contact.sync.integration.test.ts` reproduces the race).
 - `migrate` creates the Typesense collections from `searchCollectionsStep([...])` in `cli/index.ts`. Add your collection there, or it will not exist after `migrate`.
 - Find what `docker compose --profile cron run --rm cron-search-rebuild` runs (see `docker-compose.yaml`). The reindex job takes a `{"collection": ...}` payload; add the same service for todos.
 

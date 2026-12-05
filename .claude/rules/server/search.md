@@ -48,7 +48,7 @@ must tolerate that: tests poll the list, mutations invalidate and refetch.
 Incremental sync reads rows with `updated_at >= lastSyncedAt - 60 s`
 (`layers/platform/server/lib/search/sync.ts`, `DEFAULT_SYNC_OVERLAP_MS`). Why: `updated_at` is
 written as `now()`, the transaction's **start** time; a transaction that started before a sync
-and committed after it would otherwise be skipped forever (`contact.sync.integration.test.ts`).
+and committed after it would otherwise be skipped forever (`server/features/contacts/search/tests/contact.sync.integration.test.ts`).
 
 ## Reindex = new collection + alias swap
 

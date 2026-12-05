@@ -46,7 +46,7 @@ suites a change can break keeps a task loop in seconds, and CI still runs everyt
 // WRONG — the test proves the mock
 vi.mock('../contact.repository', () => ({ insertContact: vi.fn().mockResolvedValue('uuid') }))
 
-// RIGHT — server/features/contacts/contact.repository.integration.test.ts uses a real pool
+// RIGHT — server/features/contacts/tests/contact.repository.integration.test.ts uses a real pool
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? 'postgres://postgres:password@localhost:55432/udda' })
 ```
 
@@ -56,7 +56,7 @@ replaces. Stub only what you don't run: a third party without a local container.
 ## Red first
 
 Write the test, run it, watch it fail for the reason you expect, then write the code. A bug fix
-starts with a test that reproduces it (`contact.sync.integration.test.ts` reproduces the sync race
+starts with a test that reproduces it (`server/features/contacts/search/tests/contact.sync.integration.test.ts` reproduces the sync race
 with an uncommitted writer transaction).
 
 ## Clean up what the test created

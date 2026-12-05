@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
 import type { ContactCreateSchema } from '#shared/contract/contact'
-import { toContactDetailDto, toContactValues } from './contact.mappers'
-import type { FileRow } from '../files/file.repository'
-import type { ContactRow } from './contact.repository'
+import { toContactDetailDto, toContactValues } from '../contact.mappers'
+import type { FileRow } from '../../files/file.repository'
+import type { ContactRow } from '../contact.repository'
 
 const emptyInput: z.output<typeof ContactCreateSchema> = {
   firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null,

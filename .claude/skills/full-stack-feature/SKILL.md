@@ -24,7 +24,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 
 3. **Repository:** `server/features/<feature>/<entity>.repository.ts`, functions over
    `DrizzleExecutor`, soft delete through `alive()`, `utcNow`. Integration test next to it.
-   Reference: `server/features/contacts/contact.repository.ts`.
+   Reference: `server/features/contacts/contact.repository.ts`, `server/db/utc-now.ts`.
    Rule: `.claude/rules/server/repository.md`.
 
 4. **Errors and mappers:** `<entity>.errors.ts` (subclasses of the platform's `NotFoundApiError` …),

@@ -10,7 +10,7 @@ Write the data access for todos as plain functions over Drizzle, with no busines
 
 ## Look at
 - `server/features/contacts/contact.repository.ts`
-- `server/features/contacts/contact.repository.integration.test.ts`
+- `server/features/contacts/tests/contact.repository.integration.test.ts`
 - `.claude/rules/server/repository.md`
 
 ## Hints

@@ -17,7 +17,7 @@ export async function findContact(uuid: string) {
   return useDrizzle().select().from(contact).where(eq(contact.uuid, uuid))
 }
 
-// RIGHT — server/features/contacts/contact.repository.ts
+// RIGHT — server/features/contacts/use-cases/view-contact-detail/view-contact-detail.repository.ts
 export async function findContact(db: DrizzleExecutor, uuid: string): Promise<ContactRow | null> {
   const [row] = await db.select().from(contact).where(alive(uuid)).limit(1)
   return row ?? null
@@ -42,8 +42,8 @@ resurrects a deleted contact's data; a find that skips it serves a 200 for a del
 // WRONG — cast with the session TimeZone, which the pool does not set
 updatedAt: sql`now()`
 
-// RIGHT
-const utcNow = sql`(now() at time zone 'utc')`
+// RIGHT — utcNow from server/db/utc-now.ts
+import { utcNow } from '../../../../db/utc-now'
 await db.update(contact).set({ ...values, updatedAt: utcNow }).where(alive(uuid))
 ```
 
