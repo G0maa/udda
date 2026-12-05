@@ -69,5 +69,5 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm test:e2e
 ```
 
-all pass (stop the compose app services before e2e), and the feature works in `pnpm dev`
+all pass (stop the compose app services before e2e), the PR's CI run (which adds the full-stack suite) is green, and the feature works in `pnpm dev`
 signed in as `admin@udda.local`.

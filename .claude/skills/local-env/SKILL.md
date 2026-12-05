@@ -35,10 +35,14 @@ tests after a database reset. On a machine that still has the old `postgres-data
 
 ## App replicas and the full-stack suite
 
-The suite's home is CI (`.github/workflows/ci.yml`, job `fullstack`); locally, only when you must:
+The suite's home is CI (`.github/workflows/ci.yml`, job `fullstack`); locally, only when
+multi-process behaviour changes (`.claude/rules/tests.md`). The image packages the host build
+(`prebuilt` target), as CI does; don't `--build` the app in Docker:
 
 ```bash
-PROXY_PORT=3300 EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000 docker compose --profile app up -d --build
+pnpm build
+docker build --target prebuilt --build-context output=.output -t udda:local .
+PROXY_PORT=3300 EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000 docker compose --profile app up -d --no-build
 pnpm test:fullstack
 docker compose stop web1 web2 worker consumer proxy    # before pnpm test:e2e
 ```
