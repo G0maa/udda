@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toTypesenseContact } from './contact.collector'
+import { toTypesenseContact } from '../contact.collector'
 
 const base = { uuid: 'c-1', firstName: null, lastName: null, email: null, phone: null, isActive: true, address: null }
 

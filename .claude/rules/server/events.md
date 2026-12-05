@@ -56,7 +56,7 @@ change that rolled back. Topics live in `shared/realtime/topics.ts`.
 ## Events to other services: the `outbound.publish` job
 
 Never publish to NATS from a use case or subscriber. Enqueue `outboundPublishJob` on `tx` with a
-CloudEvent whose `id` is fixed at enqueue time (`contact-integration.subscriber.ts`). The worker
+CloudEvent whose `id` is fixed at enqueue time (`publish-contact-events.subscriber.ts`). The worker
 publishes with `Nats-Msg-Id` = that id, so a retry is dropped by JetStream's duplicate window
 (2 minutes, set on the stream). A retry after the window publishes twice: consumers must be
 idempotent on the CloudEvent id.

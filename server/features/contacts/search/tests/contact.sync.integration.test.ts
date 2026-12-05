@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
-import { toSqlExecutor } from '../../../../layers/platform/server/lib/drizzle'
-import { createSearchClient } from '../../../../layers/platform/server/lib/search/client'
-import { syncCollection } from '../../../../layers/platform/server/lib/search/sync'
-import { insertContact } from '../contact.repository'
-import { contactCollection, type TypesenseContact } from './contact.collection'
-import { contactCollector } from './contact.collector'
+import { toSqlExecutor } from '../../../../../layers/platform/server/lib/drizzle'
+import { createSearchClient } from '../../../../../layers/platform/server/lib/search/client'
+import { syncCollection } from '../../../../../layers/platform/server/lib/search/sync'
+import { insertContact } from '../../contact.repository'
+import { contactCollection, type TypesenseContact } from '../contact.collection'
+import { contactCollector } from '../contact.collector'
 
 const client = createSearchClient({ url: process.env.NUXT_SEARCH_URL ?? 'http://localhost:58108', apiKey: process.env.NUXT_SEARCH_API_KEY ?? 'udda-typesense-key' })
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? 'postgres://postgres:password@localhost:55432/udda' })

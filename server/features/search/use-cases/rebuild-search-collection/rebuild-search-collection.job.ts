@@ -1,6 +1,6 @@
 // Job contract: relative imports and package names only (bundled into cli.mjs).
 import { z } from 'zod'
-import { defineJob } from '../../../../layers/platform/server/lib/jobs/define'
+import { defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
 
 /** Enqueued by the CronJob stand-in `cron-search-rebuild` (`cli.mjs enqueue search.rebuild '{"collection":"contacts"}'`). */
 export const searchRebuildJob = defineJob({

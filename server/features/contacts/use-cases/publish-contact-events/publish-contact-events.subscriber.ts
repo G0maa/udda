@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { toCloudEvent } from '~~/layers/platform/server/lib/outbound/cloud-event'
 import { outboundPublishJob } from '~~/layers/platform/server/lib/outbound/outbound-publish.job'
 import { enqueue } from '~~/layers/platform/server/utils/jobs'
-import { events } from '../../../events/bus'
-import { contactCreated, contactDeleted, contactUpdated } from '../contact.events'
+import { events } from '../../../../events/bus'
+import { contactCreated, contactDeleted, contactUpdated } from '../../contact.events'
 
 export const OUTBOUND_SOURCE = 'udda'
 
@@ -12,7 +12,7 @@ export const contactSubject = (env: string, contactUuid: string, action: 'create
   `udda.${env}.contact.${contactUuid}.${action}`
 
 /** Publishes contact created/updated/deleted through an outbox job in the emitting transaction. */
-export function registerContactIntegrationSubscriber(): void {
+export function registerPublishContactEventsSubscriber(): void {
   for (const [event, action] of [[contactCreated, 'created'], [contactUpdated, 'updated'], [contactDeleted, 'deleted']] as const) {
     events.on(event, async ({ contactUuid }, { tx }) => {
       await enqueue(outboundPublishJob, {

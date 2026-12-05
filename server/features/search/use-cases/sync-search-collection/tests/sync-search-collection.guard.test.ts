@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SYNC_RETRY_DURING_REINDEX_SECONDS, syncUnlessReindexing } from './search-sync.guard'
+import { SYNC_RETRY_DURING_REINDEX_SECONDS, syncUnlessReindexing } from '../sync-search-collection.guard'
 
 describe('syncUnlessReindexing', () => {
   it('syncs when no reindex runs', async () => {

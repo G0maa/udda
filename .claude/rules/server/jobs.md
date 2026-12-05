@@ -22,7 +22,7 @@ A job is two files: a pure **contract** (`<name>.job.ts`) and a thin **handler**
 // WRONG — esbuild bundles contracts into cli.mjs and does not know Nuxt aliases
 import { defineJob } from '~~/layers/platform/server/lib/jobs/define'
 
-// RIGHT — server/features/contacts/search/search-sync.job.ts
+// RIGHT — server/features/search/use-cases/sync-search-collection/sync-search-collection.job.ts
 // Job contract: relative imports and package names only (bundled into cli.mjs).
 import { z } from 'zod'
 import { defineJob } from '../../../../layers/platform/server/lib/jobs/define'
