@@ -1,17 +1,17 @@
-import { fileURLToPath } from 'node:url'
-import { $fetch, setup } from '@nuxt/test-utils/e2e'
+import { $fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { TEST_DATABASE_URL, USERS } from '../support/env'
 import { PNG_1PX } from '../support/png'
 import { configureTestEnv } from './fixtures'
+import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const created: string[] = []
 let headers: Record<string, string>
 
-await setup({ rootDir: fileURLToPath(new URL('../..', import.meta.url)), server: true, build: true, setupTimeout: 300_000 })
+await setupApp()
 
 beforeAll(async () => {
   headers = { authorization: `Bearer ${await auth.sign(USERS.admin)}` }

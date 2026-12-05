@@ -1,20 +1,15 @@
-import { fileURLToPath } from 'node:url'
-import { fetch, setup, url } from '@nuxt/test-utils/e2e'
+import { fetch, url } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
 import { TEST_DATABASE_URL, USERS } from '../support/env'
 import { nextEvent, readSse } from '../support/sse'
 import { configureTestEnv, loginWithCookie } from './fixtures'
+import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 
-await setup({
-  rootDir: fileURLToPath(new URL('../..', import.meta.url)),
-  server: true,
-  build: true,
-  setupTimeout: 300_000,
-})
+await setupApp()
 
 afterAll(async () => {
   await pool.end()

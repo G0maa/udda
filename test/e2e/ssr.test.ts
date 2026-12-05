@@ -1,16 +1,11 @@
-import { fileURLToPath } from 'node:url'
-import { fetch, setup } from '@nuxt/test-utils/e2e'
+import { fetch } from '@nuxt/test-utils/e2e'
 import { afterAll, describe, expect, it } from 'vitest'
 import { configureTestEnv, loginWithCookie } from './fixtures'
+import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
 
-await setup({
-  rootDir: fileURLToPath(new URL('../..', import.meta.url)),
-  server: true,
-  build: true,
-  setupTimeout: 300_000,
-})
+await setupApp()
 
 afterAll(async () => {
   await auth.close()

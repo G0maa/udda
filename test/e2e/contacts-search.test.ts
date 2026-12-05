@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { $fetch, setup } from '@nuxt/test-utils/e2e'
+import { $fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ContactIndexItemDto } from '#shared/contract/contact'
@@ -10,6 +10,7 @@ import { deleteContacts, searchClient } from '../support/contacts'
 import { TEST_DATABASE_URL, USERS } from '../support/env'
 import { configureTestEnv } from './fixtures'
 import { startWorkerProcess } from './role-process'
+import { setupApp } from './setup-app'
 
 const run = promisify(execFile)
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -22,7 +23,7 @@ const startedAt = new Date()
 let headers: Record<string, string>
 let worker: Awaited<ReturnType<typeof startWorkerProcess>>
 
-await setup({ rootDir: root, server: true, build: true, setupTimeout: 300_000 })
+await setupApp()
 
 const emptyContact = {
   firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null,
