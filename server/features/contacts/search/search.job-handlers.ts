@@ -1,7 +1,9 @@
+import { realtimeTopics } from '#shared/realtime/topics'
 import type { Collector, CollectionDefinition } from '~~/layers/platform/server/lib/search/collection'
 import { reindexCollection } from '~~/layers/platform/server/lib/search/reindex'
 import { syncCollection } from '~~/layers/platform/server/lib/search/sync'
 import { useSearchClient } from '~~/layers/platform/server/lib/search/use-search-client'
+import { publish } from '~~/layers/platform/server/lib/realtime/publish'
 import { defineJobHandler } from '~~/layers/platform/server/lib/jobs/worker'
 import { enqueue } from '~~/layers/platform/server/utils/jobs'
 import { toSqlExecutor, useDrizzle } from '../../../db/drizzle'
@@ -41,6 +43,9 @@ export const searchSyncJobHandler = defineJobHandler(searchSyncJob, async (data)
     sync: () => syncCollection({ client: useSearchClient(), db: toSqlExecutor(useDrizzle()), collection, collector }),
   })
   console.info(`[search] sync ${data.collection}: ${result}`)
+  if (result === 'synced') {
+    await publish(toSqlExecutor(useDrizzle()), realtimeTopics.searchSynced(data.collection), { collection: data.collection })
+  }
 })
 
 export const searchReindexJobHandler = defineJobHandler(searchReindexJob, async (data) => {

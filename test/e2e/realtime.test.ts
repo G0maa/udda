@@ -33,8 +33,8 @@ describe('GET /api/realtime', () => {
       expect(response.headers.get('x-replica')).toBeTruthy()
       const events = readSse(response)
       const ready = await nextEvent(events, event => event.event === 'ready')
-      // The app's export topic plus the one the notifications layer adds.
-      expect(JSON.parse(ready.data)).toEqual({ topics: [`user.${me.uuid}.export.finished`, topic] })
+      // The app's topics plus the one the notifications layer adds.
+      expect(JSON.parse(ready.data)).toEqual({ topics: [`user.${me.uuid}.export.finished`, 'search.contacts.synced', topic] })
 
       await pool.query('SELECT pg_notify($1, $2)', ['realtime', JSON.stringify({ topic: 'user.someone-else.notification.created', payload: { n: 1 } })])
       await pool.query('SELECT pg_notify($1, $2)', ['realtime', JSON.stringify({ topic, payload: { n: 2 } })])

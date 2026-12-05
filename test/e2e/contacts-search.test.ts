@@ -2,13 +2,14 @@ import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { $fetch } from '@nuxt/test-utils/e2e'
+import { $fetch, url } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ContactIndexItemDto } from '#shared/contract/contact'
 import { deleteContacts, searchClient } from '../support/contacts'
 import { TEST_DATABASE_URL, USERS } from '../support/env'
-import { configureTestEnv } from './fixtures'
+import { nextEvent, readSse } from '../support/sse'
+import { configureTestEnv, loginWithCookie } from './fixtures'
 import { startWorkerProcess } from './role-process'
 import { setupApp } from './setup-app'
 
@@ -129,5 +130,24 @@ describe('contacts search (Typesense)', () => {
   it('advanced typesense_sync.last_synced_at', async () => {
     const { rows } = await pool.query(`SELECT last_synced_at FROM typesense_sync WHERE collection = 'contacts'`)
     expect(rows[0].last_synced_at.getTime()).toBeGreaterThanOrEqual(startedAt.getTime())
+  })
+
+  it('pings search.contacts.synced once a new contact is in Typesense', async () => {
+    const cookie = await loginWithCookie(USERS.admin.sub, USERS.admin.email)
+    const controller = new AbortController()
+    const response = await globalThis.fetch(url('/api/realtime'), { headers: { cookie }, signal: controller.signal })
+
+    try {
+      const events = readSse(response)
+      await nextEvent(events, event => event.event === 'ready')
+      await createContact('Dirk', `Maes ${token}`)
+
+      const message = await nextEvent(events, event => event.event === 'message', 15_000)
+      expect(JSON.parse(message.data)).toEqual({ topic: 'search.contacts.synced', payload: { collection: 'contacts' } })
+      expect((await list('')).items.map(item => item.name)).toContain(`Dirk Maes ${token}`)
+    }
+    finally {
+      controller.abort()
+    }
   })
 })
