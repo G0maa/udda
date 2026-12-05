@@ -56,7 +56,7 @@ async function createContact(firstName: string, lastName: string, isActive = tru
   return uuid
 }
 
-/** The CLI from source (the test build has no cli.mjs; the bundled one runs in the full-stack suite's search-reindex spec). */
+/** The CLI from source (the test build has no cli.mjs; the bundled one runs in the full-stack suite's search-rebuild spec). */
 function cli(...args: string[]) {
   return run(process.execPath, ['--import', 'tsx', 'cli/index.ts', ...args], { cwd: root, env: { ...process.env, NUXT_DATABASE_URL: TEST_DATABASE_URL } })
 }
@@ -109,14 +109,14 @@ describe('contacts search (Typesense)', () => {
 
   it('reindexes once for two parallel CronJob runs and keeps the list complete', async () => {
     const before = (await searchClient.aliases('contacts').retrieve()).collection_name
-    const outputs = await Promise.all([cli('enqueue', 'search.reindex', '{"collection":"contacts"}'), cli('enqueue', 'search.reindex', '{"collection":"contacts"}')])
+    const outputs = await Promise.all([cli('enqueue', 'search.rebuild', '{"collection":"contacts"}'), cli('enqueue', 'search.rebuild', '{"collection":"contacts"}')])
     expect(outputs.filter(output => output.stdout.includes('enqueued'))).toHaveLength(1)
 
     const deadline = Date.now() + 30_000
     let state = ''
     while (state !== 'completed' && Date.now() < deadline) {
       await new Promise(resolve => setTimeout(resolve, 250))
-      const { rows } = await pool.query(`SELECT state FROM boss.job WHERE name = 'search.reindex' AND created_on >= $1`, [startedAt])
+      const { rows } = await pool.query(`SELECT state FROM boss.job WHERE name = 'search.rebuild' AND created_on >= $1`, [startedAt])
       expect(rows.length).toBe(1)
       state = rows[0].state
     }

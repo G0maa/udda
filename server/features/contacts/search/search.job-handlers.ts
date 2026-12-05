@@ -9,7 +9,7 @@ import { enqueue } from '~~/layers/platform/server/utils/jobs'
 import { toSqlExecutor, useDrizzle } from '../../../db/drizzle'
 import { contactCollection } from './contact.collection'
 import { contactCollector } from './contact.collector'
-import { searchReindexJob } from './search-reindex.job'
+import { searchRebuildJob } from './search-rebuild.job'
 import { syncUnlessReindexing } from './search-sync.guard'
 import { searchSyncJob } from './search-sync.job'
 
@@ -30,7 +30,7 @@ function registration(name: string): SearchRegistration {
 async function reindexActive(collection: string): Promise<boolean> {
   const { rows } = await usePg().query(
     `SELECT 1 FROM ${useRuntimeConfig().jobs.schema}.job WHERE name = $1 AND state = 'active' AND data->>'collection' = $2 LIMIT 1`,
-    [searchReindexJob.name, collection],
+    [searchRebuildJob.name, collection],
   )
   return rows.length > 0
 }
@@ -48,7 +48,7 @@ export const searchSyncJobHandler = defineJobHandler(searchSyncJob, async (data)
   }
 })
 
-export const searchReindexJobHandler = defineJobHandler(searchReindexJob, async (data) => {
+export const searchRebuildJobHandler = defineJobHandler(searchRebuildJob, async (data) => {
   const { collection, collector } = registration(data.collection)
   const result = await reindexCollection({ client: useSearchClient(), collection, collector })
   console.info(`[search] reindex ${data.collection}: ${result.documents} documents into ${result.physicalName}`)

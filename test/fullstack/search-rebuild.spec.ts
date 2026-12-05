@@ -17,7 +17,7 @@ async function aliasTarget(): Promise<string> {
   return (await response.json()).collection_name
 }
 
-test('CronJob stand-in run twice in parallel → one search.reindex job, alias moved, list still complete', async () => {
+test('CronJob stand-in run twice in parallel → one search.rebuild job, alias moved, list still complete', async () => {
   test.setTimeout(120_000)
   const api = await adminApi()
   for (const firstName of ['One', 'Two', 'Three']) {
@@ -27,13 +27,13 @@ test('CronJob stand-in run twice in parallel → one search.reindex job, alias m
   const before = await aliasTarget()
   const since = sql('SELECT now()')
 
-  const outputs = await Promise.all([1, 2].map(() => run('docker compose --profile cron run --rm cron-search-reindex')))
+  const outputs = await Promise.all([1, 2].map(() => run('docker compose --profile cron run --rm cron-search-rebuild')))
   const text = outputs.map(output => output.stdout).join('\n')
-  expect(text.match(/search\.reindex: enqueued/g)).toHaveLength(1)
-  expect(text.match(/search\.reindex: skipped/g)).toHaveLength(1)
+  expect(text.match(/search\.rebuild: enqueued/g)).toHaveLength(1)
+  expect(text.match(/search\.rebuild: skipped/g)).toHaveLength(1)
 
-  await waitFor(() => sql(`SELECT state FROM boss.job WHERE name = 'search.reindex' AND created_on >= '${since}'`) === 'completed', 60_000, 'reindex completed')
-  expect(sql(`SELECT count(*) FROM boss.job WHERE name = 'search.reindex' AND created_on >= '${since}'`)).toBe('1')
+  await waitFor(() => sql(`SELECT state FROM boss.job WHERE name = 'search.rebuild' AND created_on >= '${since}'`) === 'completed', 60_000, 'reindex completed')
+  expect(sql(`SELECT count(*) FROM boss.job WHERE name = 'search.rebuild' AND created_on >= '${since}'`)).toBe('1')
   expect(await aliasTarget()).not.toBe(before)
   await waitForSearch(api, lastName, 3)
 })

@@ -70,5 +70,9 @@ and the final database write in one transaction. The full-stack suite kills a wo
 ## Crons are a CronJob running `cli.mjs enqueue`
 
 No Nitro `scheduledTasks` (experimental). A schedule is a container running
-`node .output/cli.mjs enqueue <job>` (compose: `cron-search-reindex`), with a `singletonKey` so
-overlapping runs collapse.
+`node .output/cli.mjs enqueue <job>` (compose: `cron-search-rebuild`), on an `exclusive` queue
+with a `singletonKey` so overlapping runs collapse.
+
+Why: `stately` allows one job per state, so a second run enqueued after the worker claimed the
+first is queued behind it and runs again (G0maa/udda#21). `exclusive` allows one job per key
+until it completes. pg-boss cannot change an existing queue's policy: a change is a new job name.

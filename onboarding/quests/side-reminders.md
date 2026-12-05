@@ -23,7 +23,7 @@ Notify a user when a todo's due date arrives. A schedule outside the app, a Cron
 - [ ] A migration adds the due date and the reminder marker.
 - [ ] A job contract and handler find due todos and create notifications through the layer.
 - [ ] A test you wrote runs the job twice against due and not-due todos and shows one notification per due todo. Run it with `pnpm test:integration`.
-- [ ] A compose service in the `cron` profile enqueues the job, like `cron-search-reindex`.
+- [ ] A compose service in the `cron` profile enqueues the job, like `cron-search-rebuild`.
 
 ## Further reading
 - [pg-boss](https://pgboss.io/)

@@ -20,6 +20,12 @@ const statelyJob = defineJob({
   queue: { policy: 'stately' },
   singletonKey: data => `key-${data.key}`,
 })
+const exclusiveJob = defineJob({
+  name: 'test.exclusive',
+  schema: z.object({ key: z.string() }),
+  queue: { policy: 'exclusive' },
+  singletonKey: data => `key-${data.key}`,
+})
 const failingJob = defineJob({ name: 'test.failing', schema: z.object({}), queue: { retryLimit: 1, retryDelay: 0 } })
 
 let boss: PgBoss
@@ -28,7 +34,7 @@ beforeAll(async () => {
   await pool.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`)
   await installBossSchema(url, SCHEMA)
   boss = await createBoss({ connectionString: url, schema: SCHEMA, applicationName: 'udda-test-boss', max: 4, supervise: true }).start()
-  await ensureQueues(boss, [standardJob, statelyJob, failingJob])
+  await ensureQueues(boss, [standardJob, statelyJob, exclusiveJob, failingJob])
 })
 
 afterAll(async () => {
@@ -53,7 +59,7 @@ async function inTransaction<T>(commit: boolean, fn: (db: SqlExecutor) => Promis
 
 describe('ensureQueues', () => {
   it('can run again on existing queues (every migrate run does)', async () => {
-    await expect(ensureQueues(boss, [standardJob, statelyJob, failingJob])).resolves.toBeUndefined()
+    await expect(ensureQueues(boss, [standardJob, statelyJob, exclusiveJob, failingJob])).resolves.toBeUndefined()
   })
 })
 
@@ -84,6 +90,22 @@ describe('enqueue', () => {
     expect(await enqueue(boss, statelyJob, { key: 'a' })).not.toBeNull()
     expect(await enqueue(boss, statelyJob, { key: 'a' })).toBeNull()
     expect(await enqueue(boss, statelyJob, { key: 'b' })).not.toBeNull()
+  })
+
+  it('accepts a second job per singleton key on a stately queue once the first is active', async () => {
+    const id = await enqueue(boss, statelyJob, { key: 'active' })
+    await boss.fetch(statelyJob.name, { batchSize: 10 })
+    expect((await boss.findJobs(statelyJob.name, { id: id! }))[0]).toMatchObject({ state: 'active' })
+
+    expect(await enqueue(boss, statelyJob, { key: 'active' })).not.toBeNull()
+  })
+
+  it('keeps one job per singleton key on an exclusive queue while it is queued or active', async () => {
+    expect(await enqueue(boss, exclusiveJob, { key: 'a' })).not.toBeNull()
+    expect(await enqueue(boss, exclusiveJob, { key: 'a' })).toBeNull()
+    expect(await boss.fetch(exclusiveJob.name)).toHaveLength(1)
+
+    expect(await enqueue(boss, exclusiveJob, { key: 'a' })).toBeNull()
   })
 
   it('deduplicates inside a transaction without aborting it', async () => {
