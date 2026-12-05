@@ -62,7 +62,10 @@ jobs:
         with:
           name: app-output
       - run: tar -xf output.tar
+      # The server's readiness probe follows `/` to the Zitadel login page.
       - uses: ./.github/actions/infra
+        with:
+          zitadel: 'true'
       - run: pnpm test:e2e
         env:
           E2E_SKIP_BUILD: '1'
