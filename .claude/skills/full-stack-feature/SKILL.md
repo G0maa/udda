@@ -58,10 +58,10 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
     `i18n/locales/en.json` and `nl.json`, a navigation entry in the dashboard shell.
     Reference: `app/pages/contacts/index.vue`. Rule: `.claude/rules/app/pages-components.md`.
 
-11. **End-to-end tests:** `test/e2e/<feature>.test.ts` against the built server (CRUD, permission
+11. **End-to-end tests:** `test/e2e/<feature>.e2e.test.ts` against the built server (CRUD, permission
     denial with the viewer, error codes). Add a `test/fullstack/` spec only for behaviour that
     needs several processes (a job surviving a worker kill, realtime across replicas).
-    Reference: `test/e2e/contacts.test.ts`.
+    Reference: `test/e2e/contacts.e2e.test.ts`.
 
 ## Done when
 

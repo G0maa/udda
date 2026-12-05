@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeNotificationKey, encodeNotificationKey } from './notification-key'
+import { decodeNotificationKey, encodeNotificationKey } from '../notification-key'
 
 describe('notification key', () => {
   it('round-trips the full-precision timestamp', () => {

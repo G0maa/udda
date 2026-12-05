@@ -13,9 +13,9 @@ Tests are written first and run against real services. The file name picks the s
 
 | File | Suite | Runs against |
 |---|---|---|
-| `*.test.ts` next to the code | `pnpm test:unit` | nothing: pure functions, mappers, params |
-| `*.integration.test.ts` next to the code, `test/integration/*.test.ts` | `pnpm test:integration` | real Postgres, Redis, MinIO, NATS, Typesense from compose; files run **serially** |
-| `test/e2e/*.test.ts` | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
+| `*.test.ts` in `tests/` beside the code | `pnpm test:unit` | nothing: pure functions, mappers, params |
+| `*.integration.test.ts` in `tests/` beside the code, `test/integration/*.test.ts` | `pnpm test:integration` | real Postgres, Redis, MinIO, NATS, Typesense from compose; files run **serially** |
+| `*.e2e.test.ts` in `<feature>/tests/`, `test/e2e/` for cross-feature flows | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
 | `test/fullstack/*.spec.ts` | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
 
 ## Run the gates the change reaches

@@ -20,7 +20,7 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: ['layers/**/*.test.ts', 'server/**/*.test.ts', 'db/**/*.test.ts', 'shared/**/*.test.ts', 'app/**/*.test.ts', 'test/harness/**/*.test.ts', 'scripts/**/*.test.ts'],
-          exclude: ['**/*.integration.test.ts', '**/*.int.test.ts', '**/node_modules/**', 'test/fixtures/**'],
+          exclude: ['**/*.integration.test.ts', '**/*.e2e.test.ts', '**/node_modules/**', 'test/fixtures/**'],
         },
       },
       {
@@ -31,7 +31,7 @@ export default defineConfig({
           testTimeout: 60_000,
           // One shared database; files reset shared tables, so they run one by one.
           fileParallelism: false,
-          include: ['**/*.integration.test.ts', '**/*.int.test.ts', 'test/integration/**/*.test.ts'],
+          include: ['**/*.integration.test.ts', 'test/integration/**/*.test.ts'],
           exclude: ['**/node_modules/**', 'test/fixtures/**'],
           globalSetup: ['test/support/global-setup.ts'],
         },
@@ -41,7 +41,7 @@ export default defineConfig({
         test: {
           name: 'e2e',
           environment: 'node',
-          include: ['test/e2e/**/*.test.ts'],
+          include: ['**/*.e2e.test.ts'],
           exclude: ['**/node_modules/**', 'test/fixtures/**'],
           globalSetup: ['test/support/global-setup.ts', 'test/e2e/build-once.ts'],
           testTimeout: 60_000,
