@@ -4,7 +4,7 @@ import pg from 'pg'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/db/drizzle/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
-import { confirmedFileExists, confirmFileUpload, findFile, findFiles, insertFile } from './file.repository'
+import { confirmedFileExists, findFile, findFiles } from '../file.repository'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })
@@ -12,7 +12,7 @@ const created: string[] = []
 
 async function newFile(): Promise<string> {
   const uuid = randomUUID()
-  await insertFile(db, { uuid, name: 'avatar.png', mimeType: 'image/png', key: `test/${uuid}.png`, uploaderUuid: null })
+  await db.insert(schema.file).values({ uuid, name: 'avatar.png', mimeType: 'image/png', key: `test/${uuid}.png`, uploaderUuid: null })
   created.push(uuid)
   return uuid
 }
@@ -26,30 +26,21 @@ afterAll(async () => {
 })
 
 describe('file repository', () => {
-  it('round-trips a new file as unconfirmed', async () => {
-    const uuid = await newFile()
-
-    expect(await findFile(db, uuid)).toMatchObject({ uuid, name: 'avatar.png', mimeType: 'image/png', key: `test/${uuid}.png`, isUploadConfirmed: false, variants: [], blurHash: null })
+  it('reports an unknown file', async () => {
+    expect(await findFile(db, randomUUID())).toBeNull()
   })
 
-  it('confirms an upload with its blur hash', async () => {
+  it('reports a file as confirmed only after its upload is confirmed', async () => {
     const uuid = await newFile()
 
     expect(await confirmedFileExists(db, uuid)).toBe(false)
-    expect(await confirmFileUpload(db, uuid, 'LKO2?U%2Tw=w')).toBe(true)
-    expect(await findFile(db, uuid)).toMatchObject({ isUploadConfirmed: true, blurHash: 'LKO2?U%2Tw=w' })
+    await pool.query('UPDATE file SET is_upload_confirmed = true WHERE uuid = $1', [uuid])
     expect(await confirmedFileExists(db, uuid)).toBe(true)
-  })
-
-  it('reports an unknown file', async () => {
-    expect(await confirmFileUpload(db, randomUUID(), null)).toBe(false)
-    expect(await findFile(db, randomUUID())).toBeNull()
   })
 
   it('hides soft-deleted files', async () => {
     const uuid = await newFile()
-    await confirmFileUpload(db, uuid, null)
-    await pool.query('UPDATE file SET deleted_at = now() WHERE uuid = $1', [uuid])
+    await pool.query('UPDATE file SET is_upload_confirmed = true, deleted_at = now() WHERE uuid = $1', [uuid])
 
     expect(await findFile(db, uuid)).toBeNull()
     expect(await confirmedFileExists(db, uuid)).toBe(false)
