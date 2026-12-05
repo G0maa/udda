@@ -31,8 +31,8 @@ pnpm lint                # @nuxt/eslint (stylistic rules, no Prettier); pnpm lin
 pnpm typecheck           # nuxt typecheck (~15 s)
 pnpm test:unit           # *.test.ts
 pnpm test:integration    # *.integration.test.ts against real services, files run serially
-pnpm test:e2e            # builds the app; starts worker and consumer processes
-pnpm test:fullstack      # Playwright against the compose app profile
+pnpm test:e2e            # builds the app once; starts worker and consumer processes
+pnpm test:fullstack      # Playwright against the compose app profile; runs in CI, the app image is not built locally
 pnpm db:generate         # drizzle-kit migration from db/drizzle/schema.ts
 pnpm cli:dev migrate     # apply migrations + pg-boss queues (dev); built: node .output/cli.mjs migrate
 pnpm cli:dev seed        # load db/seed/dev.sql (dev and test data)
