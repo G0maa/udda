@@ -11,8 +11,8 @@ When proposing options (tooling, structure, naming, libraries, patterns), the **
 | Path | What |
 |---|---|
 | `app/` | Vue side: `pages/`, `layouts/`, `features/<feature>/` (queries, mutations, components), `composables/`, `middleware/`, `plugins/` |
-| `server/features/<feature>/` | Server side per feature: `<feature>.router.ts` (oRPC procedures), `use-cases/<verb>-<entity>/`, `<feature>.repository.ts`, `<feature>.events.ts`, `<feature>.errors.ts`, jobs, search |
-| `server/{events,jobs,plugins,api}/` | Event subscribers, job registry, Nitro plugins (inbound consumer), webhooks |
+| `server/features/<feature>/` | Server side per feature, as vertical slices: `use-cases/<verb>-<entity>/` (`.procedure.ts`, `.use-case.ts`, `.repository.ts`, `.job.ts` + `.job-handler.ts`, `.cron.ts`, `.subscriber.ts`, `tests/`); at the root `<entity>.router.ts` (map of procedures), `<feature>.jobs.ts`, `<feature>.job-handlers.ts`, `<feature>.subscribers.ts`, and what slices share (`<entity>.repository.ts`, mappers, errors, events, `search/`, `tests/`) |
+| `server/{events,jobs,plugins,api}/` | Central lists that spread the features' lists (`events/subscribers.ts`, `jobs/index.ts`, `jobs/handlers.ts`), Nitro plugins (inbound consumer), webhooks |
 | `shared/contract/` | oRPC contract (zod), read by server, client and the OpenAPI spec |
 | `db/drizzle/` | Drizzle schema and migrations; `db/seed/` holds dev and test data |
 | `cli/` | `cli.mjs` entry (migrate, enqueue) |
@@ -20,7 +20,7 @@ When proposing options (tooling, structure, naming, libraries, patterns), the **
 | `layers/ui` | Nuxt UI shell (dashboard layout, toasts, helpers) |
 | `layers/notifications` | `@udda/notifications`: a full feature layer (server + client), imports the platform by package name |
 | `onboarding/` | Quests for building a feature module by hand; `scripts/onboarding-start.mjs` opens them as issues |
-| `test/` | `e2e/` (built server), `fullstack/` (Playwright against compose), `integration/`, `support/` |
+| `test/` | `e2e/` (flows across features), `fullstack/` (Playwright against compose), `integration/`, `support/`; other tests sit in `tests/` beside their code |
 
 ## Commands
 

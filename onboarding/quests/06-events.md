@@ -10,6 +10,8 @@ Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and r
 
 ## Look at
 - `server/features/contacts/contact.events.ts`
+- `server/features/contacts/contact.subscribers.ts`
+- `server/features/contacts/use-cases/sync-contact-search/sync-contact-search.subscriber.ts`
 - `server/events/subscribers.ts`
 - `server/features/contacts/use-cases/create-contact/create-contact.use-case.ts`
 - `.claude/rules/server/events.md`
@@ -23,7 +25,7 @@ Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and r
 ## Done when
 - [ ] `server/features/<feature>/<feature>.events.ts` defines the three events with `defineDomainEvent`, content `{ todoUuid }`.
 - [ ] Each use case emits its event inside its transaction.
-- [ ] At least one subscriber reacts, registered from `server/events/subscribers.ts`.
+- [ ] At least one subscriber reacts: a `.subscriber.ts` slice registered from `<feature>.subscribers.ts`, which `server/events/subscribers.ts` calls.
 - [ ] A test you wrote shows the event handler's effect is rolled back with a failing transaction, or exists after a successful one. Run it with `pnpm test:integration`.
 
 ## Further reading

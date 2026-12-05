@@ -10,6 +10,10 @@ paths:
 List endpoints read Typesense; detail, update and delete read Postgres. Postgres stays the
 source of truth and Typesense follows it through a sync job.
 
+The sync and rebuild jobs are generic and live in the `search` feature
+(`server/features/search/use-cases/sync-search-collection/`, `…/rebuild-search-collection/`). What
+is specific to an entity (collection, collector) stays in the owning feature's `search/` folder.
+
 ## One collection definition and one collector per entity
 
 ```ts
@@ -26,7 +30,16 @@ export const contactCollection = defineCollection<TypesenseContact>({
 
 The collector (`contact.collector.ts`) streams rows changed since a timestamp and the ids removed
 since then, and maps a row to a document (`toTypesenseContact`). Register the pair in
-`search.job-handlers.ts`.
+`server/features/search/search-collections.ts` (`searchRegistration`), which the sync and rebuild
+handlers look up by collection name; an unknown name throws so the job dead-letters.
+
+```ts
+// WRONG — the collection is hard-wired into the generic search job
+import { contactCollection } from '../../../contacts/search/contact.collection'
+
+// RIGHT — server/features/search/search-collections.ts
+contacts: () => ({ collection: contactCollection, collector: contactCollector(useDrizzle()) }),
+```
 
 ## Writes trigger a sync through the entity event, never a direct call
 
@@ -54,7 +67,7 @@ and committed after it would otherwise be skipped forever (`server/features/cont
 
 `search.rebuild` imports everything into `contacts_<timestamp>`, swaps the `contacts` alias and
 drops the old collection. Queries always use the alias name. While a reindex runs, the sync job
-skips (`sync-search-collection.guard.ts`).
+skips (`sync-search-collection.guard.ts`); its nightly run is `rebuild-search-collection.cron.ts`.
 
 ## Integration tests use their own collection name
 

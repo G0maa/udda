@@ -6,10 +6,11 @@ depends: [4]
 ---
 
 ## Goal
-Expose your use cases as oRPC procedures and guard each one with `requirePermissions('todo.<action>')`. The router only maps transport to a use case: input, the signed-in user, the database. Then make the permissions real: a role that holds `todo.read` but not `todo.create`, and a sign-in through Zitadel that proves the difference. `authed` only says who the caller is; the permission check says what they may do.
+Expose your use cases as oRPC procedures and guard each one with `requirePermissions('todo.<action>')`. Each procedure lives in its slice (`<action>.procedure.ts`) and only maps transport to a use case: input, the signed-in user, the database; the router is a map of those procedures. Then make the permissions real: a role that holds `todo.read` but not `todo.create`, and a sign-in through Zitadel that proves the difference. `authed` only says who the caller is; the permission check says what they may do.
 
 ## Look at
 - `server/features/contacts/contact.router.ts`
+- `server/features/contacts/use-cases/create-contact/create-contact.procedure.ts`
 - `server/features/router.ts`
 - `layers/platform/server/lib/api/permissions.ts`
 - `server/features/users/user-resolver.ts`
@@ -23,7 +24,7 @@ Expose your use cases as oRPC procedures and guard each one with `requirePermiss
 - Domain errors, not `createError`: the not-found error from your use cases already maps to a response.
 
 ## Done when
-- [ ] `server/features/<feature>/<feature>.router.ts` implements every todo contract procedure, each with `requirePermissions`, and is mounted in `server/features/router.ts`, with the contract registered in `shared/contract/index.ts`.
+- [ ] A `<action>.procedure.ts` per todo contract procedure, each with `requirePermissions`, collected in `server/features/<feature>/<entity>.router.ts` and mounted in `server/features/router.ts`, with the contract registered in `shared/contract/index.ts`.
 - [ ] An e2e test you wrote fetches `/api/spec.json` and asserts your todo paths are in it, in the style of `test/e2e/api.e2e.test.ts`; run it with `pnpm test:e2e` (it builds the app).
 - [ ] A migration adds your permissions to the roles that should have them (a custom SQL file from `pnpm exec drizzle-kit generate --custom --name <name>`, or in the table migration from quest 1); `pnpm cli:dev migrate` applies it.
 - [ ] You signed in through Zitadel and called a todo procedure with allowed and forbidden permissions, and saw the 403 for the forbidden one.

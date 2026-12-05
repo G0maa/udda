@@ -8,15 +8,27 @@ paths:
 
 # Tests
 
-Tests are written first and run against real services. The file name picks the suite
-(`vitest.config.ts` projects):
+Tests are written first and run against real services. A test sits in a `tests/` folder beside the
+code it tests (`server/features/<feature>/tests/`, or `use-cases/<action>/tests/` for one slice).
+The file suffix picks the suite (`vitest.config.ts` projects); `.int.test.ts` and `.unit.test.ts`
+no longer exist:
 
 | File | Suite | Runs against |
 |---|---|---|
 | `*.test.ts` in `tests/` beside the code | `pnpm test:unit` | nothing: pure functions, mappers, params |
 | `*.integration.test.ts` in `tests/` beside the code, `test/integration/*.test.ts` | `pnpm test:integration` | real Postgres, Redis, MinIO, NATS, Typesense from compose; files run **serially** |
-| `*.e2e.test.ts` in `<feature>/tests/`, `test/e2e/` for cross-feature flows | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
-| `test/fullstack/*.spec.ts` | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
+| `*.e2e.test.ts` in `<feature>/tests/` for one feature (`server/features/contacts/tests/contacts.e2e.test.ts`), `test/e2e/` for flows across features (`outbound.e2e.test.ts`) | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
+| `*.spec.ts`, only in `test/fullstack/` | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
+
+```bash
+# WRONG — an e2e file named *.test.ts lands in the unit project and tries to build the app
+server/features/contacts/tests/contacts.e2e.ts
+
+# RIGHT — the suffix is the whole routing rule
+server/features/contacts/tests/contacts.e2e.test.ts
+```
+
+Platform, `app/`, `shared/`, `db/` and `cli/` tests keep their current places.
 
 ## Run the gates the change reaches
 

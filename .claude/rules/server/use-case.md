@@ -6,9 +6,39 @@ paths:
 
 # Use cases
 
-The application layer: one folder per use case, `use-cases/<verb>-<entity>/<verb>-<entity>.use-case.ts`
-(`create-contact`, `view-contact-index`, `mark-notification-as-read`). Procedures, job handlers and
-the inbox call use cases; use cases call repositories and emit events.
+The application layer, organised as vertical slices: one folder per action,
+`use-cases/<verb>-<entity>/` (`create-contact`, `view-contact-index`, `mark-notification-as-read`).
+The file suffix names the trigger and the layer; one action can have several triggers:
+
+| File | Holds |
+|---|---|
+| `<action>.procedure.ts` | the oRPC procedure (see `procedure.md`) |
+| `<action>.use-case.ts` | the function the triggers call |
+| `<action>.repository.ts` | queries only this action uses |
+| `<action>.job.ts` + `.job-handler.ts` | job contract and handler (see `jobs.md`) |
+| `<action>.cron.ts` | the schedule of a job |
+| `<action>.subscriber.ts` | a domain-event subscriber (see `events.md`) |
+| `tests/` | unit and integration tests of the slice |
+
+Procedures, job handlers, subscribers and the inbox call use cases; use cases call repositories
+and emit events.
+
+## Slices never import each other; shared code goes to the feature root
+
+```ts
+// WRONG — server/features/contacts/contact.repository.ts: a query with one caller grows the shared file
+export async function updateContactRow(db: DrizzleExecutor, uuid: string, values: ContactValues & { isActive: boolean }) { … }
+
+// RIGHT — server/features/contacts/use-cases/update-contact/update-contact.repository.ts
+import { alive, type ContactValues } from '../../contact.repository'
+export async function updateContactRow(db: DrizzleExecutor, uuid: string, values: ContactValues & { isActive: boolean }): Promise<boolean> { … }
+```
+
+Why: a slice is deleted or rewritten as one folder. Code that two slices need (`alive`,
+`insertContact`, `createContactInTx` in `contact.create.ts`, mappers, errors, events) lives at the
+feature root, and a feature imports another feature's root files only, never its slices (the one
+exception: `contact.router.ts` mounts `request-contact-export.procedure.ts`). `search/` and
+`inbound/` reach `contacts` through the root (`contact.create.ts`, `search/`), not `use-cases/`.
 
 ## A plain exported function, the database first
 
@@ -30,7 +60,8 @@ procedure (`useDrizzle()`), a job handler and an integration test that brings it
 ## A write is one transaction; export `…InTx` when a caller owns it
 
 ```ts
-// RIGHT — the inbox processes a partner event and records the inbox row in the same transaction
+// RIGHT — server/features/contacts/contact.create.ts, shared with the inbox (a slice may not import
+// create-contact/); it processes a partner event and records the inbox row in the same transaction
 export async function createContactInTx(tx: DrizzleTx, input: z.output<typeof ContactCreateSchema>, actorUuid: string | null): Promise<{ uuid: string }> {
   // … domain checks, insert …
   await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })

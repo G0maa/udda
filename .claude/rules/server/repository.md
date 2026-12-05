@@ -6,8 +6,22 @@ paths:
 
 # Repositories
 
-Data access as plain functions over Drizzle, one file per feature (`<feature>.repository.ts`) or
-per use case when only it needs the query. No business rules: use cases decide.
+Data access as plain functions over Drizzle. The feature root `<entity>.repository.ts` holds only
+what two or more slices share: row and value types, filters, shared queries. A query one action uses
+sits in that slice (`use-cases/<action>/<action>.repository.ts`). No business rules: use cases decide.
+
+```ts
+// WRONG — a single-caller query in the shared file
+// server/features/contacts/contact.repository.ts
+export async function softDeleteContact(db: DrizzleExecutor, uuid: string): Promise<boolean> { … }
+
+// RIGHT — contact.repository.ts keeps ContactRow, ContactValues, alive and insertContact (used by
+// create-contact and the inbox); softDeleteContact lives in
+// server/features/contacts/use-cases/delete-contact/delete-contact.repository.ts
+```
+
+Why: the root file stays small and a slice can be read, changed or deleted without touching
+unrelated callers. When a second slice needs the query, move it to the root.
 
 ## Take a `DrizzleExecutor` first
 
@@ -42,7 +56,7 @@ resurrects a deleted contact's data; a find that skips it serves a 200 for a del
 // WRONG — cast with the session TimeZone, which the pool does not set
 updatedAt: sql`now()`
 
-// RIGHT — utcNow from server/db/utc-now.ts
+// RIGHT — utcNow from server/db/utc-now.ts, imported by a slice repository
 import { utcNow } from '../../../../db/utc-now'
 await db.update(contact).set({ ...values, updatedAt: utcNow }).where(alive(uuid))
 ```

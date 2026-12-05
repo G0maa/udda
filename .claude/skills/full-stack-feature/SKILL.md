@@ -22,31 +22,43 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    from `db/drizzle/columns.ts`), `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
    Rule: `.claude/rules/db/migrations.md`.
 
-3. **Repository:** `server/features/<feature>/<entity>.repository.ts`, functions over
-   `DrizzleExecutor`, soft delete through `alive()`, `utcNow`. Integration test next to it.
-   Reference: `server/features/contacts/contact.repository.ts`, `server/db/utc-now.ts`.
+3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more
+   slices share (`<Entity>Row`, `<Entity>Values`, `alive()`, `insert<Entity>`); a query one action
+   uses goes in that slice's `<action>.repository.ts`. Functions over `DrizzleExecutor`, soft
+   delete through `alive()`, `utcNow` from `server/db/utc-now.ts`. Reference:
+   `server/features/contacts/contact.repository.ts`,
+   `server/features/contacts/use-cases/update-contact/update-contact.repository.ts`.
    Rule: `.claude/rules/server/repository.md`.
 
-4. **Errors and mappers:** `<entity>.errors.ts` (subclasses of the platform's `NotFoundApiError` …),
-   `<entity>.mappers.ts` (row → DTO, input → values) with unit tests.
-   Reference: `server/features/contacts/contact.errors.ts`, `contact.mappers.ts`.
+4. **Errors and mappers (feature root):** `<entity>.errors.ts` (subclasses of the platform's
+   `NotFoundApiError` …), `<entity>.mappers.ts` (row → DTO, input → values) with unit tests in
+   `tests/`. Reference: `server/features/contacts/contact.errors.ts`, `contact.mappers.ts`.
 
-5. **Use cases:** `server/features/<feature>/use-cases/<verb>-<entity>/`, one function each, the
-   database first, writes in one transaction. Reference: `server/features/contacts/use-cases/`.
-   Rule: `.claude/rules/server/use-case.md`.
+5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
+   `<action>.use-case.ts` (one function, database first, writes in one transaction), its
+   `<action>.procedure.ts`, an optional `<action>.repository.ts` and a `tests/` folder. Slices never
+   import each other; code two slices need moves to the feature root (like `contact.create.ts`).
+   Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
 
-6. **Procedures and permissions:** `<entity>.router.ts` with `requirePermissions('<entity>.<action>')`
-   on each procedure, merged into `server/features/router.ts`. Grant the new permissions to the
-   roles that need them in a migration (`role.permissions`), and give the e2e test users what
-   the tests need. Reference: `server/features/contacts/contact.router.ts`.
+6. **Procedures and permissions:** each `<action>.procedure.ts` is
+   `authed.<feature>.<name>.use(requirePermissions('<entity>.<action>')).handler(…)` calling the
+   use case. `<entity>.router.ts` is only a map of these procedures, merged into
+   `server/features/router.ts`. Grant the new permissions to the roles that need them in a
+   migration (`role.permissions`), and give the e2e test users what the tests need.
+   Reference: `server/features/contacts/contact.router.ts`.
 
-7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`), emitted in the use
-   case's transaction; subscribers registered in `server/events/subscribers.ts`.
+7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`) at the root, emitted in the
+   use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
+   registered from `<feature>.subscribers.ts` (`register<Feature>Subscribers()`), which
+   `server/events/subscribers.ts` calls. Reference: `server/features/contacts/contact.subscribers.ts`.
    Rule: `.claude/rules/server/events.md`.
 
-8. **Jobs and search (only if needed):** a job contract + handler registered in `server/jobs/`;
-   a Typesense collection + collector if the list needs search, synced through the entity event.
-   Reference: `server/features/contacts/search/`, `server/features/exports/`.
+8. **Jobs and search (only if needed):** a job is a slice with `<action>.job.ts` and
+   `<action>.job-handler.ts` (a `.cron.ts` beside it for a schedule, plus a `cron-*` compose
+   service); list them in `<feature>.jobs.ts` and `<feature>.job-handlers.ts`, which
+   `server/jobs/index.ts` and `server/jobs/handlers.ts` spread. A Typesense collection + collector
+   go in `<feature>/search/`, registered in `server/features/search/search-collections.ts`, synced
+   through the entity event. Reference: `server/features/exports/`, `server/features/contacts/search/`.
    Rules: `.claude/rules/server/jobs.md`, `.claude/rules/server/search.md`.
 
 9. **Client data:** `app/features/<feature>/<entity>.queries.ts` and `.mutations.ts` with keys
@@ -58,8 +70,9 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
     `i18n/locales/en.json` and `nl.json`, a navigation entry in the dashboard shell.
     Reference: `app/pages/contacts/index.vue`. Rule: `.claude/rules/app/pages-components.md`.
 
-11. **End-to-end tests:** `test/e2e/<feature>.e2e.test.ts` against the built server (CRUD, permission
-    denial with the viewer, error codes). Add a `test/fullstack/` spec only for behaviour that
+11. **End-to-end tests:** `server/features/<feature>/tests/<feature>.e2e.test.ts` against the built
+    server (CRUD, permission denial with the viewer, error codes); a flow across features goes in
+    `test/e2e/`. Add a `test/fullstack/` spec only for behaviour that
     needs several processes (a job surviving a worker kill, realtime across replicas).
     Reference: `server/features/contacts/tests/contacts.e2e.test.ts`.
 

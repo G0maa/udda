@@ -3,6 +3,7 @@ paths:
   - 'server/features/**/*.events.ts'
   - 'server/events/**/*.ts'
   - 'server/features/**/*.subscriber.ts'
+  - 'server/features/**/*.subscribers.ts'
   - 'server/features/inbound/**/*.ts'
   - 'server/api/webhooks/**/*.ts'
   - 'layers/*/server/events.ts'
@@ -11,6 +12,9 @@ paths:
 ---
 
 # Domain events, subscribers and integrations
+
+Subscribers are slices too: `use-cases/<action>/<action>.subscriber.ts` exports a
+`register…Subscriber()` function, and the feature's `<feature>.subscribers.ts` calls them all.
 
 A use case emits a domain event inside its transaction; subscribers react inside the **same**
 transaction. That is the outbox: everything a change causes commits or rolls back with it.
@@ -34,14 +38,30 @@ events.on(contactCreated, async ({ contactUuid }) => {
   await useSearchClient().collections('contacts').documents().upsert(await loadDocument(contactUuid))
 })
 
-// RIGHT — server/events/subscribers.ts
+// RIGHT — server/features/contacts/use-cases/sync-contact-search/sync-contact-search.subscriber.ts
 events.on(event, async (_content, { tx }) => {
   await enqueue(searchSyncJob, { collection: CONTACTS_COLLECTION }, { db: tx, startAfter: SEARCH_SYNC_DELAY_SECONDS })
 })
 ```
 
 Why: a job enqueued on `tx` exists only if the change commits, and the worker retries it.
-Register app subscribers in `registerSubscribers()`; a layer registers its own.
+
+## Register through the feature's list
+
+```ts
+// WRONG — server/events/subscribers.ts reaching into slices
+registerSyncContactSearchSubscriber()
+
+// RIGHT — server/features/contacts/contact.subscribers.ts, called once from server/events/subscribers.ts
+export function registerContactSubscribers(): void {
+  registerSyncContactSearchSubscriber()
+  registerPublishContactEventsSubscriber()
+}
+```
+
+Why: `server/events/subscribers.ts` lists features only (`registerContactSubscribers()`,
+`registerExportSubscribers()`), so a subscriber is never registered twice or forgotten. A layer
+registers its own.
 
 ## Realtime pings go through the transaction too
 

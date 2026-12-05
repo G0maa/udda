@@ -9,7 +9,7 @@ Make todos searchable with Typesense. List endpoints read the search index, whil
 ## Look at
 - `server/features/contacts/search/contact.collection.ts`
 - `server/features/contacts/search/contact.collector.ts`
-- `server/features/search/search.job-handlers.ts`
+- `server/features/search/search-collections.ts`
 - `.claude/rules/server/search.md`
 - `cli/index.ts`
 

@@ -4,6 +4,7 @@ paths:
   - 'server/**/*.cron.ts'
   - 'server/**/*.job-handler.ts'
   - 'server/**/*.job-handlers.ts'
+  - 'server/**/*.jobs.ts'
   - 'server/jobs/**/*.ts'
   - 'layers/*/server/**/*.job.ts'
   - 'layers/*/server/**/*.job-handler.ts'
@@ -14,8 +15,8 @@ paths:
 
 # Background jobs (pg-boss)
 
-A job is two files: a pure **contract** (`<name>.job.ts`) and a thin **handler**
-(`<name>.job-handler.ts`). Handlers run only in the worker role (`NUXT_ROLE=worker`).
+A job is two files in the slice that owns it: a pure **contract** (`<action>.job.ts`) and a thin
+**handler** (`<action>.job-handler.ts`). Handlers run only in the worker role (`NUXT_ROLE=worker`).
 
 ## The contract uses relative imports and package names only
 
@@ -38,19 +39,33 @@ export const searchSyncJob = defineJob({
 
 Why: `cli.mjs enqueue` and `cli.mjs migrate` (queue creation) import every contract through
 `server/jobs/index.ts` outside Nuxt. No auto-imports either (`useRuntimeConfig` is not there).
+The same holds for `<feature>.jobs.ts` and `*.cron.ts`.
 
 ## The handler delegates to a use case
 
 ```ts
-// RIGHT — server/features/exports/use-cases/export-contacts/export-contacts.job-handler.ts
+// RIGHT — server/features/exports/use-cases/export-contacts/export-contacts.job-handler.ts (run by the worker only)
 export const exportContactsJobHandler = defineJobHandler(exportContactsJob, async (data) => {
   const result = await exportContacts({ db: useDrizzle(), storage: useFileStorage(), … }, data)
   console.info(`[exports] ${data.exportUuid}: ${result}`)
 })
 ```
 
-Register the contract in `server/jobs/index.ts` and the handler in `server/jobs/handlers.ts`
-(a layer exports both lists, like `layers/notifications/server/jobs.ts`).
+## Each feature lists its own jobs; the central files spread the lists
+
+```ts
+// WRONG — server/jobs/index.ts imports one file per use case
+import { exportContactsJob } from '../features/exports/use-cases/export-contacts/export-contacts.job'
+
+// RIGHT — server/features/search/search.jobs.ts, and search.job-handlers.ts for the handlers
+export const searchJobs = [searchSyncJob, searchRebuildJob] as const
+// server/jobs/index.ts: [...searchJobs, ...exportJobs, outboundPublishJob, ...inboundJobs, ...notificationJobs]
+```
+
+Why: a new job touches its feature's list, not the central files. `server/jobs/index.ts` and
+`server/jobs/handlers.ts` hold only feature lists (a layer exports both, like
+`layers/notifications/server/jobs.ts`). A job that has no feature, like `outbound.publish`, sits
+beside its platform code (`layers/platform/server/lib/outbound/outbound-publish.job-handler.ts`).
 
 ## Enqueue inside the caller's transaction
 
@@ -73,6 +88,15 @@ and the final database write in one transaction. The full-stack suite kills a wo
 No Nitro `scheduledTasks` (experimental). A schedule is a container running
 `node .output/cli.mjs enqueue <job>` (compose: `cron-search-rebuild`), on an `exclusive` queue
 with a `singletonKey` so overlapping runs collapse.
+
+```ts
+// RIGHT — server/features/search/use-cases/rebuild-search-collection/rebuild-search-collection.cron.ts
+export const rebuildContactsSearchCron = { job: searchRebuildJob, data: { collection: 'contacts' }, schedule: '0 3 * * *' } as const
+```
+
+A `.cron.ts` sits beside the job it enqueues. Compose has no scheduler, so `schedule` documents the
+cadence; `test/harness/harness.test.ts` fails when a `.cron.ts` has no `cron-*` compose service with
+the same job and data.
 
 Why: `stately` allows one job per state, so a second run enqueued after the worker claimed the
 first is queued behind it and runs again (G0maa/udda#21). `exclusive` allows one job per key

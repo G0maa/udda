@@ -10,6 +10,7 @@ Write the data access for todos as plain functions over Drizzle, with no busines
 
 ## Look at
 - `server/features/contacts/contact.repository.ts`
+- `server/features/contacts/use-cases/update-contact/update-contact.repository.ts`
 - `server/features/contacts/tests/contact.repository.integration.test.ts`
 - `.claude/rules/server/repository.md`
 
@@ -20,7 +21,7 @@ Write the data access for todos as plain functions over Drizzle, with no busines
 - Export the row and value types from the table so mappers and use cases share them.
 
 ## Done when
-- [ ] `server/features/<feature>/<feature>.repository.ts` has insert, find, update and soft-delete functions, each taking a `DrizzleExecutor`. The list query may live there or in its use-case folder, as the rules allow.
+- [ ] `server/features/<feature>/<entity>.repository.ts` has the row and value types, the `alive()` predicate and `insert<Entity>`; each other query used by one action sits in that slice's `use-cases/<action>/<action>.repository.ts`. Every function takes a `DrizzleExecutor`.
 - [ ] Every read and write ignores soft-deleted rows.
 - [ ] An integration test covers a soft-deleted todo staying invisible and not updatable.
 - [ ] `pnpm test:integration` passes with your test (it needs `docker compose up -d`).
