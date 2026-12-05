@@ -22,7 +22,8 @@ follow it.
 
 - The client (`app/features/`). It follows after the frontend quests of #3.
 - Moving `files` into a layer (option B below).
-- Speeding up e2e (#1). This refactor must not make it slower.
+- Speeding up e2e further. #1 made it build once per run (`test/e2e/setup-app.ts`); this refactor must
+  not make it slower.
 - Auto-discovery of slices. Nitro has no `import.meta.glob` on the server, and the job list must stay a
   pure module that esbuild bundles into `cli.mjs`; explicit lists are kept.
 
@@ -76,9 +77,11 @@ drift.
 - `.int.test.ts` and `.unit.test.ts` are renamed and dropped from the globs.
 - `vitest.config.ts`: the e2e project includes `**/*.e2e.test.ts`; the unit project excludes it
   (its `server/**/*.test.ts` glob would otherwise run e2e files).
-- e2e files move whole, one per feature, and are not split per slice: every file builds the app
-  (~50 s) until #1 lands, so splitting would multiply build time. Their `rootDir` (`new URL('../..')`)
-  changes with the depth.
+- e2e files move whole, one per feature. The build runs once per run (`test/e2e/build-once.ts` as the
+  e2e project's global setup), so where a file lives costs nothing; splitting per slice is left to the
+  plan. `setupApp()` fixes `rootDir`, so moved files only change their import of it.
+- CI runs the `pnpm test:*` scripts, so the workflows need no change; the suite table in
+  `.claude/rules/tests.md` names the new locations.
 - `test/support/`, `test/harness/`, `test/integration/` and `test/fullstack/` stay.
 
 ### `files` stays an app feature (option A)
@@ -90,7 +93,7 @@ change.
 
 ### Code that is not where it belongs
 
-- `search.sync` and `search.reindex` serve any collection (the handler looks the collection up by
+- `search.sync` and `search.rebuild` serve any collection (the handler looks the collection up by
   name); only the contacts registration is contact-specific. They move to a new `search` feature with
   a collection registry; `contacts` keeps its collection, collector and the subscriber that enqueues
   a sync.
@@ -162,13 +165,14 @@ server/features/search/
     │   └── tests/
     │       ├── sync-search-collection.guard.test.ts
     │       └── sync-search-collection.integration.test.ts
-    └── reindex-search-collection/
-        ├── reindex-search-collection.job.ts
-        ├── reindex-search-collection.job-handler.ts
-        └── reindex-search-collection.cron.ts
+    └── rebuild-search-collection/
+        ├── rebuild-search-collection.job.ts
+        ├── rebuild-search-collection.job-handler.ts
+        └── rebuild-search-collection.cron.ts
 ```
 
-Job names (`search.sync`, `search.reindex`) do not change: queued jobs and the compose cron keep working.
+Job names (`search.sync`, `search.rebuild`) and the `search.rebuild` queue's `exclusive` policy do not
+change: queued jobs and the `cron-search-rebuild` compose service keep working.
 
 ### Other features
 
