@@ -40,7 +40,7 @@ feature root, and a feature imports another feature's root files only, never its
 exception: `contact.router.ts` mounts `request-contact-export.procedure.ts`). `search/` and
 `inbound/` reach `contacts` through the root (`contact.create.ts`, `search/`), not `use-cases/`.
 A job contract two slices use sits at the root too (`exports/export-contacts.job.ts`: the export slice, its
-dead-letter slice and the request procedure all import it; `search.jobs.ts` re-exports the search contracts).
+dead-letter slice and the request use case all import it; `search.jobs.ts` re-exports the search contracts).
 
 ## A plain exported function, the database first
 
