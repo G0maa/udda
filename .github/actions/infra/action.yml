@@ -1,0 +1,40 @@
+name: Infrastructure
+description: Compose services, .env and migrations
+inputs:
+  zitadel:
+    description: Also start Zitadel, configure it and seed the dev admin
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    # The compose host ports (5xxxx) sit in Linux's ephemeral range; an outgoing connection took 58222 once.
+    - run: sudo sysctl -w net.ipv4.ip_local_port_range='32768 49999'
+      shell: bash
+    - run: echo '127.0.0.1 zitadel.localhost minio.localhost' | sudo tee -a /etc/hosts
+      shell: bash
+    # The Zitadel container writes admin.pat into the bind-mounted directory as a non-root user.
+    - if: inputs.zitadel == 'true'
+      run: chmod 777 docker/zitadel
+      shell: bash
+    - run: |
+        docker compose up -d --wait postgres redis minio nats typesense ${{ inputs.zitadel == 'true' && 'zitadel' || '' }}
+        docker compose up --exit-code-from minio-init minio-init
+        curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:58108/health
+        cp .env.example .env
+      shell: bash
+    - if: inputs.zitadel == 'true'
+      run: |
+        timeout 300 bash -c 'until [ -s docker/zitadel/admin.pat ]; do sleep 2; done'
+        curl -fsS --retry 60 --retry-all-errors --retry-delay 2 http://zitadel.localhost:58080/debug/ready
+        # /debug/ready answers before the management API's gateway does (503 for a while); the setup is idempotent.
+        for attempt in $(seq 1 30); do
+          node scripts/zitadel-setup.mjs --write && break
+          [ "$attempt" = 30 ] && exit 1
+          sleep 5
+        done
+      shell: bash
+    - run: pnpm cli:dev migrate
+      shell: bash
+    - if: inputs.zitadel == 'true'
+      run: pnpm cli:dev seed
+      shell: bash

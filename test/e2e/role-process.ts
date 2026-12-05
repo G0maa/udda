@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
-import { useTestContext } from '@nuxt/test-utils/e2e'
+import { OUTPUT_DIR } from './setup-app'
 
 async function freePort(): Promise<number> {
   return new Promise((resolve) => {
@@ -15,10 +15,9 @@ async function freePort(): Promise<number> {
 
 /** Starts another process from the same build with another role (multi-process from the first test). */
 export async function startRoleProcess(role: 'worker' | 'consumer', env: Record<string, string> = {}) {
-  const outputDir = useTestContext().nuxt!.options.nitro.output!.dir!
   const port = await freePort()
   const output: string[] = []
-  const child = spawn(process.execPath, [join(outputDir, 'server/index.mjs')], {
+  const child = spawn(process.execPath, [join(OUTPUT_DIR, 'server/index.mjs')], {
     env: { ...process.env, NODE_ENV: 'production', PORT: String(port), NUXT_ROLE: role, NUXT_REPLICA_NAME: `e2e-${role}`, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   })

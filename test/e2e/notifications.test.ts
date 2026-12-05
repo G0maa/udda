@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
-import { $fetch, fetch, setup, url } from '@nuxt/test-utils/e2e'
+import { $fetch, fetch, url } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ADMIN_2, ensureSecondAdmin, resetNotifications } from '../support/notification-fixtures'
@@ -8,16 +7,12 @@ import { TEST_DATABASE_URL, USERS } from '../support/env'
 import { nextEvent, readSse } from '../support/sse'
 import { configureTestEnv, loginWithCookie } from './fixtures'
 import { startWorkerProcess } from './role-process'
+import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 
-await setup({
-  rootDir: fileURLToPath(new URL('../..', import.meta.url)),
-  server: true,
-  build: true,
-  setupTimeout: 300_000,
-})
+await setupApp()
 
 let worker: Awaited<ReturnType<typeof startWorkerProcess>>
 

@@ -35,6 +35,8 @@ tests after a database reset. On a machine that still has the old `postgres-data
 
 ## App replicas and the full-stack suite
 
+The suite's home is CI (`.github/workflows/ci.yml`, job `fullstack`); locally, only when you must:
+
 ```bash
 PROXY_PORT=3300 EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000 docker compose --profile app up -d --build
 pnpm test:fullstack

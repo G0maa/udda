@@ -1,7 +1,6 @@
-import { fileURLToPath } from 'node:url'
 import { jetstream, jetstreamManager } from '@nats-io/jetstream'
 import { connect, type NatsConnection } from '@nats-io/transport-node'
-import { $fetch, setup } from '@nuxt/test-utils/e2e'
+import { $fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import type { PgBoss } from 'pg-boss'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -11,6 +10,7 @@ import { deleteContacts } from '../support/contacts'
 import { TEST_DATABASE_URL, USERS } from '../support/env'
 import { configureTestEnv } from './fixtures'
 import { startWorkerProcess } from './role-process'
+import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
@@ -20,7 +20,7 @@ let worker: Awaited<ReturnType<typeof startWorkerProcess>>
 let nc: NatsConnection
 let boss: PgBoss
 
-await setup({ rootDir: fileURLToPath(new URL('../..', import.meta.url)), server: true, build: true, setupTimeout: 300_000 })
+await setupApp()
 
 const emptyContact = {
   firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null,

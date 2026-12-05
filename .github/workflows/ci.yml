@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      # One tarball keeps the file modes and symlinks in .output/server/node_modules.
+      - run: tar -cf output.tar .output
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-output
+          path: output.tar
+          retention-days: 1
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/infra
+      - run: pnpm test:integration
+      - if: failure()
+        run: docker compose logs --no-color > compose.log
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-compose-logs
+          path: compose.log
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-output
+      - run: tar -xf output.tar
+      # The server's readiness probe follows `/` to the Zitadel login page.
+      - uses: ./.github/actions/infra
+        with:
+          zitadel: 'true'
+      - run: pnpm test:e2e
+        env:
+          E2E_SKIP_BUILD: '1'
+      - if: failure()
+        run: docker compose logs --no-color > compose.log
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-compose-logs
+          path: compose.log
+
+  fullstack:
+    needs: build
+    runs-on: ubuntu-latest
+    # Compose interpolates these into the app services; worker-killed.spec.ts restarts the worker with the same values.
+    env:
+      EXPORTS_DELAY_BEFORE_COMMIT_MS: '8000'
+      INBOUND_ACK_DELAY_MS: '6000'
+      PROXY_PORT: '3300'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: app-output
+      - run: tar -xf output.tar
+      - uses: ./.github/actions/infra
+        with:
+          zitadel: 'true'
+      - run: docker build --target prebuilt --build-context output=.output -t udda:local .
+      - run: docker compose --profile app up -d --no-build
+      - run: curl -fsS --retry 60 --retry-all-errors --retry-delay 2 http://localhost:3300/healthz
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:fullstack
+      - if: failure()
+        run: docker compose --profile app logs --no-color > compose.log
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fullstack-logs
+          path: |
+            compose.log
+            test-results/

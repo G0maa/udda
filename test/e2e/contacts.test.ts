@@ -1,5 +1,4 @@
-import { fileURLToPath } from 'node:url'
-import { $fetch, fetch, setup } from '@nuxt/test-utils/e2e'
+import { $fetch, fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ContactDetailDto } from '#shared/contract/contact'
@@ -7,6 +6,7 @@ import { deleteContacts } from '../support/contacts'
 import { TEST_DATABASE_URL, USERS } from '../support/env'
 import { PNG_1PX } from '../support/png'
 import { configureTestEnv } from './fixtures'
+import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
@@ -15,7 +15,7 @@ const files: string[] = []
 let headers: Record<string, string>
 let viewerHeaders: Record<string, string>
 
-await setup({ rootDir: fileURLToPath(new URL('../..', import.meta.url)), server: true, build: true, setupTimeout: 300_000 })
+await setupApp()
 
 const emptyContact = {
   firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null,

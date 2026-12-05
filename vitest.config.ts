@@ -43,7 +43,7 @@ export default defineConfig({
           environment: 'node',
           include: ['test/e2e/**/*.test.ts'],
           exclude: ['**/node_modules/**', 'test/fixtures/**'],
-          globalSetup: ['test/support/global-setup.ts'],
+          globalSetup: ['test/support/global-setup.ts', 'test/e2e/build-once.ts'],
           testTimeout: 60_000,
           hookTimeout: 300_000,
           fileParallelism: false,

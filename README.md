@@ -1,5 +1,7 @@
 # Udda
 
+[![CI](https://github.com/G0maa/udda/actions/workflows/ci.yml/badge.svg)](https://github.com/G0maa/udda/actions/workflows/ci.yml)
+
 **Udda** (عُدّة, a craftsman's kit): a full-stack starter for personal and freelance projects. One Nuxt 4 app is the website, the typed API for mobile clients, the background workers and the event consumers, on Nuxt built-ins and community packages only.
 
 ## Quick start
