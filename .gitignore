@@ -4,6 +4,7 @@ node_modules
 .data
 dist
 .env
+# replaced by .env; older clones still have it, with secrets
 .env.docker
 coverage
 test-results

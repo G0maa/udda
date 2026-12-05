@@ -33,6 +33,7 @@ export default defineConfig({
           fileParallelism: false,
           include: ['**/*.integration.test.ts', '**/*.int.test.ts', 'test/integration/**/*.test.ts'],
           exclude: ['**/node_modules/**', 'test/fixtures/**'],
+          globalSetup: ['test/support/global-setup.ts'],
         },
       },
       {
@@ -42,6 +43,7 @@ export default defineConfig({
           environment: 'node',
           include: ['test/e2e/**/*.test.ts'],
           exclude: ['**/node_modules/**', 'test/fixtures/**'],
+          globalSetup: ['test/support/global-setup.ts'],
           testTimeout: 60_000,
           hookTimeout: 300_000,
           fileParallelism: false,

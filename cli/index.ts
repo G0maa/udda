@@ -36,7 +36,7 @@ const code = await runCli({
     search: searchCollectionsStep([contactCollection]),
     outbound: outboundStreamsStep([UDDA_EVENTS_STREAM]),
   }),
-  seed: seedCommand({ file: seedFile }),
+  seed: seedCommand({ file: seedFile, settings: { 'udda.dev_admin_user_id': 'UDDA_DEV_ADMIN_USER_ID' } }),
 })
 
 process.exit(code)

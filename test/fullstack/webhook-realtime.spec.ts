@@ -6,7 +6,7 @@ import { sql } from './support/compose'
 import { contactUuidsByLastName, removeContacts, uniqueToken } from './support/contacts'
 import { ADMIN, BASE_URL } from './support/env'
 
-const SECRET = /^NUXT_WEBHOOKS_PARTNER_SECRET=(.*)$/m.exec(readFileSync('.env.docker', 'utf8'))?.[1] ?? ''
+const SECRET = /^NUXT_WEBHOOKS_PARTNER_SECRET=(.*)$/m.exec(readFileSync('.env', 'utf8'))?.[1] ?? ''
 const lastName = uniqueToken('Partner')
 
 function signed(body: string): Record<string, string> {

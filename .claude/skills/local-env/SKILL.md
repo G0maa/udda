@@ -10,31 +10,26 @@ order of operations and the known failures.
 
 ## From nothing to a working dev server
 
-1. `cp .env.example .env` (and `cp .env.docker.example .env.docker` for the app profile).
+1. `cp .env.example .env` (the app profile reads it too and overrides the in-network URLs).
 2. `docker compose up -d` and wait until `docker compose ps` shows Postgres, Redis, Zitadel,
    MinIO, NATS and Typesense running (`minio-init` exits after creating the bucket).
 3. `node scripts/zitadel-setup.mjs --write`: configures the Zitadel project, apps and users from
-   code and writes the client ids into `.env` and `.env.docker`. Needs `docker/zitadel/admin.pat`,
+   code and writes the client ids and `UDDA_DEV_ADMIN_USER_ID` into `.env`. Needs `docker/zitadel/admin.pat`,
    which Zitadel writes on its first start.
 4. `pnpm install` then `pnpm cli:dev migrate && pnpm cli:dev seed` (migrations, pg-boss queues,
-   search collections, outbound stream, then dev and test data).
+   search collections, outbound stream, then dev data; the seed creates the admin with the `Udda admin` role).
 5. `pnpm dev`, sign in as `admin@udda.local` / `Password1!`.
-6. A brand-new Zitadel admin has no app role and gets 403: grant it and drop the cached role.
 
-   ```bash
-   docker compose exec -T postgres psql -U postgres -d udda -c "INSERT INTO user_role (user_uuid, role_uuid) SELECT u.uuid, r.uuid FROM \"user\" u, role r WHERE u.email = 'admin@udda.local' AND r.name = 'Udda admin'"
-   docker compose exec -T redis redis-cli --scan --pattern 'udda:user-role.*' | xargs -r docker compose exec -T redis redis-cli del
-   ```
+The test suites seed their own test users; integration and e2e fail fast if the database is not migrated.
 
 ## Fresh database
 
 The database starts from one baseline migration plus `cli seed`. To rebuild it: `docker compose up -d postgres`,
-`pnpm cli:dev migrate && pnpm cli:dev seed`, then the Zitadel admin `user_role` insert from step 6.
+`pnpm cli:dev migrate && pnpm cli:dev seed`.
 
 Postgres data is on the volume `postgres-udda`. Zitadel keeps its data in the same server, so a new volume
 means a fresh Zitadel too: run `node scripts/zitadel-setup.mjs --write` again (needs
-`docker/zitadel/admin.pat`, written on Zitadel's first init), then migrate, seed and grant the admin
-role after its first login. Delete stale Redis caches (`udda:user-*`, `udda:role.*`), which cause FK errors in
+`docker/zitadel/admin.pat`, written on Zitadel's first init), then migrate and seed (the seed relinks the admin to the new Zitadel ID). Delete stale Redis caches (`udda:user-*`, `udda:role.*`), which cause FK errors in
 tests after a database reset. On a machine that still has the old `postgres-data` volume, remove it with
 `docker volume rm udda_postgres-data` once nothing needs it.
 

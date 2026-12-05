@@ -5,16 +5,16 @@
 ## Quick start
 
 ```bash
-docker compose up -d            # Postgres, Redis, Zitadel, MinIO, NATS, Typesense
+pnpm install
 cp .env.example .env
+docker compose up -d            # infrastructure only; the app runs with `pnpm dev`, or as replicas with `--profile app`
 # wait until Zitadel is up (docker/zitadel/admin.pat exists), then:
 node scripts/zitadel-setup.mjs --write
-pnpm install
 pnpm cli:dev migrate && pnpm cli:dev seed
 pnpm dev
 ```
 
-Sign in as `admin@udda.local` / `Password1!`. A new Zitadel admin has no app role and gets 403 on first login: grant it with the `user_role` insert in the "Local environment" section of [.claude/CLAUDE.md](.claude/CLAUDE.md), and delete its `udda:user-role.<uuid>` Redis key. The full local setup, ports and known environment failures are in [.claude/CLAUDE.md](.claude/CLAUDE.md) and `.claude/skills/local-env/SKILL.md`.
+Sign in as `admin@udda.local` / `Password1!`; the seed gives this user the `Udda admin` role. One `.env` serves the host and the containers; compose overrides the in-network addresses. The full local setup, ports and known environment failures are in [.claude/CLAUDE.md](.claude/CLAUDE.md) and `.claude/skills/local-env/SKILL.md`.
 
 ## Where to look
 

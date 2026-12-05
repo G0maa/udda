@@ -2,7 +2,7 @@
 title: Table and Drizzle migration
 track: core
 order: 1
-depends: []
+depends: [0]
 ---
 
 ## Goal
