@@ -130,7 +130,5 @@ for (const [key, value] of Object.entries(values)) {
 }
 
 if (process.argv.includes('--write')) {
-  for (const file of ['.env']) {
-    console.log(`${file}: ${upsertEnv(file, values) ? 'updated' : 'not found, skipped'}`)
-  }
+  console.log(`.env: ${upsertEnv('.env', values) ? 'updated' : 'not found, skipped'}`)
 }

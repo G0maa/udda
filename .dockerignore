@@ -3,6 +3,8 @@ node_modules
 .output
 .git
 .env
+# replaced by .env; older clones still have it, with secrets
+.env.docker
 test-results
 coverage
 .playwright-mcp
