@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { parseTimestamptz } from './columns'
+import { parseTimestamptz } from '../columns'
 
 const originalTz = process.env.TZ
 

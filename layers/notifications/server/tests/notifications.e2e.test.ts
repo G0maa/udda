@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { $fetch, fetch, url } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { ADMIN_2, ensureSecondAdmin, resetNotifications } from '../support/notification-fixtures'
-import { TEST_DATABASE_URL, USERS } from '../support/env'
-import { nextEvent, readSse } from '../support/sse'
-import { configureTestEnv, loginWithCookie } from './fixtures'
-import { startWorkerProcess } from './role-process'
-import { setupApp } from './setup-app'
+import { ADMIN_2, ensureSecondAdmin, resetNotifications } from '~~/test/support/notification-fixtures'
+import { TEST_DATABASE_URL, USERS } from '~~/test/support/env'
+import { nextEvent, readSse } from '~~/test/support/sse'
+import { configureTestEnv, loginWithCookie } from '~~/test/e2e/fixtures'
+import { startWorkerProcess } from '~~/test/e2e/role-process'
+import { setupApp } from '~~/test/e2e/setup-app'
 
 const auth = await configureTestEnv()
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
@@ -59,14 +59,14 @@ describe('notifications layer', () => {
       const list = await $fetch<{ items: Array<{ notificationUuid: string, message: string, readAt: string | null }> }>('/api/v1/me/notifications', { headers: { cookie: admin } })
       expect(list.items).toHaveLength(1)
       expect(list.items[0]).toMatchObject({ notificationUuid, message: 'Hello from admin 2', readAt: null })
-      expect(await $fetch('/api/v1/me/notifications/unread-count', { headers: { cookie: admin } })).toEqual({ amount: 1, exceedsLimit: false })
+      expect(await $fetch<{ amount: number, exceedsLimit: boolean }>('/api/v1/me/notifications/unread-count', { headers: { cookie: admin } })).toEqual({ amount: 1, exceedsLimit: false })
 
       const senderList = await $fetch<{ items: unknown[] }>('/api/v1/me/notifications', { headers: { cookie: sender } })
       expect(senderList.items).toHaveLength(0)
 
       const read = await fetch(`/api/v1/me/notifications/${notificationUuid}/mark-as-read`, { method: 'PATCH', headers: { cookie: admin, origin } })
       expect(read.status).toBe(204)
-      expect(await $fetch('/api/v1/me/notifications/unread-count', { headers: { cookie: admin } })).toEqual({ amount: 0, exceedsLimit: false })
+      expect(await $fetch<{ amount: number, exceedsLimit: boolean }>('/api/v1/me/notifications/unread-count', { headers: { cookie: admin } })).toEqual({ amount: 0, exceedsLimit: false })
     }
     finally {
       controller.abort()
