@@ -17,7 +17,7 @@ Push a todo change to every open browser tab without a reload. The server sends 
 - Messages carry ids, not rows; the client refetches or invalidates a query. Choose a topic and decide who may subscribe; `GET /api/realtime` refuses anonymous visitors.
 - `test/fullstack/webhook-realtime.spec.ts` drives a single base URL, the proxy. It shows the browser-side flow behind the proxy; the two replicas come from the compose app profile, so a two-replica test is yours to write.
 - A test against one process can pass while two replicas fail. Reason through where the in-memory hub lives.
-- Start the stack with `PROXY_PORT=3300 docker compose --profile app up -d --build` (copy `.env.docker.example` to `.env.docker` first).
+- Start the stack with `PROXY_PORT=3300 docker compose --profile app up -d --build`.
 
 ## Done when
 - [ ] A subscriber publishes a todo topic message in the emitting transaction.

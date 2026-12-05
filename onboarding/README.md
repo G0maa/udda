@@ -1,10 +1,10 @@
 # Onboarding quests
 
-Eight core quests and eight side quests for developers getting to know Udda. You build a small feature module (a todo list) by hand, the way the `contacts` module does it.
+Nine core quests and eight side quests for developers getting to know Udda. You build a small feature module (a todo list) by hand, the way the `contacts` module does it.
 
 ## Before you start
 
-- The quick start in the root [README](../README.md) works on your machine: the stack is up, you can sign in and `pnpm dev` runs.
+- Quest 00 gets the stack running from the root [README](../README.md) quick start: you sign in and the unit and integration suites pass.
 - `gh` is installed and logged in (`gh auth login`).
 
 ## Start
@@ -27,7 +27,7 @@ Add `--dry-run` to print the issue titles without calling `gh`. It still needs t
 
 ## How the quests work
 
-- Do the core quests (`Quest 01` to `Quest 08`) in order. Each one names the quests it depends on.
+- Do the core quests (`Quest 00` to `Quest 08`) in order. Each one names the quests it depends on.
 - Side quests can be done in any order once you have finished the core quests.
 - The `contacts` module is your worked example: read it before you write your own.
 - There is no solution and there are no ready-made tests. "Done when" is your own check; you decide when it is met.

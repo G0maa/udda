@@ -103,7 +103,7 @@ describe('parseArgs', () => {
 it('keeps every onboarding quest well formed', () => {
   const dir = new URL('../../onboarding/quests/', import.meta.url)
   const quests = readdirSync(dir).filter(file => file.endsWith('.md')).map(file => parseQuest(readFileSync(new URL(file, dir), 'utf8'), file))
-  expect(quests.filter(q => q.track === 'core')).toHaveLength(8)
+  expect(quests.filter(q => q.track === 'core')).toHaveLength(9)
   expect(quests.filter(q => q.track === 'side')).toHaveLength(8)
   expect(validateQuests(quests)).toEqual([])
 })
