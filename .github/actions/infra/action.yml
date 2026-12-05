@@ -23,7 +23,12 @@ runs:
       run: |
         timeout 300 bash -c 'until [ -s docker/zitadel/admin.pat ]; do sleep 2; done'
         curl -fsS --retry 60 --retry-all-errors --retry-delay 2 http://zitadel.localhost:58080/debug/ready
-        node scripts/zitadel-setup.mjs --write
+        # /debug/ready answers before the management API's gateway does (503 for a while); the setup is idempotent.
+        for attempt in $(seq 1 30); do
+          node scripts/zitadel-setup.mjs --write && break
+          [ "$attempt" = 30 ] && exit 1
+          sleep 5
+        done
       shell: bash
     - run: pnpm cli:dev migrate
       shell: bash
