@@ -2,6 +2,7 @@
 paths:
   - 'shared/contract/**/*.ts'
   - 'server/features/**/*.router.ts'
+  - 'server/features/**/*.procedure.ts'
   - 'server/features/router.ts'
   - 'layers/*/server/router.ts'
   - 'layers/*/server/**/*.procedure.ts'
