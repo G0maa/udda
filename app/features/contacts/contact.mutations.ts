@@ -1,10 +1,7 @@
 import { useMutation, useQueryCache } from '@pinia/colada'
 import type { ContactCreateInput, ContactUpdateInput } from '#shared/contract/contact'
 
-/**
- * Invalidate the contact queries on success. The list reads Typesense, which the
- * sync job updates ~3 s after the commit, so a created contact can be missing from the refetched list.
- */
+/** The list refetched here can predate the search sync; `useContactList` refetches again when the sync lands. */
 function useContactMutation<TVars, TResult>(run: (vars: TVars) => Promise<TResult>) {
   const queryCache = useQueryCache()
   return useMutation({
