@@ -18,6 +18,28 @@ Tests are written first and run against real services. The file name picks the s
 | `test/e2e/*.test.ts` | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
 | `test/fullstack/*.spec.ts` | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
 
+## Run the gates the change reaches
+
+```bash
+# WRONG — every suite after every task, ~4 min of mostly unrelated tests for a mapper fix
+pnpm test:unit && pnpm test:integration && pnpm test:e2e && pnpm test:fullstack
+
+# RIGHT — per task: unit (the Stop hook already runs lint and typecheck), plus what the change reaches
+pnpm test:unit
+```
+
+| The change touches | Also run |
+|---|---|
+| repositories, `db/` (schema, migrations, seed), platform adapters (`layers/platform/server/lib/*`, `cli/`) | `pnpm test:integration` |
+| request handling (procedures, `server/api/`, middleware, auth), jobs, events, realtime, inbound/outbound | `pnpm test:e2e` (~97 s; `E2E_SKIP_BUILD=1` reuses an `.output` you just built) |
+| multi-process behaviour (replicas, a worker or consumer dying mid-work, cross-replica realtime, the CronJob) | `pnpm test:fullstack` locally, see below |
+
+CI (`.github/workflows/ci.yml`) runs all six gates on every PR in parallel (~4–4.5 min), so the PR is
+the full gate; the full-stack suite otherwise runs only there.
+
+Why: a full local gate was ~10 min of builds and deliberate waits (G0maa/udda#1). Running only the
+suites a change can break keeps a task loop in seconds, and CI still runs everything before merge.
+
 ## Never mock the app's own services
 
 ```ts
@@ -45,10 +67,20 @@ Typesense collections (`test_contacts_<random>`). Shared helpers live in `test/s
 
 ## Multi-process behaviour belongs in the full-stack suite
 
-Replica switches, a worker killed mid-job, webhook → job → realtime, consumer redelivery and the
-reindex CronJob are proven in `test/fullstack/`. It needs the app profile up with
-`EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000`; stop those services again before
-`pnpm test:e2e`, which shares the queues and the JetStream consumer.
+Replica switches, a worker killed mid-job, webhook → job → realtime and the reindex CronJob are
+proven in `test/fullstack/`. Locally, package the host build instead of building the app in Docker:
+
+```bash
+# WRONG — pnpm install and a second nuxt build inside the image (~3 min)
+docker compose --profile app up -d --build
+
+# RIGHT — what CI does: copy .output into the `prebuilt` target (~6 s)
+pnpm build
+docker build --target prebuilt --build-context output=.output -t udda:local .
+PROXY_PORT=3300 EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000 docker compose --profile app up -d --no-build
+```
+
+Stop those services again before `pnpm test:e2e`, which shares the queues and the JetStream consumer.
 
 ## Test users
 

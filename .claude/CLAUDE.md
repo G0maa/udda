@@ -32,11 +32,13 @@ pnpm typecheck           # nuxt typecheck (~15 s)
 pnpm test:unit           # *.test.ts
 pnpm test:integration    # *.integration.test.ts against real services, files run serially
 pnpm test:e2e            # builds the app once; starts worker and consumer processes
-pnpm test:fullstack      # Playwright against the compose app profile; runs in CI, the app image is not built locally
+pnpm test:fullstack      # Playwright against the compose app profile; CI on every PR, locally only for multi-process changes
 pnpm db:generate         # drizzle-kit migration from db/drizzle/schema.ts
 pnpm cli:dev migrate     # apply migrations + pg-boss queues (dev); built: node .output/cli.mjs migrate
 pnpm cli:dev seed        # load db/seed/dev.sql (dev and test data)
 ```
+
+Which suites a change needs (unit per task; integration, e2e, full-stack by what it touches): `.claude/rules/tests.md`.
 
 ## Stack conventions
 
@@ -54,7 +56,7 @@ Path-scoped rules in `.claude/rules/` load when you touch matching files: `serve
 
 - Infrastructure: `docker compose up -d` (Postgres `55432`, Redis `56379`, Zitadel `http://zitadel.localhost:58080`, MinIO `http://minio.localhost:59000` (`pgsty/minio`; the one-shot `minio-init` creates the bucket), console `59001`, NATS `nats://localhost:54222` with JetStream, monitoring `http://localhost:58222`, Typesense `http://localhost:58108` (key `udda-typesense-key`)). Never `docker compose down -v` (wipes seeded data).
 - Zitadel is configured from code: `node scripts/zitadel-setup.mjs --write` (needs `docker/zitadel/admin.pat`, written on first init). Human login `admin@udda.local` / `Password1!`. It also writes `UDDA_DEV_ADMIN_USER_ID` into `.env`; `pnpm cli:dev seed` then creates that user with the `Udda admin` role. After Zitadel is recreated, re-run `zitadel-setup.mjs --write` and `seed`. The integration and e2e suites seed their own test users (the database must be migrated).
-- App replicas: `PROXY_PORT=3300 docker compose --profile app up -d --build` (migrate, web1, web2, worker, consumer, proxy). The services read `.env` and override the in-network URLs. CronJob stand-in: `docker compose --profile cron run --rm cron-search-reindex`. For the full-stack suite add `EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000`. Stop the app services (`docker compose stop web1 web2 worker consumer proxy`) before `pnpm test:e2e`: they share the queues and the JetStream consumer.
+- App replicas: `pnpm build`, `docker build --target prebuilt --build-context output=.output -t udda:local .`, then `PROXY_PORT=3300 docker compose --profile app up -d --no-build` (migrate, web1, web2, worker, consumer, proxy). The services read `.env` and override the in-network URLs. CronJob stand-in: `docker compose --profile cron run --rm cron-search-reindex`. For the full-stack suite add `EXPORTS_DELAY_BEFORE_COMMIT_MS=8000 INBOUND_ACK_DELAY_MS=6000`. Stop the app services (`docker compose stop web1 web2 worker consumer proxy`) before `pnpm test:e2e`: they share the queues and the JetStream consumer.
 - Local built server: `PORT=3200 node --env-file=.env .output/server/index.mjs`; a worker next to it: `PORT=3201 NUXT_ROLE=worker node --env-file=.env .output/server/index.mjs`. Port 3100 is taken on the dev machine.
 - Outside-path proof for the platform layer: `node scripts/prove-outside-layer.mjs both` (ports 3210/3211).
 - NixOS dev machine: the firewall must trust the Docker bridges (`networking.firewall.trustedInterfaces = [ "docker0" "br-+" ]` in your NixOS configuration), else containers cannot reach `zitadel.localhost` / `minio.localhost` through `host-gateway`. Playwright's downloaded Chromium does not run: set `CHROMIUM_PATH=$(nix build --no-link --print-out-paths nixpkgs#chromium)/bin/chromium`.
