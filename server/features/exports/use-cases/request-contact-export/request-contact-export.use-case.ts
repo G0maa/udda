@@ -1,6 +1,6 @@
 import { enqueue } from '~~/layers/platform/server/utils/jobs'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { exportContactsJob } from '../export-contacts/export-contacts.job'
+import { exportContactsJob } from '../../export-contacts.job'
 import { insertContactExport } from './request-contact-export.repository'
 
 /** The export row and the job commit together. */

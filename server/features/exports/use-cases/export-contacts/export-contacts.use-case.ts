@@ -1,14 +1,11 @@
 import { setTimeout as sleep } from 'node:timers/promises'
-import type { z } from 'zod'
 import type { FileStorage } from '~~/layers/platform/server/lib/files/storage'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/bus'
 import { toCsv } from '../../csv'
 import { exportSucceeded } from '../../export.events'
-import type { exportContactsJob } from './export-contacts.job'
+import type { ExportContactsData } from '../../export-contacts.job'
 import { completeExport, findExportStatus, findLiveContacts, insertExportFile, lockCreatedExport } from './export-contacts.repository'
-
-export type ExportContactsData = z.output<typeof exportContactsJob.schema>
 
 /** CSV columns (English keys). */
 export const CONTACT_CSV_COLUMNS = ['uuid', 'firstName', 'lastName', 'email', 'phone']

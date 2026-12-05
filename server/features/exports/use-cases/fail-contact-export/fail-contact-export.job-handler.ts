@@ -1,6 +1,6 @@
 import { defineJobHandler } from '~~/layers/platform/server/lib/jobs/worker'
 import { useDrizzle } from '../../../../db/drizzle'
-import { exportContactsJob } from '../export-contacts/export-contacts.job'
+import { exportContactsJob } from '../../export-contacts.job'
 import { failContactExportJob } from './fail-contact-export.job'
 import { failContactExport } from './fail-contact-export.use-case'
 

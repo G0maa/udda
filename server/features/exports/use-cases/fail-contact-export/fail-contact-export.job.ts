@@ -1,6 +1,6 @@
 // Job contract: relative imports only (bundled into cli.mjs).
 import { deadLetterQueueName, defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
-import { exportContactsJob } from '../export-contacts/export-contacts.job'
+import { exportContactsJob } from '../../export-contacts.job'
 
 /** Consumes the export job's dead-letter queue: all retries failed. */
 export const failContactExportJob = defineJob({

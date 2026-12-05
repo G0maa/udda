@@ -1,6 +1,6 @@
 // Job contract: relative imports only (bundled into cli.mjs).
 import { z } from 'zod'
-import { defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
+import { defineJob } from '../../../layers/platform/server/lib/jobs/define'
 
 export const exportContactsJob = defineJob({
   name: 'contacts.export',
@@ -17,3 +17,5 @@ export const exportContactsJob = defineJob({
   // With the `standard` policy pg-boss ignores the key (one job per export anyway).
   singletonKey: data => `export-contacts-${data.exportUuid}`,
 })
+
+export type ExportContactsData = z.output<typeof exportContactsJob.schema>

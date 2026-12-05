@@ -1,6 +1,6 @@
 // Job contract: relative imports only (bundled into cli.mjs).
 import { z } from 'zod'
-import { defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
+import { defineJob } from '../../../layers/platform/server/lib/jobs/define'
 
 export const processInboundEventJob = defineJob({
   name: 'inbound-event.process',

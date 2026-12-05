@@ -39,6 +39,8 @@ Why: a slice is deleted or rewritten as one folder. Code that two slices need (`
 feature root, and a feature imports another feature's root files only, never its slices (the one
 exception: `contact.router.ts` mounts `request-contact-export.procedure.ts`). `search/` and
 `inbound/` reach `contacts` through the root (`contact.create.ts`, `search/`), not `use-cases/`.
+A job contract two slices use sits at the root too (`exports/export-contacts.job.ts`: the export slice, its
+dead-letter slice and the request procedure all import it; `search.jobs.ts` re-exports the search contracts).
 
 ## A plain exported function, the database first
 

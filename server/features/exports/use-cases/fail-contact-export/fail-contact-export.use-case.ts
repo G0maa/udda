@@ -1,8 +1,8 @@
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/bus'
 import { exportFailed } from '../../export.events'
-import type { ExportContactsData } from '../export-contacts/export-contacts.use-case'
-import { failExport } from '../export-contacts/export-contacts.repository'
+import type { ExportContactsData } from '../../export-contacts.job'
+import { failExport } from './fail-contact-export.repository'
 
 /** The failure branch: marks the export failed and emits the failed event, run once after the last attempt. */
 export async function failContactExport(db: DrizzleDb, data: ExportContactsData, errorMessage: string): Promise<'failed' | 'already-finished'> {
