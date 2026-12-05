@@ -31,4 +31,22 @@ describe('update contact repository', () => {
     expect(row!.isActive).toBe(false)
     expect(await updateContactRow(db, '00000000-0000-4000-8000-000000000000', { ...empty, isActive: true })).toBe(false)
   })
+
+  it('writes a UTC updatedAt whatever the session time zone', async () => {
+    const cairo = new pg.Pool({ connectionString: TEST_DATABASE_URL, options: '-c TimeZone=Africa/Cairo' })
+    const cairoDb = drizzle({ client: cairo, schema })
+
+    try {
+      const uuid = await insertContact(db, { ...empty, firstName: 'Dirk' })
+      created.push(uuid)
+
+      const before = Date.now()
+      expect(await updateContactRow(cairoDb, uuid, { ...empty, firstName: 'Dirk', isActive: true })).toBe(true)
+      const [row] = await cairoDb.select().from(schema.contact).where(eq(schema.contact.uuid, uuid))
+      expect(Math.abs(new Date(row!.updatedAt).getTime() - before)).toBeLessThan(5_000)
+    }
+    finally {
+      await cairo.end()
+    }
+  })
 })
