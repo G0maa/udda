@@ -1,6 +1,7 @@
 ---
 paths:
   - 'server/**/*.job.ts'
+  - 'server/**/*.cron.ts'
   - 'server/**/*.job-handler.ts'
   - 'server/**/*.job-handlers.ts'
   - 'server/jobs/**/*.ts'

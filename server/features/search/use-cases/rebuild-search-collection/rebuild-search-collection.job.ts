@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
 
-/** Enqueued by the CronJob stand-in `cron-search-rebuild` (`cli.mjs enqueue search.rebuild '{"collection":"contacts"}'`). */
+/** Enqueued by a nightly CronJob (see `rebuild-search-collection.cron.ts`). */
 export const searchRebuildJob = defineJob({
   name: 'search.rebuild',
   schema: z.object({ collection: z.string().min(1) }),
