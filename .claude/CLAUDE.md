@@ -14,12 +14,12 @@ When proposing options (tooling, structure, naming, libraries, patterns), the **
 | `server/features/<feature>/` | Server side per feature, as vertical slices: `use-cases/<verb>-<entity>/` (`.procedure.ts`, `.use-case.ts`, `.repository.ts`, `.job.ts` + `.job-handler.ts`, `.cron.ts`, `.subscriber.ts`, `tests/`); at the root `<entity>.router.ts` (map of procedures), `<feature>.jobs.ts`, `<feature>.job-handlers.ts`, `<feature>.subscribers.ts`, and what slices share (`<entity>.repository.ts`, mappers, errors, events, `search/`, `tests/`) |
 | `server/{events,jobs,plugins,api}/` | Central lists that spread the features' lists (`events/subscribers.ts`, `jobs/index.ts`, `jobs/handlers.ts`), Nitro plugins (inbound consumer), webhooks |
 | `shared/contract/` | oRPC contract (zod), read by server, client and the OpenAPI spec |
-| `db/drizzle/` | Drizzle schema and migrations; `db/seed/` holds dev and test data |
-| `cli/` | `cli.mjs` entry (migrate, enqueue) |
+| `server/db/` | Drizzle client, schema (`schema.ts`, `relations.ts`, `columns.ts`), `migrations/`, and `seed/` (dev and test data) |
+| `server/cli.ts` | Entry bundled into `.output/cli.mjs` (migrate, seed, enqueue) |
 | `layers/platform` | `@udda/platform`: auth, oRPC handler, Drizzle/pg, pg-boss jobs, events, realtime, files, search, inbox, outbound. Reusable: imports nothing from the app |
 | `layers/ui` | Nuxt UI shell (dashboard layout, toasts, helpers) |
 | `layers/notifications` | `@udda/notifications`: a full feature layer (server + client), imports the platform by package name |
-| `onboarding/` | Quests for building a feature module by hand; `scripts/onboarding-start.mjs` opens them as issues |
+| `docs/onboarding/` | Quests for building a feature module by hand; `scripts/onboarding-start.mjs` opens them as issues |
 | `test/` | `e2e/` (flows across features), `fullstack/` (Playwright against compose), `integration/`, `support/`; other tests sit in `tests/` beside their code |
 
 ## Commands
@@ -33,9 +33,9 @@ pnpm test:unit           # *.test.ts
 pnpm test:integration    # *.integration.test.ts against real services, files run serially
 pnpm test:e2e            # builds the app once; starts worker and consumer processes
 pnpm test:fullstack      # Playwright against the compose app profile; CI on every PR, locally only for multi-process changes
-pnpm db:generate         # drizzle-kit migration from db/drizzle/schema.ts
+pnpm db:generate         # drizzle-kit migration from server/db/schema.ts
 pnpm cli:dev migrate     # apply migrations + pg-boss queues (dev); built: node .output/cli.mjs migrate
-pnpm cli:dev seed        # load db/seed/dev.sql (dev and test data)
+pnpm cli:dev seed        # load server/db/seed/dev.sql (dev and test data)
 ```
 
 Which suites a change needs (unit per task; integration, e2e, full-stack by what it touches): `.claude/rules/tests.md`.

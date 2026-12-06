@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatUtcTimestamp, parseUtcTimestamp } from './columns'
+import { formatUtcTimestamp, parseUtcTimestamp } from '../columns'
 
 describe('utc timestamp columns', () => {
   it('reads the driver string as UTC', () => {

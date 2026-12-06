@@ -21,7 +21,7 @@ describe('migrations on a new database', () => {
   it('apply in one run', async () => {
     const pool = new pg.Pool({ connectionString: scratchUrl, max: 1 })
     try {
-      await migrate(drizzle({ client: pool }), { migrationsFolder: 'db/drizzle' })
+      await migrate(drizzle({ client: pool }), { migrationsFolder: 'server/db/migrations' })
 
       const { rows } = await pool.query<{ data_type: string }>(`SELECT data_type FROM information_schema.columns WHERE table_name = 'notification' AND column_name = 'type'`)
       expect(rows).toEqual([{ data_type: 'text' }])

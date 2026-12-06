@@ -4,19 +4,19 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { TEST_DATABASE_URL } from '../test/support/env'
+import { TEST_DATABASE_URL } from '../../test/support/env'
 
 const run = promisify(execFile)
-const root = fileURLToPath(new URL('..', import.meta.url))
+const root = fileURLToPath(new URL('../..', import.meta.url))
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 
 async function cli(...args: string[]): Promise<string> {
-  const { stdout } = await run(process.execPath, ['--import', 'tsx', 'cli/index.ts', ...args], {
+  const { stdout } = await run(process.execPath, ['--import', 'tsx', 'server/cli.ts', ...args], {
     cwd: root,
     env: {
       ...process.env,
       NUXT_DATABASE_URL: TEST_DATABASE_URL,
-      MIGRATIONS_FOLDER: 'db/drizzle',
+      MIGRATIONS_FOLDER: 'server/db/migrations',
       NUXT_SEARCH_URL: process.env.NUXT_SEARCH_URL ?? 'http://localhost:58108',
       NUXT_SEARCH_API_KEY: process.env.NUXT_SEARCH_API_KEY ?? 'udda-typesense-key',
       NUXT_NATS_URL: process.env.NUXT_NATS_URL ?? 'nats://localhost:54222',
@@ -55,7 +55,7 @@ describe('cli', () => {
       expect(output).toContain('outbound: UDDA_EVENTS')
     }
     // One row per migration in the journal, none applied twice.
-    const journal = JSON.parse(readFileSync(new URL('../db/drizzle/meta/_journal.json', import.meta.url), 'utf8')) as { entries: unknown[] }
+    const journal = JSON.parse(readFileSync(new URL('../db/migrations/meta/_journal.json', import.meta.url), 'utf8')) as { entries: unknown[] }
     expect((await pool.query<{ count: number }>('SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations')).rows[0]!.count).toBe(journal.entries.length)
   }, 60_000)
 

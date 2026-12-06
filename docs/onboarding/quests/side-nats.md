@@ -17,7 +17,7 @@ Publish `todo.created`, `todo.updated` and `todo.deleted` to NATS JetStream for 
 - Subjects follow a pattern with environment, entity, id and action. Pick yours and keep the payload to ids.
 - The consumer runs only in the consumer role, as its own process. Find how the role is chosen.
 - Decide which errors are permanent (do not redeliver) and which are retried.
-- The streams are created in two places. `migrate` creates the outbound stream (`outboundStreamsStep` in `cli/index.ts`). The consumer creates the inbound stream and its durable consumer at startup (`ensureStreamAndConsumer` in `layers/platform/server/lib/inbound/jetstream.ts`, stream declared in `server/plugins/inbound-consumer.ts`).
+- The streams are created in two places. `migrate` creates the outbound stream (`outboundStreamsStep` in `server/cli.ts`). The consumer creates the inbound stream and its durable consumer at startup (`ensureStreamAndConsumer` in `layers/platform/server/lib/inbound/jetstream.ts`, stream declared in `server/plugins/inbound-consumer.ts`).
 
 ## Done when
 - [ ] A subscriber enqueues an outbound job for each todo event inside the transaction.

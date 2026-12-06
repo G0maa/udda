@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm'
-import { contact } from '~~/db/drizzle/schema'
+import { contact } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../db/drizzle'
 import { utcNow } from '../../db/utc-now'
 

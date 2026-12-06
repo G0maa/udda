@@ -1,5 +1,5 @@
 import { and, asc, gt, gte, isNotNull, isNull, type SQL, sql } from 'drizzle-orm'
-import { contact } from '~~/db/drizzle/schema'
+import { contact } from '~~/server/db/schema'
 import type { Collector } from '~~/layers/platform/server/lib/search/collection'
 import type { DrizzleExecutor } from '../../../db/drizzle'
 import type { ContactRow } from '../contact.repository'

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { file } from '~~/db/drizzle/schema'
+import { file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { alive } from '../../file.repository'
 

@@ -18,8 +18,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    `shared/contract/index.ts`. Reference: `shared/contract/contact.ts`.
    Rule: `.claude/rules/server/procedure.md`.
 
-2. **Table and migration:** add the table to `db/drizzle/schema.ts` (`utcTimestamp`, `isoDate`
-   from `db/drizzle/columns.ts`), `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
+2. **Table and migration:** add the table to `server/db/schema.ts` (`utcTimestamp`, `isoDate`
+   from `server/db/columns.ts`), `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
    Rule: `.claude/rules/db/migrations.md`.
 
 3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more

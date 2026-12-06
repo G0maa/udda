@@ -23,4 +23,22 @@ Sign in as `admin@udda.local` / `Password1!`; the seed gives this user the `Udda
 - What the stack is, how it measures, known issues: [docs/personal-stack.md](docs/personal-stack.md)
 - Commands, layout, agent rules and skills: [.claude/CLAUDE.md](.claude/CLAUDE.md), also `AGENTS.md`
 - Reference feature: the `contacts` module (`server/features/contacts`, `app/features/contacts`)
-- Learn Udda by building a feature module yourself: [onboarding/README.md](onboarding/README.md)
+- Learn Udda by building a feature module yourself: [docs/onboarding/README.md](docs/onboarding/README.md)
+
+## Layout
+
+| Directory | Why it is there |
+|---|---|
+| `app/` | Nuxt 4 app directory: pages, layouts and the client side of each feature |
+| `server/` | Nitro server: features as vertical slices, the database (`server/db/`) and the CLI entry (`server/cli.ts`) |
+| `shared/` | Nuxt 4 shared directory: the oRPC contract read by server, client and the OpenAPI spec |
+| `layers/` | Nuxt layers, each a pnpm workspace package: the reusable platform, the UI shell, notifications |
+| `i18n/` | `@nuxtjs/i18n` locale files, in the module's default place |
+| `test/` | Tests that span features (e2e, full-stack, integration) and their shared support; other tests sit beside their code |
+| `docs/` | The stack overview, design specs, and the onboarding quests |
+| `scripts/` | Local setup and maintenance scripts (Zitadel setup, outside-layer proof, quest issues) |
+| `docker/` | Config files that `docker-compose.yaml` mounts (Caddy, the Zitadel PAT folder) |
+| `.claude/` | Agent rules and skills, also read through `AGENTS.md` |
+| `.github/` | CI workflows and their actions |
+
+**Why a CLI:** migrations and cron jobs run as one-off commands from the built image (`node .output/cli.mjs migrate` as a Job before rollout, `enqueue` from a CronJob). Migrations never run on app startup, where replicas would race; Nitro's `scheduledTasks` is experimental; and the runtime image has no `drizzle-kit`, so the CLI is bundled with everything it needs.

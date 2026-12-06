@@ -10,13 +10,13 @@ import { runCli } from '../layers/platform/cli/run'
 import { seedCommand } from '../layers/platform/cli/seed.command'
 import { searchCollectionsStep } from '../layers/platform/cli/search.step'
 import { UDDA_EVENTS_STREAM } from '../layers/platform/server/lib/outbound/publisher'
-import { contactCollection } from '../server/features/contacts/search/contact.collection'
-import { jobs } from '../server/jobs'
+import { contactCollection } from './features/contacts/search/contact.collection'
+import { jobs } from './jobs'
 
-// Bundled: .output/cli.mjs next to .output/migrations. In dev: MIGRATIONS_FOLDER=db/drizzle.
+// Bundled: .output/cli.mjs next to .output/migrations. In dev: MIGRATIONS_FOLDER=server/db/migrations.
 const migrationsFolder = process.env.MIGRATIONS_FOLDER ?? fileURLToPath(new URL('./migrations', import.meta.url))
 
-// Bundled: .output/cli.mjs next to .output/seed. In dev: SEED_FILE=db/seed/dev.sql.
+// Bundled: .output/cli.mjs next to .output/seed. In dev: SEED_FILE=server/db/seed/dev.sql.
 const seedFile = process.env.SEED_FILE ?? fileURLToPath(new URL('./seed/dev.sql', import.meta.url))
 
 const code = await runCli({

@@ -1,5 +1,5 @@
 import { configureNotifications } from '@udda/notifications/server/config'
-import { notificationTables, user } from '~~/db/drizzle/schema'
+import { notificationTables, user } from '~~/server/db/schema'
 import { useDrizzle } from '../db/drizzle'
 import { notificationTypes } from '../features/notifications/notification-types'
 

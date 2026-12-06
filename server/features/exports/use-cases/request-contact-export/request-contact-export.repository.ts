@@ -1,4 +1,4 @@
-import { exportTable } from '~~/db/drizzle/schema'
+import { exportTable } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { utcNow } from '../../../../db/utc-now'
 

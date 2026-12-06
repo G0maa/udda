@@ -14,7 +14,7 @@ nothing about this app.
 
 ```ts
 // WRONG — the layer now only builds inside this repo
-import { contact } from '~~/db/drizzle/schema'
+import { contact } from '~~/server/db/schema'
 import { contactCreated } from '../../../../server/features/contacts/contact.events'
 
 // RIGHT — relative imports inside the layer, package names outside it

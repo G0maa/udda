@@ -5,9 +5,9 @@
   "packageManager": "pnpm@11.6.0",
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt build && node layers/platform/cli/build.mjs cli/index.ts .output/cli.mjs && rm -rf .output/migrations && mkdir -p .output/migrations && cp db/drizzle/*.sql .output/migrations/ && cp -r db/drizzle/meta .output/migrations/meta && rm -rf .output/seed && mkdir -p .output/seed && cp db/seed/*.sql .output/seed/",
+    "build": "nuxt build && node layers/platform/cli/build.mjs server/cli.ts .output/cli.mjs && rm -rf .output/migrations && mkdir -p .output/migrations && cp server/db/migrations/*.sql .output/migrations/ && cp -r server/db/migrations/meta .output/migrations/meta && rm -rf .output/seed && mkdir -p .output/seed && cp server/db/seed/*.sql .output/seed/",
     "cli": "node --env-file=.env .output/cli.mjs",
-    "cli:dev": "MIGRATIONS_FOLDER=db/drizzle SEED_FILE=db/seed/dev.sql node --env-file=.env --import tsx cli/index.ts",
+    "cli:dev": "MIGRATIONS_FOLDER=server/db/migrations SEED_FILE=server/db/seed/dev.sql node --env-file=.env --import tsx server/cli.ts",
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",

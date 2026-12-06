@@ -13,7 +13,7 @@ Go from a fresh clone to a signed-in admin and green unit and integration suites
 - `docker-compose.yaml`
 - `.env.example`
 - `scripts/zitadel-setup.mjs`
-- `db/seed/dev.sql`
+- `server/db/seed/dev.sql`
 - `.claude/skills/local-env/SKILL.md`
 
 ## Hints
