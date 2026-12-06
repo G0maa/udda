@@ -28,7 +28,7 @@ Measured on the development machine with the local compose infrastructure:
 | | Udda |
 |---|---|
 | Client JS | 1 415 KB / 391 KB gzip |
-| Dev: first page ready | 17–21 s |
+| Dev: first page ready | 11–14 s |
 | Dev: hot reload | 0.79 s |
 | Build | 29 s, 2.5 GB peak |
 | JSON API (2 replicas) | p50 11–14 ms |
@@ -48,6 +48,19 @@ Tests at every level run against real services: unit, integration (Postgres, Red
 - **Search is eventually consistent:** a change shows up in the list ~3 s after its commit. The sync re-reads a 60 s overlap, so writes that commit during a sync are not lost.
 - **Migrations:** drizzle applies all pending migrations in one transaction. Don't use an enum value in the same run that adds it; `migrations.test.ts` migrates a new database from scratch.
 - **SSR cost:** not profiled yet. Check Nuxt UI's server render and the Typesense call before a traffic-heavy project.
+- **`pnpm dev` start-up (11–14 s to the first page):** the time is Nuxt's, not the app's. Measured on warm caches:
+
+  | Phase | Time |
+  |---|---|
+  | pnpm and Nuxt CLI | 0.6–0.8 s |
+  | Config, modules, app, types, Vite bundle | ~1.8 s |
+  | Nitro dev server build (mostly Rollup resolving imports) | 2.6–3.4 s |
+  | "Ready", then the server bundle loads | +0.9 s |
+  | All Nitro plugins (connections are lazy or role-gated) | ~1 ms |
+  | First API response | 6.3–7.9 s |
+  | First SSR page: Vite transforms the app (Vue SFCs, Tailwind/Nuxt UI CSS); Nuxt already warms the entry | 11–13.6 s |
+
+  A browser's first load makes ~1 000 module requests; after the Vite dependency cache is cleared, a late-discovered dependency adds a reload (~14 s). After a lockfile change, pnpm's dependency check reruns `nuxt prepare` once (+4.3 s). No stable setting shortens the Nitro build or the first Vite render; Nuxt 5 / Nitro 3 moves the server build onto Vite.
 - **CSV exports:** the formula guard also prefixes E.164 phone numbers with `'`.
 - **Deploy notes:** a real S3 bucket needs a CORS rule for browser `PUT`s. Presigned PUTs can't limit file size (a POST policy can). Outbound deduplication covers only JetStream's 2-minute window.
 
