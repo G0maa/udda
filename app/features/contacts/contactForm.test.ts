@@ -18,7 +18,7 @@ const detail: ContactDetailDto = {
   balance: null,
   birthDate: '1990-05-17',
   file: { uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' },
-  avatar: { uuid: 'a-1', name: 'me.png', mimeType: 'image/png', url: 'http://minio/a-1', blurHash: null, variants: [] },
+  avatar: { uuid: 'a-1', name: 'me.png', mimeType: 'image/png', url: 'http://s3/a-1', blurHash: null, variants: [] },
 }
 
 describe('contact form', () => {

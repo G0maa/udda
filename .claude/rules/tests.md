@@ -16,7 +16,7 @@ no longer exist:
 | File | Suite | Runs against |
 |---|---|---|
 | `*.test.ts` in `tests/` beside the code | `pnpm test:unit` | nothing: pure functions, mappers, params |
-| `*.integration.test.ts` in `tests/` beside the code, `test/integration/*.test.ts` | `pnpm test:integration` | real Postgres, Redis, MinIO, NATS, Typesense from compose; files run **serially** |
+| `*.integration.test.ts` in `tests/` beside the code, `test/integration/*.test.ts` | `pnpm test:integration` | real Postgres, Redis, S3 (SeaweedFS), NATS, Typesense from compose; files run **serially** |
 | `*.e2e.test.ts` in `<feature>/tests/` for one feature (`server/features/contacts/tests/contacts.e2e.test.ts`), `test/e2e/` for flows across features (`outbound.e2e.test.ts`) | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
 | `*.spec.ts`, only in `test/fullstack/` | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
 

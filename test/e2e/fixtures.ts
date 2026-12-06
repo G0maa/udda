@@ -32,7 +32,7 @@ export async function configureTestEnv() {
     NUXT_DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://postgres:password@localhost:55432/udda',
     NUXT_APP_SECRET: 'test-app-secret-with-at-least-32-characters',
     NUXT_REDIS_URL: process.env.NUXT_REDIS_URL ?? 'redis://localhost:56379',
-    NUXT_FILES_ENDPOINT: process.env.NUXT_FILES_ENDPOINT ?? 'http://minio.localhost:59000',
+    NUXT_FILES_ENDPOINT: process.env.NUXT_FILES_ENDPOINT ?? 'http://s3.localhost:59000',
     NUXT_FILES_BUCKET: 'udda',
     NUXT_FILES_ACCESS_KEY_ID: 'udda',
     NUXT_FILES_SECRET_ACCESS_KEY: 'udda-password',

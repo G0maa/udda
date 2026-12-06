@@ -53,7 +53,7 @@ export async function removeContacts(uuids: string[]): Promise<void> {
 
 export const uniqueToken = (prefix: string): string => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
-/** Export rows, their file rows (same uuid), events, jobs and the CSV objects in MinIO. */
+/** Export rows, their file rows (same uuid), events, jobs and the CSV objects in object storage. */
 export async function removeExports(uuids: string[]): Promise<void> {
   const { createFileStorage } = await import('../../../layers/platform/server/lib/files/storage')
   const { TEST_FILE_STORAGE } = await import('../../support/files')

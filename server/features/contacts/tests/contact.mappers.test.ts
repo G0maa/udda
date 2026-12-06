@@ -47,7 +47,7 @@ describe('file references', () => {
   })
 
   it('maps the file and the presigned avatar onto the detail', () => {
-    const avatar = { uuid: 'a-1', name: 'me.png', mimeType: 'image/png' as const, url: 'http://minio/a-1', blurHash: null, variants: [] }
+    const avatar = { uuid: 'a-1', name: 'me.png', mimeType: 'image/png' as const, url: 'http://s3/a-1', blurHash: null, variants: [] }
     const fileRow = { uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' as const } as FileRow
     const dto = toContactDetailDto({ ...emptyRow, fileUuid: 'f-1', avatarUuid: 'a-1' }, { file: fileRow, avatar })
     expect(dto.file).toEqual({ uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' })

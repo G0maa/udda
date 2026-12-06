@@ -17,7 +17,7 @@ export interface FileStorage {
   createUploadUrl(key: string, options: { contentType: string, expiresInSeconds: number }): Promise<string>
 }
 
-/** S3 (path-style, works with MinIO) through signed fetch. */
+/** S3 (path-style, works with SeaweedFS) through signed fetch. */
 export function createFileStorage(options: FileStorageOptions): FileStorage {
   const client = new AwsClient({
     accessKeyId: options.accessKeyId,

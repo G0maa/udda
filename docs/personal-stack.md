@@ -12,7 +12,7 @@ One Nuxt 4 app (4.6, Node `^22.22.3 || ^24.15.0 || >=26`), one image, run in thr
 | Database | Postgres + Drizzle; migrations run by `cli.mjs migrate`, never on app startup |
 | Background work | pg-boss jobs (outbox pattern: events and job enqueues in the caller's transaction), CronJob stand-in through `cli.mjs enqueue` |
 | Search | Typesense: incremental sync job, alias-swap reindex |
-| Files | S3 (MinIO locally), presigned PUT straight from the browser, presigned downloads |
+| Files | S3 (SeaweedFS locally), presigned PUT straight from the browser, presigned downloads |
 | Realtime | Postgres `NOTIFY` + server-sent events |
 | Integrations | Signed webhooks and a NATS JetStream consumer through one inbox; outbound CloudEvents to JetStream |
 | Auth | Zitadel; cookie session (`nuxt-auth-utils` 0.6, cookie `nuxt-auth-session` sealed with a secret derived from `NUXT_APP_SECRET`) as the main path, bearer SPA variant on `oidc-client-ts` |
@@ -36,7 +36,7 @@ Measured on the development machine with the local compose infrastructure:
 | Installed packages | 1 195 versions |
 | Contacts module size | 1 505 API lines, 871 web lines |
 
-Tests at every level run against real services: unit, integration (Postgres, Redis, MinIO, NATS, Typesense), e2e against a built server with worker and consumer processes, and a Playwright full-stack suite against two replicas, a worker and a consumer behind a proxy (13 tests, ~1.5 min).
+Tests at every level run against real services: unit, integration (Postgres, Redis, S3, NATS, Typesense), e2e against a built server with worker and consumer processes, and a Playwright full-stack suite against two replicas, a worker and a consumer behind a proxy (13 tests, ~1.5 min).
 
 ## Known issues and conventions
 
@@ -57,4 +57,4 @@ The repository carries an agent harness: `.claude/CLAUDE.md` (also `AGENTS.md`) 
 
 ## Local setup
 
-See `.claude/CLAUDE.md` and the `local-env` skill. On NixOS, the Docker bridges must be trusted by the firewall (containers reach `zitadel.localhost` and `minio.localhost` through `host-gateway`), and Playwright needs `CHROMIUM_PATH` pointing at a Nix-built Chromium. A new Zitadel admin needs the `Udda admin` role granted by SQL.
+See `.claude/CLAUDE.md` and the `local-env` skill. On NixOS, the Docker bridges must be trusted by the firewall (containers reach `zitadel.localhost` and `s3.localhost` through `host-gateway`), and Playwright needs `CHROMIUM_PATH` pointing at a Nix-built Chromium. A new Zitadel admin needs the `Udda admin` role granted by SQL.

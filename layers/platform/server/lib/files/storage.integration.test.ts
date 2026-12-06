@@ -4,14 +4,14 @@ import { createFileStorage } from './storage'
 
 // Same values as test/support/files.ts; repeated so the platform layer stays self-contained.
 const storage = createFileStorage({
-  endpoint: process.env.NUXT_FILES_ENDPOINT ?? 'http://minio.localhost:59000',
+  endpoint: process.env.NUXT_FILES_ENDPOINT ?? 'http://s3.localhost:59000',
   bucket: 'udda',
   region: 'us-east-1',
   accessKeyId: 'udda',
   secretAccessKey: 'udda-password',
 })
 
-describe('createFileStorage (MinIO)', () => {
+describe('createFileStorage (S3)', () => {
   it('uploads an object and serves it through a presigned URL', async () => {
     const key = `test/${randomUUID()}.xml`
     await storage.upload(key, '<a>1</a>', 'text/xml')
