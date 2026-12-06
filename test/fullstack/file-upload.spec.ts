@@ -17,7 +17,7 @@ test.afterAll(async () => {
   await removeContacts(created)
 })
 
-test('edit → file and avatar PUT straight to MinIO → reload shows both (any replica)', async ({ page, context }) => {
+test('edit → file and avatar PUT straight to object storage → reload shows both (any replica)', async ({ page, context }) => {
   await testLogin(context, ADMIN)
   await page.goto(`/contacts/${contactUuid}`, { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'Edit' }).click()
@@ -31,8 +31,8 @@ test('edit → file and avatar PUT straight to MinIO → reload shows both (any 
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText(`Upload ${lastName} updated`).first()).toBeVisible()
 
-  // The browser sent the files to MinIO (cross-origin), not through the app or the proxy; then the API's PUT.
-  expect(puts.filter(host => host === 'minio.localhost:59000')).toHaveLength(2)
+  // The browser sent the files to object storage (cross-origin), not through the app or the proxy; then the API's PUT.
+  expect(puts.filter(host => host === 's3.localhost:59000')).toHaveLength(2)
 
   for (let i = 0; i < 2; i++) {
     await page.reload({ waitUntil: 'networkidle' })

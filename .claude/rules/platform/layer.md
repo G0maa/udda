@@ -87,5 +87,5 @@ like the root.
 
 ## Test next to the code
 
-A new piece gets a `*.test.ts` (pure) or `*.integration.test.ts` (real Postgres, Redis, MinIO,
+A new piece gets a `*.test.ts` (pure) or `*.integration.test.ts` (real Postgres, Redis, S3,
 NATS or Typesense) beside it, like `layers/platform/server/lib/search/search.integration.test.ts`.

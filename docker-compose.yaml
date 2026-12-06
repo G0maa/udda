@@ -32,31 +32,23 @@ services:
     ports:
       - '56379:6379'
 
-  minio:
-    # MinIO stopped publishing images in late 2025 (minio/minio and quay.io/minio/minio refuse
-    # pulls). pgsty/minio is the maintained community build of the same server.
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    command: ['server', '/data', '--console-address', ':9001']
+  # Object storage (S3 API). `weed mini` creates the credentials and the bucket from the env on start.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.54
     environment:
-      MINIO_ROOT_USER: udda
-      MINIO_ROOT_PASSWORD: udda-password
+      AWS_ACCESS_KEY_ID: udda
+      AWS_SECRET_ACCESS_KEY: udda-password
+      S3_BUCKET: udda
     ports:
-      - '59000:9000'
-      - '59001:9001'
+      - '59000:8333'
+      - '59001:12535'
     volumes:
-      - minio-data-pgsty:/data
-
-  # One-shot: creates the bucket (the Bitnami image did this through MINIO_DEFAULT_BUCKETS).
-  minio-init:
-    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        until mc alias set local http://minio:9000 udda udda-password >/dev/null 2>&1; do sleep 1; done
-        mc mb --ignore-existing local/udda
-    depends_on:
-      - minio
+      - seaweedfs-data:/data
+    # Healthy once the filer lists the bucket, so `up --wait` covers the bucket creation.
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8888/buckets/udda/']
+      interval: 2s
+      retries: 30
 
   nats:
     image: nats:2.15-alpine
@@ -123,7 +115,7 @@ services:
     env_file: .env
     extra_hosts:
       - 'zitadel.localhost:host-gateway'
-      - 'minio.localhost:host-gateway'
+      - 's3.localhost:host-gateway'
     environment:
       <<: *app-env
       NUXT_ROLE: web
@@ -140,7 +132,7 @@ services:
     env_file: .env
     extra_hosts:
       - 'zitadel.localhost:host-gateway'
-      - 'minio.localhost:host-gateway'
+      - 's3.localhost:host-gateway'
     environment:
       <<: *app-env
       NUXT_ROLE: web
@@ -179,7 +171,7 @@ services:
     stop_grace_period: 30s
     extra_hosts:
       - 'zitadel.localhost:host-gateway'
-      - 'minio.localhost:host-gateway'
+      - 's3.localhost:host-gateway'
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -199,7 +191,7 @@ services:
     stop_grace_period: 30s
     extra_hosts:
       - 'zitadel.localhost:host-gateway'
-      - 'minio.localhost:host-gateway'
+      - 's3.localhost:host-gateway'
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -231,6 +223,6 @@ services:
 
 volumes:
   postgres-udda:
-  minio-data-pgsty:
+  seaweedfs-data:
   nats-data:
   typesense-data:

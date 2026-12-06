@@ -10,15 +10,14 @@ runs:
     # The compose host ports (5xxxx) sit in Linux's ephemeral range; an outgoing connection took 58222 once.
     - run: sudo sysctl -w net.ipv4.ip_local_port_range='32768 49999'
       shell: bash
-    - run: echo '127.0.0.1 zitadel.localhost minio.localhost' | sudo tee -a /etc/hosts
+    - run: echo '127.0.0.1 zitadel.localhost s3.localhost' | sudo tee -a /etc/hosts
       shell: bash
     # The Zitadel container writes admin.pat into the bind-mounted directory as a non-root user.
     - if: inputs.zitadel == 'true'
       run: chmod 777 docker/zitadel
       shell: bash
     - run: |
-        docker compose up -d --wait postgres redis minio nats typesense ${{ inputs.zitadel == 'true' && 'zitadel' || '' }}
-        docker compose up --exit-code-from minio-init minio-init
+        docker compose up -d --wait postgres redis seaweedfs nats typesense ${{ inputs.zitadel == 'true' && 'zitadel' || '' }}
         curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:58108/health
         cp .env.example .env
       shell: bash

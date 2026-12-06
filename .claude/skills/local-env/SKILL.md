@@ -12,7 +12,7 @@ order of operations and the known failures.
 
 1. `cp .env.example .env` (the app profile reads it too and overrides the in-network URLs).
 2. `docker compose up -d` and wait until `docker compose ps` shows Postgres, Redis, Zitadel,
-   MinIO, NATS and Typesense running (`minio-init` exits after creating the bucket).
+   SeaweedFS (healthy once its bucket exists), NATS and Typesense running.
 3. `node scripts/zitadel-setup.mjs --write`: configures the Zitadel project, apps and users from
    code and writes the client ids and `UDDA_DEV_ADMIN_USER_ID` into `.env`. Needs `docker/zitadel/admin.pat`,
    which Zitadel writes on its first start.
@@ -55,7 +55,8 @@ Never `docker compose down -v`, and don't `--profile app stop` (it also stops th
 |---|---|---|
 | `migrate` fails with `55P04 unsafe use of new value` on a new database | a migration uses an enum value added earlier in the same run | see `.claude/rules/db/migrations.md` |
 | Zitadel exits on the first start: `failed to connect to user=postgres … connection refused` | it started while Postgres ran its first-time init (no retry) | fixed by the Postgres healthcheck + `service_healthy` in compose; if it recurs, `docker compose up -d` again |
-| containers time out on `zitadel.localhost` / `minio.localhost` (login, uploads, worker jobs) | the NixOS firewall drops container → host traffic via `host-gateway` | `networking.firewall.trustedInterfaces = [ "docker0" "br-+" ]` in your NixOS configuration, rebuild |
+| containers time out on `zitadel.localhost` / `s3.localhost` (login, uploads, worker jobs) | the NixOS firewall drops container → host traffic via `host-gateway` | `networking.firewall.trustedInterfaces = [ "docker0" "br-+" ]` in your NixOS configuration, rebuild |
+| `Bind for :::59000 failed: port is already allocated` after pulling the SeaweedFS switch | the old `minio` container is an orphan still holding the port | `docker compose up -d --remove-orphans`; the uploads in the old `udda_minio-data-pgsty` volume are not migrated (dev data: re-seed, re-upload), `docker volume rm udda_minio-data-pgsty` once you don't need them |
 | Playwright: `error while loading shared libraries: libglib-2.0.so.0` | Playwright's downloaded Chromium on NixOS | `export CHROMIUM_PATH=$(nix build --no-link --print-out-paths nixpkgs#chromium)/bin/chromium` |
 | 403 on every page right after login | the user has no app role | step 6 above |
 | e2e: jobs or inbound events handled by the wrong process, flaky counts | the compose app profile is still running and shares the queues and JetStream consumer | stop the app services |
