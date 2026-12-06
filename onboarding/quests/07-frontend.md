@@ -26,7 +26,7 @@ Give todos a page: list, create, edit and delete, reached from the navigation. R
 - [ ] You created, edited and deleted a todo in the browser (`pnpm dev`) with the page updating after each.
 - [ ] A viewer without `todo.create` sees no create button.
 - [ ] Both locale files contain every new key, and the nav item appears.
-- [ ] A test you wrote covers a piece of the page (for example the list after a create, or the permission-gated button, which needs a server-rendered check in the style of `test/e2e/ssr.test.ts` because the unit project runs in a node environment); run it with `pnpm test:unit` or `pnpm test:e2e`, and `pnpm lint` and `pnpm typecheck` pass.
+- [ ] A test you wrote covers a piece of the page (for example the list after a create, or the permission-gated button, which needs a server-rendered check in the style of `test/e2e/ssr.e2e.test.ts` because the unit project runs in a node environment); run it with `pnpm test:unit` or `pnpm test:e2e`, and `pnpm lint` and `pnpm typecheck` pass.
 
 ## Further reading
 - [Pinia Colada: queries](https://pinia-colada.esm.dev/guide/queries.html)

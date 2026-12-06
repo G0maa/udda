@@ -2,6 +2,7 @@
 paths:
   - 'shared/contract/**/*.ts'
   - 'server/features/**/*.router.ts'
+  - 'server/features/**/*.procedure.ts'
   - 'server/features/router.ts'
   - 'layers/*/server/router.ts'
   - 'layers/*/server/**/*.procedure.ts'
@@ -26,22 +27,33 @@ create: oc
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
 `.output` leaks whatever the use case returns. Add the feature's contract to `shared/contract/index.ts`.
 
-## The handler is one call to a use case
+## One procedure per slice, the handler is one call to a use case
 
 ```ts
-// WRONG — the router queries and decides
-create: authed.contacts.create.handler(async ({ input }) => {
-  const [row] = await useDrizzle().insert(contact).values(input).returning()
-  return { uuid: row.uuid }
-}),
-
-// RIGHT — server/features/contacts/contact.router.ts
+// WRONG — the router holds the handlers (as contact.router.ts did before the slices)
 create: authed.contacts.create.use(requirePermissions('contact.create'))
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid)),
+
+// RIGHT — server/features/contacts/use-cases/create-contact/create-contact.procedure.ts
+export const createContactProcedure = authed.contacts.create.use(requirePermissions('contact.create'))
+  .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid))
 ```
 
-Why: the use case is the unit the tests call and the inbox reuses (`createContactInTx`). The
-router only maps transport to it: input, the user, the database.
+Why: the use case is the unit the tests call and the inbox reuses (`createContactInTx`); the
+procedure only maps transport to it: input, the user, the database. It never queries or decides.
+
+## The router is a map of procedures
+
+```ts
+// RIGHT — server/features/contacts/contact.router.ts
+export const contactRouter = {
+  list: viewContactIndexProcedure,
+  create: createContactProcedure,
+  export: requestContactExportProcedure,
+}
+```
+
+Why: the router holds no logic, so adding an endpoint is one slice plus one line here.
 
 ## Check a permission on every procedure
 
@@ -75,5 +87,5 @@ the JSON:API error body (`{ errors: [{ status, code, detail, meta }] }`) that cl
 
 ## Register the router
 
-Feature routers are plain objects merged in `server/features/router.ts`. A layer exports its own
+Feature routers (`<entity>.router.ts`, a map of `.procedure.ts` slices) are plain objects merged in `server/features/router.ts`. A layer exports its own
 router (`layers/notifications/server/router.ts`) and the app mounts it there too.

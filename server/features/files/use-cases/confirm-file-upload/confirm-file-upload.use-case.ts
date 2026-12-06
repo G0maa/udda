@@ -2,7 +2,8 @@ import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/bus'
 import { FileNotFoundError } from '../../file.errors'
 import { fileUploaded } from '../../file.events'
-import { confirmFileUpload, findFile } from '../../file.repository'
+import { findFile } from '../../file.repository'
+import { confirmFileUpload } from './confirm-file-upload.repository'
 
 export async function confirmUpload(db: DrizzleDb, uuid: string, blurHash: string | null, actorUuid: string): Promise<void> {
   await db.transaction(async (tx) => {

@@ -15,7 +15,7 @@ Build the application layer for todos: typed domain errors, mappers from rows to
 - `.claude/rules/server/use-case.md`
 
 ## Hints
-- One folder per use case: `use-cases/<verb>-<entity>/<verb>-<entity>.use-case.ts`.
+- One folder per action (a slice): `use-cases/<verb>-<entity>/<verb>-<entity>.use-case.ts`, with its `tests/` beside it. Slices never import each other: code two of them need goes to the feature root.
 - A repository returns `null` or `false` for a missing row. The use case turns that into your not-found error, which maps to a 404.
 - Mappers are pure, so they are the cheapest thing to unit test.
 - Do not wire procedures yet. Test the use cases by calling them with a database, which is why they take it as an argument.

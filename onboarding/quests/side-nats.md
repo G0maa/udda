@@ -9,7 +9,7 @@ Publish `todo.created`, `todo.updated` and `todo.deleted` to NATS JetStream for 
 ## Look at
 - `layers/platform/server/lib/outbound/publisher.ts`
 - `layers/platform/server/lib/outbound/outbound-publish.job.ts`
-- `server/features/contacts/integration/contact-integration.subscriber.ts`
+- `server/features/contacts/use-cases/publish-contact-events/publish-contact-events.subscriber.ts`
 - `layers/platform/server/lib/inbound/jetstream.ts`
 - `server/plugins/inbound-consumer.ts`
 

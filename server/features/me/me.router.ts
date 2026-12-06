@@ -1,5 +1,3 @@
-import type { AuthUser } from '~~/layers/platform/server/lib/auth/types'
+import { viewMeProcedure } from './use-cases/view-me/view-me.procedure'
 
-export function getMe(user: AuthUser) {
-  return { uuid: user.uuid, email: user.email, permissions: user.permissions }
-}
+export const meRouter = { get: viewMeProcedure }

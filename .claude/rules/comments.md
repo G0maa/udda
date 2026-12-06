@@ -11,12 +11,12 @@ what the code does.
   // insert the contact and return its uuid
   const uuid = await insertContact(tx, toContactValues(input))
 
-  // RIGHT — server/features/contacts/contact.repository.ts
+  // RIGHT — server/db/utc-now.ts
   /**
-   * The contact columns are `timestamp(3) without time zone` holding UTC. `now()` would be cast with the session's
-   * TimeZone (the pool does not set one), so writes use the UTC wall time explicitly.
+   * UTC `timestamp(3) without time zone` columns: `now()` would be cast with the session's TimeZone (the pool does
+   * not set one), so writes use the UTC wall time explicitly.
    */
-  const utcNow = sql`(now() at time zone 'utc')`
+  export const utcNow = sql`(now() at time zone 'utc')`
   ```
 
 - **Short.** One line where it fits: `/** … */` on an exported symbol, `// …` inline. A short

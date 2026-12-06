@@ -1,6 +1,6 @@
 import { defineJobHandler } from '~~/layers/platform/server/lib/jobs/worker'
 import { useDrizzle } from '../../../../db/drizzle'
-import { exportContactsJob } from './export-contacts.job'
+import { exportContactsJob } from '../../export-contacts.job'
 import { exportContacts } from './export-contacts.use-case'
 
 export const exportContactsJobHandler = defineJobHandler(exportContactsJob, async (data) => {

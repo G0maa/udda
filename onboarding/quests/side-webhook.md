@@ -23,7 +23,7 @@ Accept a signed webhook from a partner and turn it into todos. The handler verif
 - [ ] A handler verifies the signature and stores the event through the inbox.
 - [ ] A processing use case creates a todo from the event inside a job.
 - [ ] A test you wrote sends one signed event twice and shows exactly one todo, then sends a bad signature and shows a refusal. Run it with `pnpm test:e2e` (it starts the worker).
-- [ ] The test signs requests with `signWebhook`, as `test/e2e/inbound.test.ts` does.
+- [ ] The test signs requests with `signWebhook`, as `test/e2e/inbound.e2e.test.ts` does.
 
 ## Further reading
 - [GitHub: validating webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)

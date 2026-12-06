@@ -4,7 +4,7 @@ import type { MimeTypeValue } from '~~/layers/platform/server/lib/files/mime-typ
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/bus'
 import { fileCreated } from '../../file.events'
-import { insertFile } from '../../file.repository'
+import { insertFile } from './create-file.repository'
 
 /** Lifetime of the upload URL: 10 minutes. */
 export const UPLOAD_URL_EXPIRES_IN_SECONDS = 10 * 60

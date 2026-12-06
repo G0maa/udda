@@ -2,7 +2,7 @@ import { createNotification } from '@udda/notifications/server/use-cases/create-
 import { sql } from 'drizzle-orm'
 import { type InboundEvent, InvalidInboundEventError } from '~~/layers/platform/server/lib/inbound/inbox'
 import type { DrizzleDb, DrizzleTx } from '../../../../db/drizzle'
-import { createContactInTx } from '../../../contacts/use-cases/create-contact/create-contact.use-case'
+import { createContactInTx } from '../../../contacts/contact.create'
 import { PARTNER_CONTACT_CREATED, PartnerContactCreatedSchema } from './partner-events'
 
 export type ProcessOutcome = 'processed' | 'ignored' | 'already-processed'

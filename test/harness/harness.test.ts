@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
-import { join, matchesGlob, relative } from 'node:path'
+import { join, matchesGlob, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const RULES_DIR = '.claude/rules'
@@ -154,5 +154,27 @@ describe('agent harness', () => {
       expect(read('.claude/hooks/verify.sh')).toContain(`pnpm ${name}`)
       expect(scripts[name], name).toBeDefined()
     }
+  })
+
+  it('matches every .cron.ts with a cron-* compose service', async () => {
+    const cronFiles = trackedFiles().filter(file => file.endsWith('.cron.ts'))
+    expect(cronFiles, 'no .cron.ts files tracked').not.toHaveLength(0)
+
+    const fromCode: string[] = []
+    for (const file of cronFiles) {
+      const exported = Object.values(await import(resolve(file))) as { job?: { name: string }, data?: unknown, schedule?: string }[]
+      for (const cron of exported) {
+        expect(cron.job?.name, `${file} exports a non-cron value`).toBeDefined()
+        fromCode.push(`${cron.job!.name} ${JSON.stringify(cron.data)}`)
+      }
+    }
+
+    const compose = read('docker-compose.yaml')
+    const serviceCommand = /^ {2}(cron-[\w-]+):[\s\S]*?command: \['node', '\.output\/cli\.mjs', 'enqueue', '([^']+)', '([^']+)'\]/gm
+    const fromCompose = [...compose.matchAll(serviceCommand)].map(([, , name, data]) => `${name} ${JSON.stringify(JSON.parse(data!))}`)
+    expect(fromCompose, 'no cron-* compose services found').not.toHaveLength(0)
+    expect(compose.match(/^ {2}cron-[\w-]+:/gm)).toHaveLength(fromCompose.length)
+
+    expect(fromCode.sort()).toEqual(fromCompose.sort())
   })
 })
