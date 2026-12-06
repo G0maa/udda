@@ -4,7 +4,7 @@ import { registerNotificationSubscribers } from '@udda/notifications/server/subs
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import * as schema from '~~/db/drizzle/schema'
+import * as schema from '~~/server/db/schema'
 import { closeBoss } from '~~/layers/platform/server/utils/jobs'
 import { prepareJobInfrastructure } from '~~/test/support/jobs'
 import { resetNotifications } from '~~/test/support/notification-fixtures'

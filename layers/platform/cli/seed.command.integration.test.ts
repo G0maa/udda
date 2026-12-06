@@ -9,8 +9,8 @@ const scratchName = `udda_seed_${process.pid}`
 const scratchUrl = serverUrl.replace(/\/[^/]+$/, `/${scratchName}`)
 const admin = new pg.Pool({ connectionString: serverUrl, max: 1 })
 const pool = new pg.Pool({ connectionString: scratchUrl, max: 1 })
-const command = seedCommand({ file: 'db/seed/dev.sql' })
-const commandWithAdmin = seedCommand({ file: 'db/seed/dev.sql', settings: { 'udda.dev_admin_user_id': 'UDDA_DEV_ADMIN_USER_ID' } })
+const command = seedCommand({ file: 'server/db/seed/dev.sql' })
+const commandWithAdmin = seedCommand({ file: 'server/db/seed/dev.sql', settings: { 'udda.dev_admin_user_id': 'UDDA_DEV_ADMIN_USER_ID' } })
 
 function runSeed(): Promise<number> {
   return command.run([], { env: { NUXT_DATABASE_URL: scratchUrl }, log: () => {} })
@@ -42,7 +42,7 @@ async function counts() {
 
 beforeAll(async () => {
   await admin.query(`CREATE DATABASE ${scratchName}`)
-  await migrate(drizzle({ client: pool }), { migrationsFolder: 'db/drizzle' })
+  await migrate(drizzle({ client: pool }), { migrationsFolder: 'server/db/migrations' })
 })
 
 afterAll(async () => {

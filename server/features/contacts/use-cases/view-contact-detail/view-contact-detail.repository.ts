@@ -1,4 +1,4 @@
-import { contact } from '~~/db/drizzle/schema'
+import { contact } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { alive, type ContactRow } from '../../contact.repository'
 

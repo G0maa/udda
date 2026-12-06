@@ -17,15 +17,15 @@ function gh(args, input) {
 }
 
 function loadQuests() {
-  const dir = new URL('../onboarding/quests/', import.meta.url)
+  const dir = new URL('../docs/onboarding/quests/', import.meta.url)
   let files
   try {
     files = readdirSync(dir).filter(name => name.endsWith('.md')).sort()
   }
   catch {
-    fail('onboarding/quests/ not found')
+    fail('docs/onboarding/quests/ not found')
   }
-  if (files.length === 0) fail('onboarding/quests/ has no quest files')
+  if (files.length === 0) fail('docs/onboarding/quests/ has no quest files')
   const quests = []
   const errors = []
   for (const file of files) {

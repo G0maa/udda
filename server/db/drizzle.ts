@@ -1,5 +1,5 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
-import * as schema from '~~/db/drizzle/schema'
+import * as schema from '~~/server/db/schema'
 
 export { toSqlExecutor } from '~~/layers/platform/server/lib/drizzle'
 

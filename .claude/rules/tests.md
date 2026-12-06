@@ -28,7 +28,7 @@ server/features/contacts/tests/contacts.test.ts
 server/features/contacts/tests/contacts.e2e.test.ts
 ```
 
-Platform, `app/`, `shared/`, `db/` and `cli/` tests keep their current places.
+Platform, `app/` and `shared/` tests keep their current places.
 
 ## Run the gates the change reaches
 
@@ -42,7 +42,7 @@ pnpm test:unit
 
 | The change touches | Also run |
 |---|---|
-| repositories, `db/` (schema, migrations, seed), platform adapters (`layers/platform/server/lib/*`, `cli/`) | `pnpm test:integration` |
+| repositories, `server/db/` (schema, migrations, seed), the CLI (`server/cli.ts`, `layers/platform/cli/`), platform adapters (`layers/platform/server/lib/*`) | `pnpm test:integration` |
 | request handling (procedures, `server/api/`, middleware, auth), jobs, events, realtime, inbound/outbound | `pnpm test:e2e` (~97 s; `E2E_SKIP_BUILD=1` reuses an `.output` you just built) |
 | multi-process behaviour (replicas, a worker or consumer dying mid-work, cross-replica realtime, the CronJob) | `pnpm test:fullstack` locally, see below |
 

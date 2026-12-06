@@ -26,7 +26,7 @@ const EXPECTED_SKILLS: string[] = ['full-stack-feature', 'local-env', 'resolve-n
 /** Rules whose pattern also lives in the notifications layer, so a glob must reach it. */
 const SHARED_PATTERN_RULES: string[] = ['server/procedure.md', 'server/use-case.md', 'server/jobs.md', 'app/data-fetching.md']
 
-const REPO_PATH = /`((?:app|server|layers|shared|db|test|scripts|docs|cli|i18n|onboarding|\.claude)\/[^`\s]+)`/g
+const REPO_PATH = /`((?:app|server|layers|shared|test|scripts|docs|i18n|\.claude)\/[^`\s]+)`/g
 
 function read(path: string): string {
   return readFileSync(path, 'utf8')
@@ -128,7 +128,7 @@ describe('agent harness', () => {
       'README.md',
       ...markdownFiles(RULES_DIR),
       ...markdownFiles(SKILLS_DIR),
-      ...markdownFiles('onboarding'),
+      ...markdownFiles('docs/onboarding'),
     ]
     const missing = files.flatMap(file => repoPaths(read(file)).filter(path => !existsSync(path)).map(path => `${file}: ${path}`))
     expect(missing).toEqual([])

@@ -20,7 +20,7 @@ Expose your use cases as oRPC procedures and guard each one with `requirePermiss
 - Register your router in `server/features/router.ts`, or the contract implementation exists but nothing serves it.
 - A new permission string grants nothing by itself. Roles keep their permissions in a column; read the rule on how existing roles get new ones, and how the seeded `Udda admin` role differs from a limited role.
 - Zitadel proves who you are; the app's own tables decide what you may do. The resolver reads `user_role` and `role.permissions`, not Zitadel roles. Skim the README for the dev logins, and for the 403 a fresh Zitadel user gets on first login: it names the fix.
-- For your own limited role and user, seed them like `Contact viewer` and `test-viewer` in `db/seed/dev.sql`, and add the user next to `USERS` in `test/support/env.ts`. Only the viewer fixture exists today.
+- For your own limited role and user, seed them like `Contact viewer` and `test-viewer` in `server/db/seed/dev.sql`, and add the user next to `USERS` in `test/support/env.ts`. Only the viewer fixture exists today.
 - Domain errors, not `createError`: the not-found error from your use cases already maps to a response.
 
 ## Done when

@@ -1,19 +1,19 @@
 ---
 paths:
-  - 'db/**/*'
+  - 'server/db/**/*'
   - 'drizzle.config.ts'
   - 'layers/*/server/db/**/*.ts'
 ---
 
 # Schema and migrations (Drizzle)
 
-`db/drizzle/schema.ts` is the schema, `db/drizzle/*.sql` the migrations (one baseline + changes),
-`db/seed/dev.sql` dev/test data loaded by `cli seed`.
+`server/db/schema.ts` is the schema, `server/db/migrations/*.sql` the migrations (one baseline + changes),
+`server/db/seed/dev.sql` dev/test data loaded by `cli seed`.
 
 ## Change the schema, generate, then read the SQL
 
-1. Edit `db/drizzle/schema.ts` (or a layer's, e.g. `layers/notifications/server/db/schema.ts`).
-2. `pnpm db:generate` writes `db/drizzle/NNNN_<name>.sql` and its snapshot under `meta/`.
+1. Edit `server/db/schema.ts` (or a layer's, e.g. `layers/notifications/server/db/schema.ts`).
+2. `pnpm db:generate` writes `server/db/migrations/NNNN_<name>.sql` and its snapshot under `meta/`.
 3. Read the generated SQL and fix what drizzle-kit can't know (data moves, enum conversions, order).
 4. `pnpm cli:dev migrate` applies it locally; `pnpm test:integration` includes
    `test/integration/migrations.test.ts`, which migrates a brand-new database from scratch.
@@ -49,7 +49,7 @@ Migrations, pg-boss queues, search collections and outbound streams are created 
 
 ## Timestamps and dates are ISO strings
 
-Use `utcTimestamp` and `isoDate` from `db/drizzle/columns.ts` for new columns: `timestamp(3)`
+Use `utcTimestamp` and `isoDate` from `server/db/columns.ts` for new columns: `timestamp(3)`
 holding UTC exposed as an ISO 8601 string, and `date` as `YYYY-MM-DD`. Why: contracts send ISO
 strings, and a `Date` from node-postgres is read in the process time zone. Integration tests run
 with `TZ=UTC` (`vitest.config.ts`) for the baseline columns that predate these types.

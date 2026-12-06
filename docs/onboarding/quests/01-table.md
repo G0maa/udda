@@ -9,8 +9,8 @@ depends: [0]
 Add a `todo` table to the schema and migrate your local database. Udda keeps the schema in one Drizzle file, generates SQL from it and applies that SQL through the CLI, so you always review the migration before it runs. Design the columns yourself: an identifier, the todo's content, a done state, who owns it, and timestamps. Make deletion soft, as `contact` does.
 
 ## Look at
-- `db/drizzle/schema.ts`
-- `db/drizzle/columns.ts`
+- `server/db/schema.ts`
+- `server/db/columns.ts`
 - `.claude/rules/db/migrations.md`
 - `test/integration/schema.test.ts`
 
@@ -22,7 +22,7 @@ Add a `todo` table to the schema and migrate your local database. Udda keeps the
 - Prefer a `uuid` that is safe to expose over a serial id in URLs; see how `contact` names its key.
 
 ## Done when
-- [ ] `todo` is defined in `db/drizzle/schema.ts` with a soft-delete column and UTC timestamps.
+- [ ] `todo` is defined in `server/db/schema.ts` with a soft-delete column and UTC timestamps.
 - [ ] `pnpm db:generate` produced a new migration and you read the SQL.
 - [ ] `pnpm cli:dev migrate` applies it to your local database without errors.
 - [ ] You wrote an integration test that checks the `todo` table exists after migration, in the style of `test/integration/schema.test.ts`.

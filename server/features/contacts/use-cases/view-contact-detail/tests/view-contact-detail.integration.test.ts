@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import * as schema from '~~/db/drizzle/schema'
+import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { type ContactValues, insertContact } from '../../../contact.repository'
 import { findContact } from '../view-contact-detail.repository'

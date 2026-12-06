@@ -4,7 +4,7 @@ Nine core quests and eight side quests for developers getting to know Udda. You 
 
 ## Before you start
 
-- Quest 00 gets the stack running from the root [README](../README.md) quick start: you sign in and the unit and integration suites pass.
+- Quest 00 gets the stack running from the root [README](../../README.md) quick start: you sign in and the unit and integration suites pass.
 - `gh` is installed and logged in (`gh auth login`).
 
 ## Start
@@ -34,4 +34,4 @@ Add `--dry-run` to print the issue titles without calling `gh`. It still needs t
 
 ## After onboarding
 
-A project started from the template can delete the kit. Remove `onboarding/`, `scripts/onboarding-start.mjs`, `scripts/lib/quests.mjs` with its `quests.d.mts` and `quests.test.ts`, the `onboarding/` row in `.claude/CLAUDE.md` and the onboarding line in the root `README.md`. Nothing else imports it.
+A project started from the template can delete the kit. Remove `docs/onboarding/`, `scripts/onboarding-start.mjs`, `scripts/lib/quests.mjs` with its `quests.d.mts` and `quests.test.ts`, the `docs/onboarding/` row in `.claude/CLAUDE.md` and the onboarding lines in the root `README.md`. Nothing else imports it.

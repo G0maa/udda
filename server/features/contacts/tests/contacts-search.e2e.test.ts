@@ -58,7 +58,7 @@ async function createContact(firstName: string, lastName: string, isActive = tru
 
 /** The CLI from source (the test build has no cli.mjs; the bundled one runs in the full-stack suite's search-rebuild spec). */
 function cli(...args: string[]) {
-  return run(process.execPath, ['--import', 'tsx', 'cli/index.ts', ...args], { cwd: root, env: { ...process.env, NUXT_DATABASE_URL: TEST_DATABASE_URL } })
+  return run(process.execPath, ['--import', 'tsx', 'server/cli.ts', ...args], { cwd: root, env: { ...process.env, NUXT_DATABASE_URL: TEST_DATABASE_URL } })
 }
 
 beforeAll(async () => {

@@ -4,7 +4,7 @@
 // Usage: node layers/platform/cli/build.mjs <entry.ts> <outfile.mjs>
 import { build } from 'esbuild'
 
-const [entry = 'cli/index.ts', outfile = '.output/cli.mjs'] = process.argv.slice(2)
+const [entry = 'server/cli.ts', outfile = '.output/cli.mjs'] = process.argv.slice(2)
 
 await build({
   entryPoints: [entry],

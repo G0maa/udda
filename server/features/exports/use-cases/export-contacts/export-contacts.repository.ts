@@ -1,5 +1,5 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
-import { contact, exportTable, file } from '~~/db/drizzle/schema'
+import { contact, exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { utcNow } from '../../../../db/utc-now'
 
