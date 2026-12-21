@@ -15,7 +15,7 @@ Define the todo API as an oRPC contract before any server code exists. In Udda t
 
 ## Hints
 - Every procedure needs `.route({ method, path })`. Add an `.output` whenever it returns a body, or the spec says nothing about the response. An operation that returns nothing uses `successStatus: 204` and no output, as `contact` update and delete do.
-- Reuse shared schemas such as the pagination in `shared/contract/pagination.ts` for the list operation.
+- Reuse shared schemas such as the pagination in `shared/schemas/pagination.schema.ts` for the list operation.
 - Do not register the contract in `shared/contract/index.ts` yet: the router in `server/features/router.ts` must then implement every key, so `pnpm typecheck` fails until quest 5 adds it. Register it there.
 - The OpenAPI spec is generated from the implemented router (`layers/platform/server/lib/api/handler.ts`), so it shows your todo paths only after quest 5.
 

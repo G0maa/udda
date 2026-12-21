@@ -1,7 +1,7 @@
 import { pgTable, index, foreignKey, uuid, boolean, varchar, integer, jsonb } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
-import type { AddressDto } from '../../../shared/contract/address'
-import type { MonetaryDto } from '../../../shared/contract/monetary'
+import type { AddressDto } from '../../../shared/schemas/address.schema'
+import type { MonetaryDto } from '../../../shared/schemas/monetary.schema'
 import { isoDate, utcTimestamp } from '../../db/columns'
 import { file } from '../files/file.table'
 

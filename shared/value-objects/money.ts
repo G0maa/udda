@@ -1,4 +1,4 @@
-import type { MonetaryDto } from '../contract/monetary'
+import type { MonetaryDto } from '../schemas/monetary.schema'
 
 /** Rescales an amount to a higher precision. */
 export function toPrecision(value: MonetaryDto, precision: number): MonetaryDto {

@@ -1,10 +1,10 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
 import { PhoneSchema } from '../value-objects/phone'
-import { AddressSchema } from './address'
+import { AddressSchema } from '../schemas/address.schema'
 import { FileSchema, PresignedFileSchema } from './file'
-import { MonetarySchema } from './monetary'
-import { PageMetaSchema, PaginationQuerySchema } from './pagination'
+import { MonetarySchema } from '../schemas/monetary.schema'
+import { PageMetaSchema, PaginationQuerySchema } from '../schemas/pagination.schema'
 
 /** Monetary input: EUR only, precision at most 4, not negative. */
 const EurSchema = MonetarySchema.extend({ currency: z.literal('EUR'), amount: z.number().int().min(0), precision: z.number().int().min(0).max(4) })
