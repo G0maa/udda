@@ -1,4 +1,3 @@
-import { oc } from '@orpc/contract'
 import { z } from 'zod'
 
 export const ExportStatusSchema = z.enum(['created', 'succeeded', 'failed'])
@@ -14,10 +13,3 @@ export const ExportSchema = z.object({
   errorMessage: z.string().nullable(),
 })
 export type ExportDto = z.infer<typeof ExportSchema>
-
-export const exportContract = {
-  get: oc
-    .route({ method: 'GET', path: '/v1/exports/{uuid}', tags: ['export'], summary: 'View one of my exports' })
-    .input(z.object({ uuid: z.uuid() }))
-    .output(ExportSchema),
-}

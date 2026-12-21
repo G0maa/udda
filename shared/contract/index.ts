@@ -1,8 +1,8 @@
 import { notificationContract } from '@udda/notifications/shared/contract'
 import { contactContract } from './contact'
-import { exportContract } from './export'
-import { fileContract } from './file'
-import { meContract } from './me'
+import { exportContract } from '~~/server/features/exports/export.contract'
+import { fileContract } from '~~/server/features/files/file.contract'
+import { meContract } from '~~/server/features/me/me.contract'
 
 export const contract = {
   me: meContract,

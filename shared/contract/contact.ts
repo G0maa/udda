@@ -2,7 +2,7 @@ import { oc } from '@orpc/contract'
 import { z } from 'zod'
 import { PhoneSchema } from '../value-objects/phone'
 import { AddressSchema } from '../schemas/address.schema'
-import { FileSchema, PresignedFileSchema } from './file'
+import { FileSchema, PresignedFileSchema } from '~~/server/features/files/file.schemas'
 import { MonetarySchema } from '../schemas/monetary.schema'
 import { PageMetaSchema, PaginationQuerySchema } from '../schemas/pagination.schema'
 

@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { ContactCreateSchema, ContactDetailDto } from '#shared/contract/contact'
-import type { PresignedFileDto } from '#shared/contract/file'
+import type { PresignedFileDto } from '~~/server/features/files/file.schemas'
 import { toPrecision } from '#shared/value-objects/money'
 import { toFileDto } from '../files/file-presigner'
 import type { FileRow } from '../files/file.repository'
