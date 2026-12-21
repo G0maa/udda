@@ -1,4 +1,4 @@
-import { notificationContract } from '../../shared/contract'
+import { notificationContract } from '../../shared/notifications.contract'
 
 export type NotificationsApiClient = ReturnType<typeof createApiClient<typeof notificationContract>>
 

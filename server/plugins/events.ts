@@ -1,4 +1,4 @@
-import { registerSubscribers } from '../events/subscribers'
+import { registerSubscribers } from '../events/app.subscribers'
 
 export default defineNitroPlugin(() => {
   registerSubscribers()

@@ -11,7 +11,7 @@ import { seedCommand } from '../layers/platform/cli/seed.command'
 import { searchCollectionsStep } from '../layers/platform/cli/search.step'
 import { UDDA_EVENTS_STREAM } from '../layers/platform/server/lib/outbound/publisher'
 import { contactCollection } from './features/contacts/search/contact.collection'
-import { jobs } from './jobs'
+import { jobs } from './jobs/app.jobs'
 
 // Bundled: .output/cli.mjs next to .output/migrations. In dev: MIGRATIONS_FOLDER=server/db/migrations.
 const migrationsFolder = process.env.MIGRATIONS_FOLDER ?? fileURLToPath(new URL('./migrations', import.meta.url))

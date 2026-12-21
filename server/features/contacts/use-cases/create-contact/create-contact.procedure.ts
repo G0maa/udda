@@ -1,6 +1,6 @@
 import { requirePermissions } from '~~/layers/platform/server/lib/api/permissions'
 import { useDrizzle } from '../../../../db/drizzle'
-import { authed } from '../../../implementer'
+import { authed } from '../../../app.implementer'
 import { createContact } from './create-contact.use-case'
 
 export const createContactProcedure = authed.contacts.create.use(requirePermissions('contact.create'))

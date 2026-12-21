@@ -1,7 +1,7 @@
 import { realtimeTopics } from '#shared/realtime/topics'
 import { integrationEvent } from '~~/layers/platform/server/lib/events/integration-event'
 import { publish } from '~~/layers/platform/server/lib/realtime/publish'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { exportFailed, exportSucceeded } from '../../export.events'
 
 /**

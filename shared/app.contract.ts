@@ -1,4 +1,4 @@
-import { notificationContract } from '@udda/notifications/shared/contract'
+import { notificationContract } from '@udda/notifications/shared/notifications.contract'
 import { contactContract } from '../server/features/contacts/contact.contract'
 import { exportContract } from '../server/features/exports/export.contract'
 import { fileContract } from '../server/features/files/file.contract'

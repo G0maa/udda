@@ -1,5 +1,5 @@
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { exportFailed } from '../../export.events'
 import type { ExportContactsData } from '../../export-contacts.job'
 import { failExport } from './fail-contact-export.repository'

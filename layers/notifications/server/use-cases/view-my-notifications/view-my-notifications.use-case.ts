@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
-import type { NotificationDto } from '../../../shared/contract'
-import { notificationTypeConfig, useNotifications } from '../../config'
+import type { NotificationDto } from '../../../shared/notifications.contract'
+import { notificationTypeConfig, useNotifications } from '../../notifications.config'
 import { decodeNotificationKey, encodeNotificationKey } from './notification-key'
 
 export interface ViewMyNotificationsQuery {

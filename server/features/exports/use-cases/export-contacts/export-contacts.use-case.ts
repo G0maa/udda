@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { FileStorage } from '~~/layers/platform/server/lib/files/storage'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { toCsv } from '../../csv'
 import { exportSucceeded } from '../../export.events'
 import type { ExportContactsData } from '../../export-contacts.job'

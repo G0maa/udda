@@ -1,5 +1,5 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import { useNotifications } from '../../config'
+import { useNotifications } from '../../notifications.config'
 
 /** The bell shows "99+": counting stops past the limit. */
 const UNREAD_LIMIT = 99

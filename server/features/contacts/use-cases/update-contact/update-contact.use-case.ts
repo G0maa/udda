@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import type { ContactUpdateSchema } from '~~/server/features/contacts/contact.schemas'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../../files/file.errors'
 import { confirmedFileExists } from '../../../files/file.repository'
 import { ContactNotFoundError } from '../../contact.errors'

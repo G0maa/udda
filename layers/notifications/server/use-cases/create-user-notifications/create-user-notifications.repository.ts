@@ -1,5 +1,5 @@
 import { eq, type SQL, sql } from 'drizzle-orm'
-import { type NotificationsExecutor, useNotifications } from '../../config'
+import { type NotificationsExecutor, useNotifications } from '../../notifications.config'
 
 export interface NotificationRow {
   uuid: string

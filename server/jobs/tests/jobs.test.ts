@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { deadLetterQueueName } from '../../../layers/platform/server/lib/jobs/define'
-import { jobs } from '..'
+import { jobs } from '../app.jobs'
 
 describe('job list', () => {
   it('keeps every job name across the refactor', () => {

@@ -1,5 +1,5 @@
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { ContactNotFoundError } from '../../contact.errors'
 import { contactDeleted } from '../../contact.events'
 import { softDeleteContact } from './delete-contact.repository'

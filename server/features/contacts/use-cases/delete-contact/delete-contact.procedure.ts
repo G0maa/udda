@@ -1,6 +1,6 @@
 import { requirePermissions } from '~~/layers/platform/server/lib/api/permissions'
 import { useDrizzle } from '../../../../db/drizzle'
-import { authed } from '../../../implementer'
+import { authed } from '../../../app.implementer'
 import { deleteContact } from './delete-contact.use-case'
 
 export const deleteContactProcedure = authed.contacts.delete.use(requirePermissions('contact.delete'))
