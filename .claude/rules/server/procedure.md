@@ -1,31 +1,32 @@
 ---
 paths:
-  - 'shared/contract/**/*.ts'
+  - '**/*.contract.ts'
+  - '**/*.schemas.ts'
   - 'server/features/**/*.router.ts'
   - 'server/features/**/*.procedure.ts'
-  - 'server/features/router.ts'
-  - 'layers/*/server/router.ts'
+  - 'server/features/app.router.ts'
+  - 'layers/*/server/*.router.ts'
   - 'layers/*/server/**/*.procedure.ts'
 ---
 
 # API procedures (oRPC)
 
-The API is contract-first oRPC. The contract in `shared/contract/` is the single source of truth:
+The API is contract-first oRPC. The contract (per feature: `<entity>.schemas.ts`, `<entity>.contract.ts`, and one `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` per operation, aggregated in `shared/app.contract.ts`) is the single source of truth:
 the server implements it, the typed client (`$api`) calls it, and `/api/spec.json` (OpenAPI for
 mobile clients) is generated from it.
 
 ## Define the contract first, with zod in and zod out
 
 ```ts
-// RIGHT — shared/contract/contact.ts
-create: oc
+// RIGHT — server/features/contacts/use-cases/create-contact/create-contact.contract.ts
+export const createContactContract = oc
   .route({ method: 'POST', path: '/v1/contacts', successStatus: 201, tags: ['contact'], summary: 'Create a contact' })
   .input(ContactCreateSchema)
   .output(z.object({ uuid: z.uuid() })),
 ```
 
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
-`.output` leaks whatever the use case returns. Add the feature's contract to `shared/contract/index.ts`.
+`.output` leaks whatever the use case returns. Add the feature's contract to `shared/app.contract.ts`. Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/` and other contract/schema files.
 
 ## One procedure per slice, the handler is one call to a use case
 
@@ -87,5 +88,5 @@ the JSON:API error body (`{ errors: [{ status, code, detail, meta }] }`) that cl
 
 ## Register the router
 
-Feature routers (`<entity>.router.ts`, a map of `.procedure.ts` slices) are plain objects merged in `server/features/router.ts`. A layer exports its own
-router (`layers/notifications/server/router.ts`) and the app mounts it there too.
+Feature routers (`<entity>.router.ts`, a map of `.procedure.ts` slices) are plain objects merged in `server/features/app.router.ts`. A layer exports its own
+router (`layers/notifications/server/notifications.router.ts`) and the app mounts it there too.

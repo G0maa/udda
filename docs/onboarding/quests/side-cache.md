@@ -10,13 +10,13 @@ Cache one hot read, such as a user's todo counts, in Redis and invalidate it whe
 - `layers/platform/server/lib/cache/redis-cache.ts`
 - `server/features/users/auth-caches.ts`
 - `layers/platform/server/plugins/storage.ts`
-- `server/events/subscribers.ts`
+- `server/events/app.subscribers.ts`
 
 ## Hints
 - Pick a read that is expensive and tolerates brief staleness. Decide the key and the TTL before you write code.
 - Invalidate from the todo events. Think about the subscriber running inside the transaction: a reader between delete and commit can refill the old value.
 - Compare with Nitro's own cache helpers and decide which fits a value that several processes must invalidate. `useStorage('redis')` is the Redis mount.
-- `auth-caches.ts` shows only fill and TTL. The repo has no event-driven invalidation precedent, so you wire a subscriber like those in `server/events/subscribers.ts`.
+- `auth-caches.ts` shows only fill and TTL. The repo has no event-driven invalidation precedent, so you wire a subscriber like those in `server/events/app.subscribers.ts`.
 
 ## Done when
 - [ ] A cache for the read exists on top of `createRedisCache`, with a prefix and TTL.

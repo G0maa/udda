@@ -13,13 +13,15 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 
 ## Steps
 
-1. **Contract:** `shared/contract/<entity>.ts` with zod input/output schemas and an `oc` procedure
-   per endpoint (`.route({ method, path: '/v1/…', tags, summary })`), added to
-   `shared/contract/index.ts`. Reference: `shared/contract/contact.ts`.
+1. **Contract:** in the feature, `<entity>.schemas.ts` (zod input/output schemas),
+   `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (one `oc` route per endpoint:
+   `.route({ method, path: '/v1/…', tags, summary })`) and `<entity>.contract.ts` (the map of them),
+   added to `shared/app.contract.ts`. Reference: `server/features/contacts/contact.schemas.ts`,
+   `contact.contract.ts`, `use-cases/create-contact/create-contact.contract.ts`.
    Rule: `.claude/rules/server/procedure.md`.
 
-2. **Table and migration:** add the table to `server/db/schema.ts` (`utcTimestamp`, `isoDate`
-   from `server/db/columns.ts`), `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
+2. **Table and migration:** add `server/features/<feature>/<entity>.table.ts` (`utcTimestamp`, `isoDate`
+   from `server/db/columns.ts`), re-export it from `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
    Rule: `.claude/rules/db/migrations.md`.
 
 3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more
@@ -31,32 +33,32 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    Rule: `.claude/rules/server/repository.md`.
 
 4. **Errors and mappers (feature root):** `<entity>.errors.ts` (subclasses of the platform's
-   `NotFoundApiError` …), `<entity>.mappers.ts` (row → DTO, input → values) with unit tests in
+   `NotFoundApiError` …), `<entity>.mappers.ts` (`<entity>RowToDetailResponse`, `requestTo<Entity>Row`, as in `contact.mappers.ts`) with unit tests in
    `tests/`. Reference: `server/features/contacts/contact.errors.ts`, `contact.mappers.ts`.
 
 5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
    `<action>.use-case.ts` (one function, database first, writes in one transaction), its
    `<action>.procedure.ts`, an optional `<action>.repository.ts` and a `tests/` folder. Slices never
-   import each other; code two slices need moves to the feature root (like `contact.create.ts`).
+   import each other; code two slices need moves to the feature root, or stays in its slice as an exported `…InTx` (like `createContactInTx`).
    Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
 
 6. **Procedures and permissions:** each `<action>.procedure.ts` is
    `authed.<feature>.<name>.use(requirePermissions('<entity>.<action>')).handler(…)` calling the
    use case. `<entity>.router.ts` is only a map of these procedures, merged into
-   `server/features/router.ts`. Grant the new permissions to the roles that need them in a
+   `server/features/app.router.ts`. Grant the new permissions to the roles that need them in a
    migration (`role.permissions`), and give the e2e test users what the tests need.
    Reference: `server/features/contacts/contact.router.ts`.
 
 7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`) at the root, emitted in the
    use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
    registered from `<feature>.subscribers.ts` (`register<Feature>Subscribers()`), which
-   `server/events/subscribers.ts` calls. Reference: `server/features/contacts/contact.subscribers.ts`.
+   `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contact.subscribers.ts`.
    Rule: `.claude/rules/server/events.md`.
 
 8. **Jobs and search (only if needed):** a job is a slice with `<action>.job.ts` and
    `<action>.job-handler.ts` (a `.cron.ts` beside it for a schedule, plus a `cron-*` compose
    service); list them in `<feature>.jobs.ts` and `<feature>.job-handlers.ts`, which
-   `server/jobs/index.ts` and `server/jobs/handlers.ts` spread. A Typesense collection + collector
+   `server/jobs/app.jobs.ts` and `server/jobs/app.job-handlers.ts` spread. A Typesense collection + collector
    go in `<feature>/search/`, registered in `server/features/search/search-collections.ts`, synced
    through the entity event. Reference: `server/features/exports/`, `server/features/contacts/search/`.
    Rules: `.claude/rules/server/jobs.md`, `.claude/rules/server/search.md`.

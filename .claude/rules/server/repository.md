@@ -16,12 +16,24 @@ sits in that slice (`use-cases/<action>/<action>.repository.ts`). No business ru
 export async function softDeleteContact(db: DrizzleExecutor, uuid: string): Promise<boolean> { … }
 
 // RIGHT — contact.repository.ts keeps ContactRow, ContactValues, alive and insertContact (its caller is
-// contact.create.ts, which create-contact and the inbox both use); softDeleteContact lives in
+// create-contact.use-case.ts, which the inbox also imports); softDeleteContact lives in
 // server/features/contacts/use-cases/delete-contact/delete-contact.repository.ts
 ```
 
 Why: the root file stays small and a slice can be read, changed or deleted without touching
 unrelated callers. When a second slice needs the query, move it to the root.
+
+## Import tables from the schema barrel
+
+```ts
+// WRONG — reaching into another feature's table file (exports reads `contact`)
+import { contact } from '../contacts/contact.table'
+
+// RIGHT — the barrel drizzle-kit, `useDrizzle` and the CLI already share
+import { contact } from '~~/server/db/schema'
+```
+
+Why: one import path for every table, and no cross-feature deep imports.
 
 ## Take a `DrizzleExecutor` first
 

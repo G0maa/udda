@@ -7,12 +7,12 @@ paths:
 
 # Schema and migrations (Drizzle)
 
-`server/db/schema.ts` is the schema, `server/db/migrations/*.sql` the migrations (one baseline + changes),
+`server/db/schema.ts` re-exports the feature tables (`server/features/<feature>/<entity>.table.ts`, `server/events/domain-event-log.table.ts`), `server/db/migrations/*.sql` the migrations (one baseline + changes),
 `server/db/seed/dev.sql` dev/test data loaded by `cli seed`.
 
 ## Change the schema, generate, then read the SQL
 
-1. Edit `server/db/schema.ts` (or a layer's, e.g. `layers/notifications/server/db/notification.tables.ts`).
+1. Edit the feature's `<entity>.table.ts`, re-exported from `server/db/schema.ts` (a new table file gets an `export *` there), or a layer's, e.g. `layers/notifications/server/db/notification.tables.ts`.
 2. `pnpm db:generate` writes `server/db/migrations/NNNN_<name>.sql` and its snapshot under `meta/`.
 3. Read the generated SQL and fix what drizzle-kit can't know (data moves, enum conversions, order).
 4. `pnpm cli:dev migrate` applies it locally; `pnpm test:integration` includes

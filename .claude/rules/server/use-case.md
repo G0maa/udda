@@ -35,10 +35,10 @@ export async function updateContactRow(db: DrizzleExecutor, uuid: string, values
 ```
 
 Why: a slice is deleted or rewritten as one folder. Code that two slices need (`alive`,
-`insertContact`, `createContactInTx` in `contact.create.ts`, mappers, errors, events) lives at the
-feature root, and a feature imports another feature's root files only, never its slices (the one
-exception: `contact.router.ts` mounts `request-contact-export.procedure.ts`). `search/` and
-`inbound/` reach `contacts` through the root (`contact.create.ts`, `search/`), not `use-cases/`.
+`insertContact`, mappers, errors, events) lives at the
+feature root. A write another feature must run inside its own transaction stays in its slice as an
+exported `…InTx` (`inbound/` imports `createContactInTx` from `create-contact.use-case.ts`);
+`contact.router.ts` mounts `request-contact-export.procedure.ts` the same way.
 A job contract two slices use sits at the root too (`exports/export-contacts.job.ts`: the export slice, its
 dead-letter slice and the request use case all import it; `search.jobs.ts` re-exports the search contracts).
 
@@ -62,8 +62,8 @@ procedure (`useDrizzle()`), a job handler and an integration test that brings it
 ## A write is one transaction; export `…InTx` when a caller owns it
 
 ```ts
-// RIGHT — server/features/contacts/contact.create.ts, shared with the inbox (a slice may not import
-// create-contact/); it processes a partner event and records the inbox row in the same transaction
+// RIGHT — server/features/contacts/use-cases/create-contact/create-contact.use-case.ts, also called by the inbox,
+// which processes a partner event and records the inbox row in the same transaction
 export async function createContactInTx(tx: DrizzleTx, input: z.output<typeof ContactCreateSchema>, actorUuid: string | null): Promise<{ uuid: string }> {
   // … domain checks, insert …
   await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
