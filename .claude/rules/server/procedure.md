@@ -2,6 +2,7 @@
 paths:
   - '**/*.contract.ts'
   - '**/*.schemas.ts'
+  - 'shared/schemas/*.schema.ts'
   - 'server/features/**/*.router.ts'
   - 'server/features/**/*.procedure.ts'
   - 'server/features/app.router.ts'
@@ -22,11 +23,11 @@ mobile clients) is generated from it.
 export const createContactContract = oc
   .route({ method: 'POST', path: '/v1/contacts', successStatus: 201, tags: ['contact'], summary: 'Create a contact' })
   .input(ContactCreateSchema)
-  .output(z.object({ uuid: z.uuid() })),
+  .output(z.object({ uuid: z.uuid() }))
 ```
 
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
-`.output` leaks whatever the use case returns. Add the feature's contract to `shared/app.contract.ts`. Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/` and other contract/schema files.
+`.output` leaks whatever the use case returns. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring `<entity>.router.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract/schema files.
 
 ## One procedure per slice, the handler is one call to a use case
 

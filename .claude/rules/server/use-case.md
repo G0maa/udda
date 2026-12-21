@@ -12,6 +12,7 @@ The file suffix names the trigger and the layer; one action can have several tri
 
 | File | Holds |
 |---|---|
+| `<action>.contract.ts` | the oRPC contract of the operation (see `procedure.md`) |
 | `<action>.procedure.ts` | the oRPC procedure (see `procedure.md`) |
 | `<action>.use-case.ts` | the function the triggers call |
 | `<action>.repository.ts` | queries only this action uses |
@@ -35,10 +36,11 @@ export async function updateContactRow(db: DrizzleExecutor, uuid: string, values
 ```
 
 Why: a slice is deleted or rewritten as one folder. Code that two slices need (`alive`,
-`insertContact`, mappers, errors, events) lives at the
-feature root. A write another feature must run inside its own transaction stays in its slice as an
-exported `…InTx` (`inbound/` imports `createContactInTx` from `create-contact.use-case.ts`);
-`contact.router.ts` mounts `request-contact-export.procedure.ts` the same way.
+`insertContact`, mappers, errors, events) lives at the feature root, and a feature imports another
+feature's root files only. Named exceptions: `inbound/` imports `createContactInTx` from
+`contacts/use-cases/create-contact/create-contact.use-case.ts` (a write another feature runs in its own
+transaction stays in its slice as an exported `…InTx`), `contact.router.ts` mounts
+`request-contact-export.procedure.ts`, and `contact.contract.ts` imports `request-contact-export.contract.ts`.
 A job contract two slices use sits at the root too (`exports/export-contacts.job.ts`: the export slice, its
 dead-letter slice and the request use case all import it; `search.jobs.ts` re-exports the search contracts).
 

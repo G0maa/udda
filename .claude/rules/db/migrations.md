@@ -1,6 +1,7 @@
 ---
 paths:
   - 'server/db/**/*'
+  - 'server/**/*.table.ts'
   - 'drizzle.config.ts'
   - 'layers/*/server/db/**/*.ts'
 ---
