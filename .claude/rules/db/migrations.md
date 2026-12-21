@@ -12,7 +12,7 @@ paths:
 
 ## Change the schema, generate, then read the SQL
 
-1. Edit `server/db/schema.ts` (or a layer's, e.g. `layers/notifications/server/db/schema.ts`).
+1. Edit `server/db/schema.ts` (or a layer's, e.g. `layers/notifications/server/db/notification.tables.ts`).
 2. `pnpm db:generate` writes `server/db/migrations/NNNN_<name>.sql` and its snapshot under `meta/`.
 3. Read the generated SQL and fix what drizzle-kit can't know (data moves, enum conversions, order).
 4. `pnpm cli:dev migrate` applies it locally; `pnpm test:integration` includes
