@@ -1,10 +1,9 @@
-import { oc } from '@orpc/contract'
 import { z } from 'zod'
-import { PhoneSchema } from '../value-objects/phone'
-import { AddressSchema } from '../schemas/address.schema'
-import { FileSchema, PresignedFileSchema } from '~~/server/features/files/file.schemas'
-import { MonetarySchema } from '../schemas/monetary.schema'
-import { PageMetaSchema, PaginationQuerySchema } from '../schemas/pagination.schema'
+import { PhoneSchema } from '#shared/value-objects/phone'
+import { AddressSchema } from '#shared/schemas/address.schema'
+import { FileSchema, PresignedFileSchema } from '../files/file.schemas'
+import { MonetarySchema } from '#shared/schemas/monetary.schema'
+import { PaginationQuerySchema } from '#shared/schemas/pagination.schema'
 
 /** Monetary input: EUR only, precision at most 4, not negative. */
 const EurSchema = MonetarySchema.extend({ currency: z.literal('EUR'), amount: z.number().int().min(0), precision: z.number().int().min(0).max(4) })
@@ -62,28 +61,3 @@ export const ContactListQuerySchema = PaginationQuerySchema.extend({
   sort: z.array(z.object({ key: z.enum(['name']), order: z.enum(['asc', 'desc']) })).min(1).optional(),
 })
 export type ContactListQuery = z.output<typeof ContactListQuerySchema>
-
-export const contactContract = {
-  list: oc
-    .route({ method: 'GET', path: '/v1/contacts', tags: ['contact'], summary: 'List contacts' })
-    .input(ContactListQuerySchema)
-    .output(z.object({ items: z.array(ContactIndexItemSchema), meta: PageMetaSchema })),
-  create: oc
-    .route({ method: 'POST', path: '/v1/contacts', successStatus: 201, tags: ['contact'], summary: 'Create a contact' })
-    .input(ContactCreateSchema)
-    .output(z.object({ uuid: z.uuid() })),
-  get: oc
-    .route({ method: 'GET', path: '/v1/contacts/{uuid}', tags: ['contact'], summary: 'View contact detail' })
-    .input(z.object({ uuid: z.uuid() }))
-    .output(ContactDetailSchema),
-  update: oc
-    .route({ method: 'PUT', path: '/v1/contacts/{uuid}', successStatus: 204, tags: ['contact'], summary: 'Update a contact' })
-    .input(ContactUpdateSchema.extend({ uuid: z.uuid() })),
-  delete: oc
-    .route({ method: 'DELETE', path: '/v1/contacts/{uuid}', successStatus: 204, tags: ['contact'], summary: 'Delete a contact' })
-    .input(z.object({ uuid: z.uuid() })),
-  // The CSV is made by a job.
-  export: oc
-    .route({ method: 'POST', path: '/v1/contacts/export', successStatus: 201, tags: ['contact'], summary: 'Export all contacts as CSV (asynchronous)' })
-    .output(z.object({ exportUuid: z.uuid() })),
-}

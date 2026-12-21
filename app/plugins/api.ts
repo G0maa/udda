@@ -1,4 +1,4 @@
-import { contract } from '#shared/contract'
+import { contract } from '#shared/app.contract'
 
 export type ApiClient = ReturnType<typeof createApiClient<typeof contract>>
 

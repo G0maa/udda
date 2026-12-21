@@ -1,5 +1,5 @@
 import { useMutation, useQueryCache } from '@pinia/colada'
-import type { ContactCreateInput, ContactUpdateInput } from '#shared/contract/contact'
+import type { ContactCreateInput, ContactUpdateInput } from '#shared/app.contract'
 
 /** The list refetched here can predate the search sync; `useContactList` refetches again when the sync lands. */
 function useContactMutation<TVars, TResult>(run: (vars: TVars) => Promise<TResult>) {

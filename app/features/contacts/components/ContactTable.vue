@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
-import type { ContactIndexItemDto } from '#shared/contract/contact'
+import type { ContactIndexItemDto } from '#shared/app.contract'
 import { CONTACTS_PER_PAGE, useContactList } from '../contact.queries'
 import { useContactListRoute } from '../useContactListRoute'
 

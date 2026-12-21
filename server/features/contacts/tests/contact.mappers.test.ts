@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
-import type { ContactCreateSchema } from '#shared/contract/contact'
+import type { ContactCreateSchema } from '~~/server/features/contacts/contact.schemas'
 import { toContactDetailDto, toContactValues } from '../contact.mappers'
 import type { FileRow } from '../../files/file.repository'
 import type { ContactRow } from '../contact.repository'

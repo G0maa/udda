@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { ContactCreateSchema, ContactDetailDto } from '#shared/contract/contact'
+import type { ContactCreateSchema, ContactDetailDto } from '~~/server/features/contacts/contact.schemas'
 import type { PresignedFileDto } from '~~/server/features/files/file.schemas'
 import { toPrecision } from '#shared/value-objects/money'
 import { toFileDto } from '../files/file-presigner'

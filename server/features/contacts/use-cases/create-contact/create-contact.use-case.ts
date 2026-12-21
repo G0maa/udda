@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { ContactCreateSchema } from '#shared/contract/contact'
+import type { ContactCreateSchema } from '~~/server/features/contacts/contact.schemas'
 import type { DrizzleDb } from '../../../../db/drizzle'
 import { createContactInTx } from '../../contact.create'
 
