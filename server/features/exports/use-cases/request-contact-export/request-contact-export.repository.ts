@@ -1,6 +1,6 @@
 import { exportTable } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
-import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { ExportUuid } from '../../export.uuid'
 
 export async function insertContactExport(db: DrizzleExecutor, requestedByUserUuid: UserUuid): Promise<ExportUuid> {

@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm'
 import { timestamps } from '../../db/columns'
 import { file } from '../files/file.table'
 import { user } from '../users/user.table'
-import type { UserUuid } from '../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { FileUuid } from '../files/file.uuid'
 import type { ExportUuid } from './export.uuid'
 

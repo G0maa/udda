@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm'
 import type { MimeTypeValue } from '../../../layers/platform/server/lib/files/mime-type'
 import { timestamps, timestamptzColumn } from '../../db/columns'
 import { user } from '../users/user.table'
-import type { UserUuid } from '../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { FileUuid } from './file.uuid'
 
 export const file = pgTable('file', {

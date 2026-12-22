@@ -2,7 +2,7 @@ import { enqueue } from '~~/layers/platform/server/utils/jobs'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { exportContactsJob } from '../../export-contacts.job'
 import { insertContactExport } from './request-contact-export.repository'
-import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { ExportUuid } from '../../export.uuid'
 
 /** The export row and the job commit together. */

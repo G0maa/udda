@@ -4,7 +4,7 @@ import { FileNotFoundError } from '../../file.errors'
 import { fileUploaded } from '../../file.events'
 import { findFile } from '../../file.repository'
 import { confirmFileUpload } from './confirm-file-upload.repository'
-import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { FileUuid } from '../../file.uuid'
 
 export async function confirmUpload(db: DrizzleDb, uuid: FileUuid, blurHash: string | null, actorUuid: UserUuid): Promise<void> {

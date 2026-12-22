@@ -1,5 +1,5 @@
 import { defineDomainEvent } from '~~/layers/platform/server/lib/events/bus'
-import type { UserUuid } from '../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { FileUuid } from '../files/file.uuid'
 import type { ExportUuid } from './export.uuid'
 

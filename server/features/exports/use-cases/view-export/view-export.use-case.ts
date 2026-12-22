@@ -3,7 +3,7 @@ import type { ExportDto } from '~~/server/features/exports/export.schemas'
 import { exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { ExportNotFoundError } from '../../export.errors'
-import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { ExportUuid } from '../../export.uuid'
 
 export const EXPORT_DOWNLOAD_EXPIRES_IN_SECONDS = 300

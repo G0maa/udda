@@ -25,7 +25,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO public."user" (user_id, email, first_name, last_name)
 SELECT current_setting('udda.dev_admin_user_id', true), 'admin@udda.local', 'Udda', 'Admin'
 WHERE NULLIF(current_setting('udda.dev_admin_user_id', true), '') IS NOT NULL
-ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id;
+ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id, updated_at = now();
 
 INSERT INTO public.user_role (user_uuid, role_uuid)
 SELECT u.uuid, r.uuid

@@ -5,7 +5,7 @@ import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { fileCreated } from '../../file.events'
 import { insertFile } from './create-file.repository'
-import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import { FileUuid } from '../../file.uuid'
 
 /** Lifetime of the upload URL: 10 minutes. */
