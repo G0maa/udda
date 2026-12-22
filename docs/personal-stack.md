@@ -46,7 +46,7 @@ Tests at every level run against real services: unit, integration (Postgres, Red
 - **A failing server query fails the page:** Pinia Colada rethrows server-side query errors (`ssrCatchError: false`). Gate optional widgets on permissions, as the notifications bell is, or set `ssrCatchError` for them.
 - **Buttons before hydration:** server-rendered actions are `disabled` until hydration (`useHydrated`), so early clicks are not lost.
 - **Search is eventually consistent:** a change shows up in the list ~3 s after its commit. The sync re-reads a 60 s overlap, so writes that commit during a sync are not lost.
-- **Migrations:** drizzle applies all pending migrations in one transaction. Don't use an enum value in the same run that adds it; `migrations.test.ts` migrates a new database from scratch.
+- **Migrations:** drizzle applies all pending migrations in one transaction. Don't use an enum value in the same run that adds it; `migrations.integration.test.ts` migrates a new database from scratch.
 - **SSR cost:** not profiled yet. Check Nuxt UI's server render and the Typesense call before a traffic-heavy project.
 - **`pnpm dev` start-up (11–14 s to the first page):** the time is Nuxt's, not the app's. Measured on warm caches:
 

@@ -30,7 +30,7 @@ INSERT INTO export (status, type, requested_by_user_uuid) VALUES ('cancelled', '
 Why: drizzle's migrator wraps every pending file in one transaction, and Postgres refuses to use
 an enum value added in the same transaction (55P04). A database that applies 0005 and 0006 on
 different days works, which hides the bug until a fresh deploy. Convert the column to `text` (or
-recreate the type) instead, and let `migrations.test.ts` prove it.
+recreate the type) instead, and let `migrations.integration.test.ts` prove it.
 
 ## Destructive changes convert before they delete
 

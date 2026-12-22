@@ -22,7 +22,7 @@ Build the application layer for todos: typed domain errors, mappers from rows to
 
 ## Done when
 - [ ] A not-found error exists for todos, with its own `code`.
-- [ ] A mapper turns a todo row into the contract's output type, with a unit test.
+- [ ] A mapper turns a todo row into the contract's output type, with a unit test (`*.unit.test.ts`) in the feature's `tests/`.
 - [ ] Create, view (detail and list), update and delete use cases exist, one function each.
 - [ ] Writes run inside one `db.transaction`.
 - [ ] `pnpm test:unit` passes with your mapper test, and `pnpm test:integration` with any use-case tests you add.

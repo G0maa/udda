@@ -85,7 +85,7 @@ typechecked and bundled in every app.
 The layer is a package: a dependency it imports goes in `layers/platform/package.json`, pinned
 like the root.
 
-## Test next to the code
+## Tests in `tests/` beside the code
 
-A new piece gets a `*.test.ts` (pure) or `*.integration.test.ts` (real Postgres, Redis, S3,
-NATS or Typesense) beside it, like `layers/platform/server/lib/search/tests/search.integration.test.ts`.
+A new piece gets a `*.unit.test.ts` (pure) or `*.integration.test.ts` (real Postgres, Redis, S3,
+NATS or Typesense) in the folder's `tests/`, like `layers/platform/server/lib/search/tests/search.integration.test.ts`.

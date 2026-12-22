@@ -34,7 +34,7 @@ Sign in as `admin@udda.local` / `Password1!`; the seed gives this user the `Udda
 | `shared/` | Nuxt 4 shared directory: the oRPC contract read by server, client and the OpenAPI spec |
 | `layers/` | Nuxt layers, each a pnpm workspace package: the reusable platform, the UI shell, notifications |
 | `i18n/` | `@nuxtjs/i18n` locale files, in the module's default place |
-| `test/` | Tests that span features (e2e, full-stack, integration) and their shared support; other tests sit beside their code |
+| `test/` | Tests that span features (e2e, full-stack, integration) and their shared support; other tests sit in `tests/` beside their code |
 | `docs/` | The stack overview, design specs, and the onboarding quests |
 | `scripts/` | Local setup and maintenance scripts (Zitadel setup, outside-layer proof, quest issues) |
 | `docker/` | Config files that `docker-compose.yaml` mounts (Caddy, the Zitadel PAT folder) |

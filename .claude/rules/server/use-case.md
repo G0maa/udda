@@ -19,7 +19,7 @@ The file suffix names the trigger and the layer; one action can have several tri
 | `<action>.job.ts` + `.job-handler.ts` | job contract and handler (see `jobs.md`) |
 | `<action>.cron.ts` | the schedule of a job |
 | `<action>.subscriber.ts` | a domain-event subscriber (see `events.md`) |
-| `tests/` | unit and integration tests of the slice |
+| `tests/` | unit, integration and e2e tests of the slice |
 
 Procedures, job handlers, subscribers and the inbox call use cases; use cases call repositories
 and emit events.
