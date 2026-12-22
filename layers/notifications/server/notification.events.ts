@@ -1,8 +1,10 @@
 import { defineDomainEvent } from '@udda/platform/server/lib/events/bus'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import type { NotificationUuid } from '../shared/notification.uuid'
 
-export const notificationCreated = defineDomainEvent<{ uuid: string, type: string }>('notification.created', 1, 'notification')
+export const notificationCreated = defineDomainEvent<{ uuid: NotificationUuid, type: string }>('notification.created', 1, 'notification')
 
 export const userNotificationCreated = defineDomainEvent<{
-  notificationUuid: string
-  userUuid: string
+  notificationUuid: NotificationUuid
+  userUuid: UserUuid
 }>('user-notification.created', 1, 'notification')

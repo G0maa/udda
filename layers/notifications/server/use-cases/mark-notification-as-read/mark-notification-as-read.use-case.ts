@@ -1,8 +1,10 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { useNotifications } from '../../notifications.config'
 import { UserNotificationNotFoundError } from '../../notification.errors'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import type { NotificationUuid } from '../../../shared/notification.uuid'
 
-export async function markNotificationAsRead(userUuid: string, notificationUuid: string): Promise<void> {
+export async function markNotificationAsRead(userUuid: UserUuid, notificationUuid: NotificationUuid): Promise<void> {
   const { db, tables: { userNotification } } = useNotifications()
   const rows = await db.update(userNotification)
     .set({ readAt: sql`coalesce(${userNotification.readAt}, now())` })

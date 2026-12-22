@@ -3,19 +3,21 @@ import { toSqlExecutor } from '@udda/platform/server/lib/drizzle'
 import { useEventBus } from '@udda/platform/server/lib/events/bus'
 import { type NotificationsExecutor, notificationTypeConfig, useNotifications } from '../../notifications.config'
 import { notificationCreated } from '../../notification.events'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import { NotificationUuid } from '../../../shared/notification.uuid'
 
 export interface CreateNotificationCommand {
   type: string
   meta: Record<string, unknown>
   /** Never notified. `null` for system and partner notifications. */
-  createdByUserUuid: string | null
+  createdByUserUuid: UserUuid | null
 }
 
 /** Runs inside the caller's transaction: the row, the event and the fan-out job commit together. */
-export async function createNotification(tx: NotificationsExecutor, command: CreateNotificationCommand): Promise<{ notificationUuid: string }> {
+export async function createNotification(tx: NotificationsExecutor, command: CreateNotificationCommand): Promise<{ notificationUuid: NotificationUuid }> {
   notificationTypeConfig(command.type)
   const { tables } = useNotifications()
-  const notificationUuid = randomUUID()
+  const notificationUuid = NotificationUuid.parse(randomUUID())
 
   await tx.insert(tables.notification).values({
     uuid: notificationUuid,
