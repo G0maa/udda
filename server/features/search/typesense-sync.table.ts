@@ -1,6 +1,7 @@
-import { pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
+import { pgTable, varchar } from 'drizzle-orm/pg-core'
+import { timestamptzColumn } from '../../db/columns'
 
 export const typesenseSync = pgTable('typesense_sync', {
   collection: varchar().primaryKey().notNull(),
-  lastSyncedAt: timestamp('last_synced_at', { withTimezone: true, mode: 'string' }).notNull(),
+  lastSyncedAt: timestamptzColumn('last_synced_at').notNull(),
 })

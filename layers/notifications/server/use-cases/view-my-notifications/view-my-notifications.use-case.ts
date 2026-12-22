@@ -19,7 +19,7 @@ export async function viewMyNotifications(userUuid: string, query: ViewMyNotific
     meta: notification.meta,
     createdByUserUuid: notification.createdByUserUuid,
     createdAt: notification.createdAt,
-    // Raw driver value (microseconds) for the keyset cursor: the mapped ISO string has milliseconds only.
+    // The keyset cursor takes the raw driver value: it is what Postgres compares.
     createdAtKey: sql<string>`${notification.createdAt}`,
     readAt: userNotification.readAt,
   })

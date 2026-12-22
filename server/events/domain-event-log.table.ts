@@ -1,8 +1,9 @@
-import { pgTable, timestamp, uuid, integer, varchar, jsonb, primaryKey } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, integer, varchar, jsonb, primaryKey } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
+import { timestamptzColumn } from '../db/columns'
 
 export const domainEventLog = pgTable('domain_event_log', {
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+  createdAt: timestamptzColumn('created_at').default(sql`now()`).notNull(),
   uuid: uuid().default(sql`uuid_generate_v4()`).notNull(),
   version: integer().notNull(),
   source: varchar().notNull(),

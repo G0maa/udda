@@ -50,7 +50,12 @@ Migrations, pg-boss queues, search collections and outbound streams are created 
 
 ## Timestamps and dates are ISO strings
 
-Use `utcTimestamp` and `isoDate` from `server/db/columns.ts` for new columns: `timestamp(3)`
-holding UTC exposed as an ISO 8601 string, and `date` as `YYYY-MM-DD`. Why: contracts send ISO
-strings, and a `Date` from node-postgres is read in the process time zone. Integration tests run
-with `TZ=UTC` (`vitest.config.ts`) for the baseline columns that predate these types.
+Spread `...timestamps` for `created_at` / `updated_at`, and use `timestamptzColumn` and `isoDate`
+for other columns (app tables: `server/db/columns.ts`; layers:
+`@udda/platform/server/lib/columns`): `timestamp(3) with time zone` exposed as an ISO 8601 string,
+and `date` as `YYYY-MM-DD`. Why: contracts send ISO strings, and the column holds exactly the value
+the API returns, so the two compare equal.
+
+When a column's type changes, read what the old values meant: `timestamp` to `timestamptz` needs
+`USING "<column>" AT TIME ZONE 'UTC'` added by hand, else Postgres reads old values in the
+session's zone. Never add it to a column that is already `timestamptz`: it would shift the values.

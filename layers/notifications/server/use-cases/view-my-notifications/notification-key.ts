@@ -1,4 +1,4 @@
-/** Opaque keyset cursor. Keeps Postgres's full-precision timestamp text, so no row is skipped. */
+/** Opaque keyset cursor. Holds Postgres's own timestamp text, which is what the query compares. */
 export interface NotificationKey {
   createdAt: string
   uuid: string

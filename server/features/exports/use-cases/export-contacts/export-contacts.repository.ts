@@ -1,7 +1,6 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import { contact, exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
-import { utcNow } from '../../../../db/utc-now'
 
 export async function findExportStatus(db: DrizzleExecutor, uuid: string): Promise<string | null> {
   const [row] = await db.select({ status: exportTable.status }).from(exportTable).where(eq(exportTable.uuid, uuid)).limit(1)
@@ -32,6 +31,6 @@ export async function insertExportFile(db: DrizzleExecutor, values: { uuid: stri
 
 export async function completeExport(db: DrizzleExecutor, uuid: string, fileUuid: string): Promise<void> {
   await db.update(exportTable)
-    .set({ status: 'succeeded', fileUuid, updatedAt: utcNow })
+    .set({ status: 'succeeded', fileUuid })
     .where(eq(exportTable.uuid, uuid))
 }

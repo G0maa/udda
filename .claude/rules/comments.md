@@ -11,12 +11,8 @@ what the code does.
   // insert the contact and return its uuid
   const uuid = await insertContact(tx, requestToContactRow(input))
 
-  // RIGHT — server/db/utc-now.ts
-  /**
-   * UTC `timestamp(3) without time zone` columns: `now()` would be cast with the session's TimeZone (the pool does
-   * not set one), so writes use the UTC wall time explicitly.
-   */
-  export const utcNow = sql`(now() at time zone 'utc')`
+  // RIGHT — layers/platform/server/lib/jobs/boss.ts, above `migrate: false`
+  // Schema and queues are created by `cli.mjs migrate`, never on app startup.
   ```
 
 - **Short.** One line where it fits: `/** … */` on an exported symbol, `// …` inline. A short

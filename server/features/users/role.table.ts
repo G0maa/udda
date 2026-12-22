@@ -1,11 +1,11 @@
-import { pgTable, index, foreignKey, uuid, timestamp, boolean, varchar, unique, uniqueIndex } from 'drizzle-orm/pg-core'
+import { pgTable, index, foreignKey, uuid, boolean, varchar, unique, uniqueIndex } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
+import { timestamps } from '../../db/columns'
 import { user } from './user.table'
 
 export const role = pgTable('role', {
   uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
-  createdAt: timestamp('created_at', { precision: 3, mode: 'string' }).defaultNow().notNull(),
-  updatedAt: timestamp('updated_at', { precision: 3, mode: 'string' }).defaultNow().notNull(),
+  ...timestamps,
   name: varchar().notNull(),
   permissions: varchar().array().default([]).notNull(),
   isDefault: boolean('is_default').default(false).notNull(),

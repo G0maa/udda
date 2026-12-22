@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
@@ -41,6 +41,22 @@ describe('contact repository', () => {
     expect(row).toMatchObject({ uuid, firstName: 'An', discount: 125000, birthDate: '1990-05-17', isActive: true, deletedAt: null, fileUuid, avatarUuid: fileUuid })
     expect(row.balance).toEqual({ amount: 990, currency: 'USD', precision: 2 })
     expect(row.createdAt).toMatch(/Z$/)
+  })
+
+  it('finds a row by the timestamp it returned', async () => {
+    const uuid = await insertContact(db, { ...empty, firstName: 'Exact' })
+    created.push(uuid)
+    const row = await readContact(db, uuid)
+    const found = await db.select({ uuid: schema.contact.uuid }).from(schema.contact)
+      .where(and(eq(schema.contact.uuid, uuid), eq(schema.contact.updatedAt, row.updatedAt)))
+    expect(found).toEqual([{ uuid }])
+  })
+
+  it('stores timestamps with a time zone at millisecond precision', async () => {
+    const { rows } = await pool.query(`SELECT DISTINCT data_type, datetime_precision FROM information_schema.columns
+      WHERE table_schema = 'public' AND data_type LIKE 'timestamp%'
+      AND table_name IN ('contact', 'export', 'file', 'user', 'role', 'domain_event_log', 'typesense_sync', 'notification', 'user_notification')`)
+    expect(rows).toEqual([{ data_type: 'timestamp with time zone', datetime_precision: 3 }])
   })
 
   it('writes UTC timestamps whatever the session time zone', async () => {

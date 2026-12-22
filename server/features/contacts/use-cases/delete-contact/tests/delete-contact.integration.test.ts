@@ -31,4 +31,16 @@ describe('delete contact repository', () => {
     const [row] = await db.select().from(schema.contact).where(eq(schema.contact.uuid, uuid))
     expect(row!.deletedAt).not.toBeNull()
   })
+
+  it('stamps updated_at when it soft-deletes', async () => {
+    const uuid = await insertContact(db, { ...empty, firstName: 'Stamp' })
+    created.push(uuid)
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    await softDeleteContact(db, uuid)
+
+    const [row] = await db.select().from(schema.contact).where(eq(schema.contact.uuid, uuid))
+    expect(row!.updatedAt > row!.createdAt).toBe(true)
+    expect(row!.deletedAt).toBe(row!.updatedAt)
+  })
 })

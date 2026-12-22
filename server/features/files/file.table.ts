@@ -1,6 +1,7 @@
-import { pgTable, foreignKey, uuid, timestamp, boolean, varchar, jsonb } from 'drizzle-orm/pg-core'
+import { pgTable, foreignKey, uuid, boolean, varchar, jsonb } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 import type { MimeTypeValue } from '../../../layers/platform/server/lib/files/mime-type'
+import { timestamps, timestamptzColumn } from '../../db/columns'
 import { user } from '../users/user.table'
 
 export const file = pgTable('file', {
@@ -10,9 +11,8 @@ export const file = pgTable('file', {
   isUploadConfirmed: boolean('is_upload_confirmed').default(false).notNull(),
   key: varchar().notNull(),
   variants: jsonb().$type<{ label: string }[]>().default([]).notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-  deletedAt: timestamp('deleted_at', { withTimezone: true, mode: 'string' }),
+  ...timestamps,
+  deletedAt: timestamptzColumn('deleted_at'),
   uploaderUuid: uuid('uploader_uuid'),
   blurHash: varchar('blur_hash'),
   isPublic: boolean('is_public').default(false).notNull(),

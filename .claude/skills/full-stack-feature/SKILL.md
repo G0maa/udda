@@ -20,14 +20,14 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    `contact.contract.ts`, `use-cases/create-contact/create-contact.contract.ts`.
    Rule: `.claude/rules/server/procedure.md`.
 
-2. **Table and migration:** add `server/features/<feature>/<entity>.table.ts` (`utcTimestamp`, `isoDate`
-   from `server/db/columns.ts`), re-export it from `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
+2. **Table and migration:** add `server/features/<feature>/<entity>.table.ts` (`...timestamps`,
+   `timestamptzColumn`, `isoDate` from `server/db/columns.ts`), re-export it from `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
    Rule: `.claude/rules/db/migrations.md`.
 
 3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more
    slices share (`<Entity>Row`, `<Entity>Values`, `alive()`, `insert<Entity>`); a query one action
    uses goes in that slice's `<action>.repository.ts`. Functions over `DrizzleExecutor`, soft
-   delete through `alive()`, `utcNow` from `server/db/utc-now.ts`. Reference:
+   delete through `alive()`. Reference:
    `server/features/contacts/contact.repository.ts`,
    `server/features/contacts/use-cases/update-contact/update-contact.repository.ts`.
    Rule: `.claude/rules/server/repository.md`.

@@ -1,4 +1,4 @@
-import { and, asc, gt, gte, isNotNull, isNull, type SQL, sql } from 'drizzle-orm'
+import { and, asc, gt, gte, isNotNull, isNull, type SQL } from 'drizzle-orm'
 import { contact } from '~~/server/db/schema'
 import type { Collector } from '~~/layers/platform/server/lib/search/collection'
 import type { DrizzleExecutor } from '../../../db/drizzle'
@@ -26,9 +26,6 @@ export function toTypesenseContact(row: Pick<ContactRow, 'uuid' | 'firstName' | 
   }
   return Object.fromEntries(Object.entries(document).filter(([, value]) => value !== undefined)) as TypesenseContact
 }
-
-/** `since` comes from `typesense_sync` (timestamptz); the contact columns are UTC `timestamp`s. */
-const utc = (since: Date): SQL => sql`(${since.toISOString()}::timestamptz at time zone 'utc')`
 
 async function* batches<T extends { uuid: string }>(read: (after: string | null) => Promise<T[]>): AsyncIterable<T[]> {
   let after: string | null = null
@@ -58,14 +55,14 @@ export function contactCollector(db: DrizzleExecutor): Collector<TypesenseContac
       }
     },
     async* fetchChanged(since) {
-      for await (const rows of batches(alive(gte(contact.updatedAt, utc(since))))) {
+      for await (const rows of batches(alive(gte(contact.updatedAt, since.toISOString())))) {
         yield rows.map(toTypesenseContact)
       }
     },
     async* fetchRemovedIds(since) {
       const removed = (after: string | null) =>
         db.select({ uuid: contact.uuid }).from(contact)
-          .where(and(isNotNull(contact.deletedAt), gte(contact.deletedAt, utc(since)), after === null ? undefined : gt(contact.uuid, after)))
+          .where(and(isNotNull(contact.deletedAt), gte(contact.deletedAt, since.toISOString()), after === null ? undefined : gt(contact.uuid, after)))
           .orderBy(asc(contact.uuid))
           .limit(BATCH_SIZE)
       for await (const rows of batches(removed)) {

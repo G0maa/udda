@@ -62,18 +62,18 @@ const alive = (uuid: string) => and(eq(contact.uuid, uuid), isNull(contact.delet
 Use the predicate in `find…`, `update…` and `softDelete…` alike. Why: an update that skips it
 resurrects a deleted contact's data; a find that skips it serves a 200 for a deleted contact.
 
-## Write timestamps as UTC wall time
+## Leave timestamps to the table
 
 ```ts
-// WRONG — cast with the session TimeZone, which the pool does not set
-updatedAt: sql`now()`
+// WRONG — `...timestamps` already sets both
+await db.update(contact).set({ ...values, updatedAt: sql`now()` }).where(alive(uuid))
 
-// RIGHT — utcNow from server/db/utc-now.ts, imported by a slice repository
-import { utcNow } from '../../../../db/utc-now'
-await db.update(contact).set({ ...values, updatedAt: utcNow }).where(alive(uuid))
+// RIGHT — `$onUpdate` sets updated_at; a soft delete sets only deleted_at
+await db.update(contact).set(values).where(alive(uuid))
+await db.update(contact).set({ deletedAt: sql`now()` }).where(alive(uuid))
 ```
 
-Why: the baseline columns are `timestamp without time zone` holding UTC. Note that `now()` is the
+Why: one place decides how rows are stamped, so no write can forget it. `now()` is the
 transaction's start time, not its commit time (the search sync's overlap exists for this).
 
 ## Return `null` or a boolean, never throw "not found"
