@@ -10,7 +10,7 @@ Cover todos at the level where each behaviour is cheapest to prove. Udda tests a
 
 ## Look at
 - `.claude/rules/tests.md`
-- `server/features/contacts/tests/contacts.e2e.test.ts`
+- `server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts`
 - `test/fullstack/contacts.spec.ts`
 - `test/support/contacts.ts`
 

@@ -76,7 +76,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
     server (CRUD, permission denial with the viewer, error codes); a flow across features goes in
     `test/e2e/`. Add a `test/fullstack/` spec only for behaviour that
     needs several processes (a job surviving a worker kill, realtime across replicas).
-    Reference: `server/features/contacts/tests/contacts.e2e.test.ts`.
+    Reference: `server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts`.
 
 ## Done when
 
