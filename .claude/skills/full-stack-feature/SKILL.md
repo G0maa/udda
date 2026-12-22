@@ -13,7 +13,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 
 ## Steps
 
-1. **Contract:** in the feature, `<entity>.schemas.ts` (zod input/output schemas),
+1. **Contract:** in the feature, `<entity>.uuid.ts` (the branded `<Entity>Uuid` zod schema and type,
+   importing only zod; used wherever the id appears), `<entity>.schemas.ts` (zod input/output schemas),
    `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (one `oc` route per endpoint:
    `.route({ method, path: '/v1/…', tags, summary })`) and `<entity>.contract.ts` (the map of them),
    added to `shared/app.contract.ts`. Reference: `server/features/contacts/contact.schemas.ts`,
@@ -21,7 +22,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    Rule: `.claude/rules/server/procedure.md`.
 
 2. **Table and migration:** add `server/features/<feature>/<entity>.table.ts` (`...timestamps`,
-   `timestamptzColumn`, `isoDate` from `server/db/columns.ts`), re-export it from `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
+   `timestamptzColumn`, `isoDate` from `server/db/columns.ts`; `uuid().$type<<Entity>Uuid>()` on primary
+   and foreign keys), re-export it from `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
    Rule: `.claude/rules/db/migrations.md`.
 
 3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more
@@ -50,7 +52,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    migration (`role.permissions`), and give the e2e test users what the tests need.
    Reference: `server/features/contacts/contact.router.ts`.
 
-7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`) at the root, emitted in the
+7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids) at the root, emitted in the
    use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
    registered from `<feature>.subscribers.ts` (`register<Feature>Subscribers()`), which
    `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contact.subscribers.ts`.

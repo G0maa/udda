@@ -23,7 +23,7 @@ Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and r
 - Subscribers are registered once per process; find where `registerSubscribers` is called and what that means for a new file.
 
 ## Done when
-- [ ] `server/features/<feature>/<feature>.events.ts` defines the three events with `defineDomainEvent`, content `{ todoUuid }`.
+- [ ] `server/features/<feature>/<feature>.events.ts` defines the three events with `defineDomainEvent`, content `{ todoUuid: TodoUuid }`.
 - [ ] Each use case emits its event inside its transaction.
 - [ ] At least one subscriber reacts: a `.subscriber.ts` slice registered from `<feature>.subscribers.ts`, which `server/events/app.subscribers.ts` calls.
 - [ ] A test you wrote shows the event handler's effect is rolled back with a failing transaction, or exists after a successful one. Run it with `pnpm test:integration`.

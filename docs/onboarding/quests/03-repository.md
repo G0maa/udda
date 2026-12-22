@@ -17,6 +17,7 @@ Write the data access for todos as plain functions over Drizzle, with no busines
 ## Hints
 - Put the "not deleted" condition in one predicate (`alive()` in the reference) and use it in find, update and delete alike. Think about what an update without it would do.
 - Why does `updated_at` change when your update doesn't set it?
+- Take ids as `TodoUuid`, not `string`. What could a caller pass by mistake otherwise?
 - Return the row or `null`, and for writes whether a row changed. Let the use case decide that missing means an error.
 - Export the row and value types from the table so mappers and use cases share them.
 
