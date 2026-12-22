@@ -53,6 +53,13 @@ function trackedFiles(): string[] {
   return tracked
 }
 
+const SUITE_SUFFIX = /\.(unit|integration|e2e)\.test\.ts$/
+
+/** Any extension: a `.test.tsx` or `.spec.mts` matches no suite's glob and would never run. */
+function testFiles(): string[] {
+  return trackedFiles().filter(file => /\.(test|spec)\.[cm]?[jt]sx?$/.test(file))
+}
+
 /** The YAML subset the harness uses: scalars and one string list (`paths:`). */
 function frontmatter(md: string): { paths?: string[], name?: string, description?: string } {
   const block = /^---\n([\s\S]*?)\n---/.exec(md)?.[1]
@@ -176,5 +183,13 @@ describe('agent harness', () => {
     expect(compose.match(/^ {2}cron-[\w-]+:/gm)).toHaveLength(fromCompose.length)
 
     expect(fromCode.sort()).toEqual(fromCompose.sort())
+  })
+
+  it('names the suite in every test file suffix', () => {
+    expect(testFiles().filter(file => !/\.spec\.ts$/.test(file) && !SUITE_SUFFIX.test(file))).toEqual([])
+  })
+
+  it('keeps Playwright specs in test/fullstack', () => {
+    expect(testFiles().filter(file => file.includes('.spec.') && !file.startsWith('test/fullstack/'))).toEqual([])
   })
 })

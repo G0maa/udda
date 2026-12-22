@@ -17,7 +17,7 @@ paths:
 2. `pnpm db:generate` writes `server/db/migrations/NNNN_<name>.sql` and its snapshot under `meta/`.
 3. Read the generated SQL and fix what drizzle-kit can't know (data moves, enum conversions, order).
 4. `pnpm cli:dev migrate` applies it locally; `pnpm test:integration` includes
-   `test/integration/migrations.test.ts`, which migrates a brand-new database from scratch.
+   `test/integration/migrations.integration.test.ts`, which migrates a brand-new database from scratch.
 
 ## All pending migrations run in one transaction
 

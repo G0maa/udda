@@ -95,7 +95,7 @@ export const rebuildContactsSearchCron = { job: searchRebuildJob, data: { collec
 ```
 
 A `.cron.ts` sits beside the job it enqueues. Compose has no scheduler, so `schedule` documents the
-cadence; `test/harness/harness.test.ts` fails when a `.cron.ts` has no `cron-*` compose service with
+cadence; `test/harness/harness.unit.test.ts` fails when a `.cron.ts` has no `cron-*` compose service with
 the same job and data.
 
 Why: `stately` allows one job per state, so a second run enqueued after the worker claimed the
