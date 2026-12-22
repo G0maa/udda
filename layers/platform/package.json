@@ -10,7 +10,8 @@
     "cli",
     "server",
     "shared",
-    "!**/*.test.ts"
+    "!**/*.test.ts",
+    "!**/tests/**"
   ],
   "peerDependencies": {
     "@nats-io/jetstream": "^3.4.0",

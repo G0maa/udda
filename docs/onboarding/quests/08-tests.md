@@ -10,7 +10,7 @@ Cover todos at the level where each behaviour is cheapest to prove. Udda tests a
 
 ## Look at
 - `.claude/rules/tests.md`
-- `server/features/contacts/tests/contacts.e2e.test.ts`
+- `server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts`
 - `test/fullstack/contacts.spec.ts`
 - `test/support/contacts.ts`
 
@@ -21,7 +21,7 @@ Cover todos at the level where each behaviour is cheapest to prove. Udda tests a
 - Tests share the dev database. Track what you create and delete it in `afterAll`, with random names.
 
 ## Done when
-- [ ] An e2e test of the todo API in `server/features/<feature>/tests/<feature>.e2e.test.ts` (flows across features go in `test/e2e/`) covers create, read, update, delete and one forbidden call with the limited user you seeded in quest 5; `pnpm test:e2e` passes.
+- [ ] E2e tests of the todo API, one `<verb>-<entity>.e2e.test.ts` per slice in `use-cases/<verb>-<entity>/tests/` (flows across features go in `test/e2e/`), cover create, read, update, delete and one forbidden call with the limited user you seeded in quest 5; `pnpm test:e2e` passes.
 - [ ] A full-stack spec drives the todo page in a browser (create, edit, delete); `pnpm test:fullstack` passes locally.
 - [ ] Your tests leave no rows behind.
 - [ ] You can say, for each behaviour you tested, why that level was the right one.

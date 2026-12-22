@@ -20,7 +20,7 @@ When proposing options (tooling, structure, naming, libraries, patterns), the **
 | `layers/ui` | Nuxt UI shell (dashboard layout, toasts, helpers) |
 | `layers/notifications` | `@udda/notifications`: a full feature layer (server + client), imports the platform by package name |
 | `docs/onboarding/` | Quests for building a feature module by hand; `scripts/onboarding-start.mjs` opens them as issues |
-| `test/` | `e2e/` (flows across features), `fullstack/` (Playwright against compose), `integration/`, `support/`; other tests sit in `tests/` beside their code |
+| `test/` | `e2e/` (flows across features and generic API checks), `fullstack/` (Playwright against compose), `integration/`, `support/`; other tests sit in `tests/` beside their code |
 
 ## Commands
 
@@ -29,7 +29,7 @@ pnpm dev                 # nuxt dev
 pnpm build               # nuxt build + .output/cli.mjs
 pnpm lint                # @nuxt/eslint (stylistic rules, no Prettier); pnpm lint:fix
 pnpm typecheck           # nuxt typecheck (~15 s)
-pnpm test:unit           # *.test.ts
+pnpm test:unit           # *.unit.test.ts
 pnpm test:integration    # *.integration.test.ts against real services, files run serially
 pnpm test:e2e            # builds the app once; starts worker and consumer processes
 pnpm test:fullstack      # Playwright against the compose app profile; CI on every PR, locally only for multi-process changes
@@ -50,7 +50,7 @@ Which suites a change needs (unit per task; integration, e2e, full-stack by what
 
 ## Rules and skills
 
-Path-scoped rules in `.claude/rules/` load when you touch matching files: `server/` (procedures, use cases, repositories, events, jobs, search), `db/`, `platform/`, `app/` (data fetching, pages and components), `tests.md`, plus the global `comments.md` and `git-workflow.md`. Each section is a WRONG/RIGHT example with its reason, taken from the contacts module. Skills in `.claude/skills/`: `full-stack-feature` (a new feature end to end), `local-env` (bring the stack up, known environment failures), `resolve-npm-vulnerabilities`. A Stop hook runs `pnpm lint` and `pnpm typecheck` after any turn that changed files. `test/harness/harness.test.ts` (unit suite) fails when a rule's globs match nothing, the harness names a path that no longer exists, or a `.cron.ts` has no matching `cron-*` compose service (or the reverse).
+Path-scoped rules in `.claude/rules/` load when you touch matching files: `server/` (procedures, use cases, repositories, events, jobs, search), `db/`, `platform/`, `app/` (data fetching, pages and components), `tests.md`, plus the global `comments.md` and `git-workflow.md`. Each section is a WRONG/RIGHT example with its reason, taken from the contacts module. Skills in `.claude/skills/`: `full-stack-feature` (a new feature end to end), `local-env` (bring the stack up, known environment failures), `resolve-npm-vulnerabilities`. A Stop hook runs `pnpm lint` and `pnpm typecheck` after any turn that changed files. `test/harness/harness.unit.test.ts` (unit suite) fails when a rule's globs match nothing, the harness names a path that no longer exists, a `.cron.ts` has no matching `cron-*` compose service (or the reverse), or a test is misnamed or misplaced.
 
 ## Local environment
 

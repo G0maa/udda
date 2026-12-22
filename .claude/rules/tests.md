@@ -9,26 +9,28 @@ paths:
 # Tests
 
 Tests are written first and run against real services. A test sits in a `tests/` folder beside the
-code it tests (`server/features/<feature>/tests/`, or `use-cases/<action>/tests/` for one slice).
-The file suffix picks the suite (`vitest.config.ts` projects); `.int.test.ts` and `.unit.test.ts`
-no longer exist:
+code it covers. A test of one use case goes in that slice; `<feature>/tests/` is only for code that
+slices share (repositories, mappers) and for e2e setup helpers. The suffix names the suite
+(`vitest.config.ts` projects); a file without one runs nowhere. `test/harness/harness.unit.test.ts`
+rejects a missing suffix and a test named after a slice outside that slice:
 
-| File | Suite | Runs against |
-|---|---|---|
-| `*.test.ts` in `tests/` beside the code | `pnpm test:unit` | nothing: pure functions, mappers, params |
-| `*.integration.test.ts` in `tests/` beside the code, `test/integration/*.test.ts` | `pnpm test:integration` | real Postgres, Redis, S3 (SeaweedFS), NATS, Typesense from compose; files run **serially** |
-| `*.e2e.test.ts` in `<feature>/tests/` for one feature (`server/features/contacts/tests/contacts.e2e.test.ts`), `test/e2e/` for flows across features (`outbound.e2e.test.ts`) | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
-| `*.spec.ts`, only in `test/fullstack/` | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
+| File | Where | Suite | Runs against |
+|---|---|---|---|
+| `*.unit.test.ts` | `tests/` beside the code; `test/harness/` | `pnpm test:unit` | nothing: pure functions, mappers, params |
+| `*.integration.test.ts` | `tests/` beside the code; `test/integration/` for repo-wide checks | `pnpm test:integration` | real Postgres, Redis, S3 (SeaweedFS), NATS, Typesense from compose; files run **serially** |
+| `*.e2e.test.ts` | `use-cases/<slice>/tests/` for one slice; `test/e2e/` for flows across features and generic API checks | `pnpm test:e2e` | the server from `.output`, built once by `test/e2e/build-once.ts` (`E2E_SKIP_BUILD=1` reuses it, as CI does), plus worker and consumer processes (`test/e2e/role-process.ts`) |
+| `*.spec.ts` | `test/fullstack/` only | `pnpm test:fullstack` | Playwright against the compose app profile: 2 replicas behind a proxy, worker, consumer |
 
 ```bash
-# WRONG — an e2e file named *.test.ts lands in the unit project and tries to build the app
-server/features/contacts/tests/contacts.test.ts
-
-# RIGHT — the suffix is the whole routing rule
+# WRONG — one e2e file per feature: a slice's tests live in two places
 server/features/contacts/tests/contacts.e2e.test.ts
+
+# RIGHT — the slice owns its e2e test; other endpoints are setup, from `<feature>/tests/` helpers
+server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts
 ```
 
-Platform, `app/` and `shared/` tests keep their current places.
+Behaviour that is no use case's business (every procedure is in the OpenAPI spec, a write logs its
+event) is tested once, in `test/e2e/api.e2e.test.ts`, not per feature.
 
 ## Run the gates the change reaches
 
@@ -43,7 +45,7 @@ pnpm test:unit
 | The change touches | Also run |
 |---|---|
 | repositories, `server/db/` (schema, migrations, seed), the CLI (`server/cli.ts`, `layers/platform/cli/`), platform adapters (`layers/platform/server/lib/*`) | `pnpm test:integration` |
-| request handling (procedures, `server/api/`, middleware, auth), jobs, events, realtime, inbound/outbound | `pnpm test:e2e` (~97 s; `E2E_SKIP_BUILD=1` reuses an `.output` you just built) |
+| request handling (procedures, `server/api/`, middleware, auth), jobs, events, realtime, inbound/outbound | `pnpm test:e2e` (~2 min 20 s; `E2E_SKIP_BUILD=1` reuses an `.output` you just built) |
 | multi-process behaviour (replicas, a worker or consumer dying mid-work, cross-replica realtime, the CronJob) | `pnpm test:fullstack` locally, see below |
 
 CI (`.github/workflows/ci.yml`) runs all six gates on every PR in parallel (~4–4.5 min), so the PR is

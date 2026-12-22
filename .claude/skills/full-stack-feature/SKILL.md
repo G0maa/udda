@@ -33,7 +33,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    Rule: `.claude/rules/server/repository.md`.
 
 4. **Errors and mappers (feature root):** `<entity>.errors.ts` (subclasses of the platform's
-   `NotFoundApiError` …), `<entity>.mappers.ts` (`<entity>RowToDetailResponse`, `requestTo<Entity>Row`, as in `contact.mappers.ts`) with unit tests in
+   `NotFoundApiError` …), `<entity>.mappers.ts` (`<entity>RowToDetailResponse`, `requestTo<Entity>Row`, as in `contact.mappers.ts`) with unit tests (`*.unit.test.ts`) in
    `tests/`. Reference: `server/features/contacts/contact.errors.ts`, `contact.mappers.ts`.
 
 5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
@@ -72,11 +72,12 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
     `i18n/locales/en.json` and `nl.json`, a navigation entry in the dashboard shell.
     Reference: `app/pages/contacts/index.vue`. Rule: `.claude/rules/app/pages-components.md`.
 
-11. **End-to-end tests:** `server/features/<feature>/tests/<feature>.e2e.test.ts` against the built
-    server (CRUD, permission denial with the viewer, error codes); a flow across features goes in
+11. **End-to-end tests:** one `<verb>-<entity>.e2e.test.ts` per slice in
+    `use-cases/<verb>-<entity>/tests/` against the built server (the slice's behaviour, permission
+    denial with the viewer, error codes), with setup helpers in `<feature>/tests/`; a flow across features goes in
     `test/e2e/`. Add a `test/fullstack/` spec only for behaviour that
     needs several processes (a job surviving a worker kill, realtime across replicas).
-    Reference: `server/features/contacts/tests/contacts.e2e.test.ts`.
+    Reference: `server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts`.
 
 ## Done when
 

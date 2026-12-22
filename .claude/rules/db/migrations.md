@@ -17,7 +17,7 @@ paths:
 2. `pnpm db:generate` writes `server/db/migrations/NNNN_<name>.sql` and its snapshot under `meta/`.
 3. Read the generated SQL and fix what drizzle-kit can't know (data moves, enum conversions, order).
 4. `pnpm cli:dev migrate` applies it locally; `pnpm test:integration` includes
-   `test/integration/migrations.test.ts`, which migrates a brand-new database from scratch.
+   `test/integration/migrations.integration.test.ts`, which migrates a brand-new database from scratch.
 
 ## All pending migrations run in one transaction
 
@@ -30,7 +30,7 @@ INSERT INTO export (status, type, requested_by_user_uuid) VALUES ('cancelled', '
 Why: drizzle's migrator wraps every pending file in one transaction, and Postgres refuses to use
 an enum value added in the same transaction (55P04). A database that applies 0005 and 0006 on
 different days works, which hides the bug until a fresh deploy. Convert the column to `text` (or
-recreate the type) instead, and let `migrations.test.ts` prove it.
+recreate the type) instead, and let `migrations.integration.test.ts` prove it.
 
 ## Destructive changes convert before they delete
 

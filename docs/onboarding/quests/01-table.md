@@ -12,7 +12,7 @@ Add a `todo` table to the schema and migrate your local database. Udda keeps the
 - `server/db/schema.ts` (re-exports each feature's `<entity>.table.ts`)
 - `server/db/columns.ts`
 - `.claude/rules/db/migrations.md`
-- `test/integration/schema.test.ts`
+- `test/integration/schema.integration.test.ts`
 
 ## Hints
 - Run `pnpm db:generate`, then open the new `.sql` file and read it before applying it. Drizzle cannot know everything you meant.
@@ -25,8 +25,8 @@ Add a `todo` table to the schema and migrate your local database. Udda keeps the
 - [ ] `todo` is defined in a `todo.table.ts` in its feature folder and re-exported from `server/db/schema.ts` with a soft-delete column and UTC timestamps.
 - [ ] `pnpm db:generate` produced a new migration and you read the SQL.
 - [ ] `pnpm cli:dev migrate` applies it to your local database without errors.
-- [ ] You wrote an integration test that checks the `todo` table exists after migration, in the style of `test/integration/schema.test.ts`.
-- [ ] `pnpm test:integration` passes with your test and `test/integration/migrations.test.ts`, which migrates a fresh database.
+- [ ] You wrote an integration test that checks the `todo` table exists after migration, in the style of `test/integration/schema.integration.test.ts`.
+- [ ] `pnpm test:integration` passes with your test and `test/integration/migrations.integration.test.ts`, which migrates a fresh database.
 
 ## Further reading
 - [Drizzle: schema declaration](https://orm.drizzle.team/docs/sql-schema-declaration)

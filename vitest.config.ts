@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
+const exclude = ['**/node_modules/**', 'test/fixtures/**', '.output/**', '.nuxt/**']
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -19,8 +21,8 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['layers/**/*.test.ts', 'server/**/*.test.ts', 'shared/**/*.test.ts', 'app/**/*.test.ts', 'test/harness/**/*.test.ts', 'scripts/**/*.test.ts'],
-          exclude: ['**/*.integration.test.ts', '**/*.e2e.test.ts', '**/node_modules/**', 'test/fixtures/**'],
+          include: ['**/*.unit.test.ts'],
+          exclude,
         },
       },
       {
@@ -31,8 +33,8 @@ export default defineConfig({
           testTimeout: 60_000,
           // One shared database; files reset shared tables, so they run one by one.
           fileParallelism: false,
-          include: ['**/*.integration.test.ts', 'test/integration/**/*.test.ts'],
-          exclude: ['**/node_modules/**', 'test/fixtures/**'],
+          include: ['**/*.integration.test.ts'],
+          exclude,
           globalSetup: ['test/support/global-setup.ts'],
         },
       },
@@ -42,7 +44,7 @@ export default defineConfig({
           name: 'e2e',
           environment: 'node',
           include: ['**/*.e2e.test.ts'],
-          exclude: ['**/node_modules/**', 'test/fixtures/**'],
+          exclude,
           globalSetup: ['test/support/global-setup.ts', 'test/e2e/build-once.ts'],
           testTimeout: 60_000,
           hookTimeout: 300_000,

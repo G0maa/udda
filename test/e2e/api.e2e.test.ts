@@ -1,14 +1,23 @@
 import { fetch } from '@nuxt/test-utils/e2e'
+import { traverseContractProcedures } from '@orpc/server'
 import Redis from 'ioredis'
+import pg from 'pg'
 import { afterAll, describe, expect, it } from 'vitest'
+import { contract } from '#shared/app.contract'
+import { deleteContacts } from '../support/contacts'
+import { TEST_DATABASE_URL } from '../support/env'
 import { configureTestEnv, loginWithCookie } from './fixtures'
 import { setupApp } from './setup-app'
 
 const auth = await configureTestEnv()
+const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
+const contacts: string[] = []
 
 await setupApp()
 
 afterAll(async () => {
+  await deleteContacts(pool, contacts)
+  await pool.end()
   await auth.close()
 })
 
@@ -84,5 +93,41 @@ describe('OpenAPI', () => {
 
     expect(response.status).toBe(200)
     expect(await response.text()).toContain('<html')
+  })
+
+  it('lists every procedure of the app contract', async () => {
+    const spec = await (await fetch('/api/spec.json')).json()
+    const withoutRoute: string[] = []
+    const missing: string[] = []
+    let procedures = 0
+    traverseContractProcedures({ router: contract, path: [] }, ({ contract: procedure, path }) => {
+      procedures++
+      const { method, path: route } = procedure['~orpc'].route
+      if (method === undefined || route === undefined) withoutRoute.push(path.join('.'))
+      else if (spec.paths[route]?.[method.toLowerCase()] === undefined) missing.push(`${method} ${route}`)
+    })
+
+    expect(procedures).toBeGreaterThan(0)
+    // A procedure without a route has to be named here: it is never skipped silently.
+    expect(withoutRoute).toEqual([])
+    expect(missing).toEqual([])
+  })
+})
+
+describe('domain event log', () => {
+  it('logs an API write with its subject type and the acting user', async () => {
+    const headers = { 'authorization': `Bearer ${await auth.sign({ sub: 'test-admin', email: 'test-admin@udda.local' })}`, 'content-type': 'application/json' }
+    const me = await (await fetch('/api/me', { headers })).json()
+    const response = await fetch('/api/v1/contacts', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ firstName: 'Event log', lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null }),
+    })
+    expect(response.status).toBe(201)
+    const { uuid } = await response.json()
+    contacts.push(uuid)
+
+    const { rows } = await pool.query('SELECT type, subject_type, user_uuid FROM domain_event_log WHERE subject_id = $1', [uuid])
+    expect(rows).toEqual([{ type: 'contact.created', subject_type: 'contact', user_uuid: me.uuid }])
   })
 })
