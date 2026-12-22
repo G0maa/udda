@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
-import { join, matchesGlob, relative, resolve } from 'node:path'
+import { basename, dirname, join, matchesGlob, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const RULES_DIR = '.claude/rules'
@@ -191,5 +191,9 @@ describe('agent harness', () => {
 
   it('keeps Playwright specs in test/fullstack', () => {
     expect(testFiles().filter(file => file.includes('.spec.') && !file.startsWith('test/fullstack/'))).toEqual([])
+  })
+
+  it('keeps every test outside test/ in a tests/ folder', () => {
+    expect(testFiles().filter(file => !file.startsWith('test/') && basename(dirname(file)) !== 'tests')).toEqual([])
   })
 })
