@@ -1,19 +1,21 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
+import { UserUuid } from '@udda/platform/shared/user.uuid'
+import { NotificationUuid } from './notification.uuid'
 
 /** Permissions the notification procedures require. */
 export const NOTIFICATION_PERMISSIONS = {
-  readOwn: 'notification.read.own',
-  updateRead: 'notification.update.read',
-  sendTest: 'notification.send-test',
+  NOTIFICATION_READ_OWN: 'notification.read.own',
+  NOTIFICATION_UPDATE_READ: 'notification.update.read',
+  NOTIFICATION_SEND_TEST: 'notification.send-test',
 } as const
 
 export const NotificationSchema = z.object({
-  notificationUuid: z.uuid(),
+  notificationUuid: NotificationUuid,
   type: z.string(),
   message: z.string(),
   meta: z.record(z.string(), z.unknown()),
-  createdByUserUuid: z.uuid().nullable(),
+  createdByUserUuid: UserUuid.nullable(),
   createdAt: z.iso.datetime(),
   readAt: z.iso.datetime().nullable(),
 })
@@ -34,7 +36,7 @@ export const notificationContract = {
     .output(z.object({ amount: z.number().int().min(0), exceedsLimit: z.boolean() })),
   markAsRead: oc
     .route({ method: 'PATCH', path: '/v1/me/notifications/{notificationUuid}/mark-as-read', successStatus: 204, tags: ['notification'], summary: 'Mark one notification as read' })
-    .input(z.object({ notificationUuid: z.uuid() })),
+    .input(z.object({ notificationUuid: NotificationUuid })),
   markAllAsRead: oc
     .route({ method: 'PATCH', path: '/v1/me/notifications/mark-as-read', successStatus: 204, tags: ['notification'], summary: 'Mark all my notifications as read' }),
   sendTest: oc

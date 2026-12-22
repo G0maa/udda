@@ -14,7 +14,7 @@ RUN pnpm exec nuxt prepare && pnpm build
 
 FROM node:24-alpine AS base
 WORKDIR /app
-# Timestamp columns are `timestamp without time zone` holding UTC; node-postgres reads them in the process time zone.
+# Dates rendered on the server and log times use the process time zone, so replicas must agree.
 ENV NODE_ENV=production NITRO_PORT=3000 TZ=UTC
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]

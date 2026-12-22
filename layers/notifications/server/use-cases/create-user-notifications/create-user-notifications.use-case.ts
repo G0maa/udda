@@ -3,11 +3,13 @@ import { useEventBus } from '@udda/platform/server/lib/events/bus'
 import { notificationTypeConfig, useNotifications } from '../../notifications.config'
 import { userNotificationCreated } from '../../notification.events'
 import { findNotification, findRecipients, insertUserNotifications } from './create-user-notifications.repository'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import type { NotificationUuid } from '../../../shared/notification.uuid'
 
 const BATCH_SIZE = 500
 
 /** One transaction per batch of 500 users. */
-export async function createUserNotifications(notificationUuid: string): Promise<{ created: number }> {
+export async function createUserNotifications(notificationUuid: NotificationUuid): Promise<{ created: number }> {
   const { db, userUuid } = useNotifications()
   const notification = await findNotification(db, notificationUuid)
 
@@ -17,7 +19,7 @@ export async function createUserNotifications(notificationUuid: string): Promise
 
   const condition = notificationTypeConfig(notification.type).recipients?.(userUuid)
   let created = 0
-  let after: string | null = null
+  let after: UserUuid | null = null
 
   while (true) {
     const recipients = await findRecipients(db, { notification, condition, after, limit: BATCH_SIZE })

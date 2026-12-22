@@ -1,6 +1,7 @@
 import { hostname } from 'node:os'
 import { createHooks } from 'hookable'
 import type { SqlExecutor } from '../sql'
+import type { UserUuid } from '../../../shared/user.uuid'
 
 const INSERT_DOMAIN_EVENT = `
   INSERT INTO public.domain_event_log (version, source, type, content, user_uuid, subject_type, subject_id)
@@ -22,7 +23,7 @@ export function defineDomainEvent<TContent extends object>(type: string, version
 export interface EmitOptions {
   /** The caller's transaction: the log row, the subscribers' work and their enqueues commit together. */
   tx: SqlExecutor
-  userUuid?: string | null
+  userUuid?: UserUuid | null
   subjectId?: string
 }
 

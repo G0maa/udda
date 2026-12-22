@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ContactDetailDto } from '#shared/app.contract'
 import { contactFormSchema, fileSlotUuid, toContactCreateInput, toContactForm, toContactUpdateInput } from '../contactForm'
+import type { ContactUuid } from '~~/server/features/contacts/contact.uuid'
+import type { FileUuid } from '~~/server/features/files/file.uuid'
 
 const valid = { firstName: 'An', lastName: 'Peeters', email: '', phone: '', isActive: true }
 
 const detail: ContactDetailDto = {
-  uuid: 'c-1',
+  uuid: 'c-1' as ContactUuid,
   createdAt: '2026-10-18T09:00:00.000Z',
   updatedAt: '2026-10-18T09:00:00.000Z',
   isActive: false,
@@ -17,8 +19,8 @@ const detail: ContactDetailDto = {
   discount: { amount: 125000, currency: 'EUR', precision: 4 },
   balance: null,
   birthDate: '1990-05-17',
-  file: { uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' },
-  avatar: { uuid: 'a-1', name: 'me.png', mimeType: 'image/png', url: 'http://s3/a-1', blurHash: null, variants: [] },
+  file: { uuid: 'f-1' as FileUuid, name: 'cv.pdf', mimeType: 'application/pdf' },
+  avatar: { uuid: 'a-1' as FileUuid, name: 'me.png', mimeType: 'image/png', url: 'http://s3/a-1', blurHash: null, variants: [] },
 }
 
 describe('contact form', () => {

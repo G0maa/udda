@@ -2,6 +2,7 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { NotificationDto } from '../../../shared/notifications.contract'
 import { notificationTypeConfig, useNotifications } from '../../notifications.config'
 import { decodeNotificationKey, encodeNotificationKey } from './notification-key'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 
 export interface ViewMyNotificationsQuery {
   limit: number
@@ -9,7 +10,7 @@ export interface ViewMyNotificationsQuery {
   onlyUnread?: boolean
 }
 
-export async function viewMyNotifications(userUuid: string, query: ViewMyNotificationsQuery): Promise<{ items: NotificationDto[], meta: { next: string | null } }> {
+export async function viewMyNotifications(userUuid: UserUuid, query: ViewMyNotificationsQuery): Promise<{ items: NotificationDto[], meta: { next: string | null } }> {
   const { db, tables: { notification, userNotification } } = useNotifications()
   const cursor = query.key == null ? null : decodeNotificationKey(query.key)
 
@@ -19,7 +20,7 @@ export async function viewMyNotifications(userUuid: string, query: ViewMyNotific
     meta: notification.meta,
     createdByUserUuid: notification.createdByUserUuid,
     createdAt: notification.createdAt,
-    // Raw driver value (microseconds) for the keyset cursor: the mapped ISO string has milliseconds only.
+    // The keyset cursor takes the raw driver value: it is what Postgres compares.
     createdAtKey: sql<string>`${notification.createdAt}`,
     readAt: userNotification.readAt,
   })

@@ -23,11 +23,11 @@ transaction. That is the outbox: everything a change causes commits or rolls bac
 
 ```ts
 // RIGHT — server/features/contacts/contact.events.ts
-export interface ContactEventContent { contactUuid: string }
+export interface ContactEventContent { contactUuid: ContactUuid }
 export const contactCreated = defineDomainEvent<ContactEventContent>('contact.created', 1, 'contact')
 ```
 
-Why: the content is stored with jobs and published to other services; ids stay valid and small,
+Why: a branded id can't be filled with another entity's. The content is stored with jobs and published to other services; ids stay valid and small,
 and a consumer reads the current row when it runs. Bump the version when the content changes.
 
 ## Subscribers only enqueue, notify or write outbox rows

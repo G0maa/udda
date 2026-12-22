@@ -40,7 +40,7 @@ describe('contact search sync', () => {
     const writer = await pool.connect()
     try {
       await writer.query('BEGIN')
-      await writer.query(`UPDATE contact SET first_name = 'After', updated_at = (now() at time zone 'utc') WHERE uuid = $1`, [uuid])
+      await writer.query(`UPDATE contact SET first_name = 'After', updated_at = now() WHERE uuid = $1`, [uuid])
       await new Promise(resolve => setTimeout(resolve, 50))
       await sync() // runs while the update is uncommitted: does not see it
       await writer.query('COMMIT')

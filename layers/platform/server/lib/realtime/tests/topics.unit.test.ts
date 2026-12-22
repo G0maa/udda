@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import type { UserUuid } from '../../../../shared/user.uuid'
 import { addRealtimeTopics, useRealtimeTopics } from '../topics'
 
-const user = { uuid: 'u1', sub: 's1', email: null, permissions: ['a'] }
+const user = { uuid: 'u1' as UserUuid, sub: 's1', email: null, permissions: ['a'] }
 
 describe('realtime topics', () => {
   it('merges the topics of every resolver without duplicates', () => {

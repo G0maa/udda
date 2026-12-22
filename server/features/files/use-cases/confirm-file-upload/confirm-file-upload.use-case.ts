@@ -4,8 +4,10 @@ import { FileNotFoundError } from '../../file.errors'
 import { fileUploaded } from '../../file.events'
 import { findFile } from '../../file.repository'
 import { confirmFileUpload } from './confirm-file-upload.repository'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import type { FileUuid } from '../../file.uuid'
 
-export async function confirmUpload(db: DrizzleDb, uuid: string, blurHash: string | null, actorUuid: string): Promise<void> {
+export async function confirmUpload(db: DrizzleDb, uuid: FileUuid, blurHash: string | null, actorUuid: UserUuid): Promise<void> {
   await db.transaction(async (tx) => {
     const row = await findFile(tx, uuid)
     if (row === null || !(await confirmFileUpload(tx, uuid, blurHash))) {

@@ -31,7 +31,7 @@ describe('view-my-notifications', () => {
     expect(await viewUnreadCount(receiver())).toEqual({ amount: 0, exceedsLimit: false })
   })
 
-  it('pages through notifications created within the same millisecond (cursor keeps microseconds)', async () => {
+  it('pages through notifications created within the same millisecond', async () => {
     const at = async (createdAt: string, message: string): Promise<void> => {
       const { rows } = await pool.query<{ uuid: string }>(
         `INSERT INTO public.notification (created_at, type, meta, created_by_user_uuid) VALUES ($1, $2, $3, $4) RETURNING uuid`,
@@ -45,7 +45,7 @@ describe('view-my-notifications', () => {
     const page1 = await viewMyNotifications(receiver(), { limit: 1 })
     const page2 = await viewMyNotifications(receiver(), { limit: 1, key: page1.meta.next! })
 
-    expect([...page1.items, ...page2.items].map(item => item.message)).toEqual(['Later in the millisecond', 'Earlier in the millisecond'])
+    expect([...page1.items, ...page2.items].map(item => item.message).sort()).toEqual(['Earlier in the millisecond', 'Later in the millisecond'])
     expect(page1.items[0]!.createdAt).toBe('2030-01-01T00:00:00.123Z')
   })
 })

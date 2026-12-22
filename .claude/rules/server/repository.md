@@ -13,7 +13,7 @@ sits in that slice (`use-cases/<action>/<action>.repository.ts`). No business ru
 ```ts
 // WRONG — a single-caller query in the shared file
 // server/features/contacts/contact.repository.ts
-export async function softDeleteContact(db: DrizzleExecutor, uuid: string): Promise<boolean> { … }
+export async function softDeleteContact(db: DrizzleExecutor, uuid: ContactUuid): Promise<boolean> { … }
 
 // RIGHT — contact.repository.ts keeps ContactRow, ContactValues, alive and insertContact (its caller is
 // create-contact.use-case.ts, which the inbox also imports); softDeleteContact lives in
@@ -39,12 +39,12 @@ Why: one import path for every table, and no cross-feature deep imports.
 
 ```ts
 // WRONG — only works outside a transaction
-export async function findContact(uuid: string) {
+export async function findContact(uuid: ContactUuid) {
   return useDrizzle().select().from(contact).where(eq(contact.uuid, uuid))
 }
 
 // RIGHT — server/features/contacts/use-cases/view-contact-detail/view-contact-detail.repository.ts
-export async function findContact(db: DrizzleExecutor, uuid: string): Promise<ContactRow | null> {
+export async function findContact(db: DrizzleExecutor, uuid: ContactUuid): Promise<ContactRow | null> {
   const [row] = await db.select().from(contact).where(alive(uuid)).limit(1)
   return row ?? null
 }
@@ -53,27 +53,41 @@ export async function findContact(db: DrizzleExecutor, uuid: string): Promise<Co
 Why: `DrizzleExecutor` accepts the database or a transaction, so the same function serves a read
 endpoint and a write use case's transaction.
 
+## Take branded ids, not strings
+
+```ts
+// WRONG — any string fits, another entity's uuid included
+export async function softDeleteContact(db: DrizzleExecutor, uuid: string): Promise<boolean> { … }
+
+// RIGHT — server/features/contacts/use-cases/delete-contact/delete-contact.repository.ts
+export async function softDeleteContact(db: DrizzleExecutor, uuid: ContactUuid): Promise<boolean> { … }
+```
+
+Why: with plain strings `deleteContact(db, contact, actor)` compiled with its ids swapped. The brand
+is the zod schema in `<entity>.uuid.ts`; tables declare it with `uuid().$type<ContactUuid>()`.
+
 ## Filter soft-deleted rows on every read and write
 
 ```ts
-const alive = (uuid: string) => and(eq(contact.uuid, uuid), isNull(contact.deletedAt))
+const alive = (uuid: ContactUuid) => and(eq(contact.uuid, uuid), isNull(contact.deletedAt))
 ```
 
 Use the predicate in `find…`, `update…` and `softDelete…` alike. Why: an update that skips it
 resurrects a deleted contact's data; a find that skips it serves a 200 for a deleted contact.
 
-## Write timestamps as UTC wall time
+## Leave timestamps to the table
 
 ```ts
-// WRONG — cast with the session TimeZone, which the pool does not set
-updatedAt: sql`now()`
+// WRONG — `...timestamps` already sets both
+await db.update(contact).set({ ...values, updatedAt: sql`now()` }).where(alive(uuid))
 
-// RIGHT — utcNow from server/db/utc-now.ts, imported by a slice repository
-import { utcNow } from '../../../../db/utc-now'
-await db.update(contact).set({ ...values, updatedAt: utcNow }).where(alive(uuid))
+// RIGHT — `$onUpdate` sets updated_at; a soft delete sets only deleted_at
+await db.update(contact).set(values).where(alive(uuid))
+await db.update(contact).set({ deletedAt: sql`now()` }).where(alive(uuid))
 ```
 
-Why: the baseline columns are `timestamp without time zone` holding UTC. Note that `now()` is the
+Why: one place decides how rows are stamped, so no Drizzle write can forget it. A raw SQL `UPDATE`
+bypasses `$onUpdate` and must set `updated_at = now()` itself. `now()` is the
 transaction's start time, not its commit time (the search sync's overlap exists for this).
 
 ## Return `null` or a boolean, never throw "not found"

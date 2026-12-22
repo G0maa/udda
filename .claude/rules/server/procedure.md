@@ -23,21 +23,21 @@ mobile clients) is generated from it.
 export const createContactContract = oc
   .route({ method: 'POST', path: '/v1/contacts', successStatus: 201, tags: ['contact'], summary: 'Create a contact' })
   .input(ContactCreateSchema)
-  .output(z.object({ uuid: z.uuid() }))
+  .output(z.object({ uuid: ContactUuid }))
 ```
 
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
-`.output` leaks whatever the use case returns. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring `<entity>.router.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract/schema files.
+`.output` leaks whatever the use case returns. An id is its entity's brand (`ContactUuid`, from `contact.uuid.ts`), not `z.uuid()`, so the procedure hands the use case a typed id. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring `<entity>.router.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract, schema and `*.uuid` files.
 
 ## One procedure per slice, the handler is one call to a use case
 
 ```ts
 // WRONG — the router holds the handlers (as contact.router.ts did before the slices)
-create: authed.contacts.create.use(requirePermissions('contact.create'))
+create: authed.contacts.create.use(requirePermissions(PERMISSIONS.CONTACT_CREATE))
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid)),
 
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.procedure.ts
-export const createContactProcedure = authed.contacts.create.use(requirePermissions('contact.create'))
+export const createContactProcedure = authed.contacts.create.use(requirePermissions(PERMISSIONS.CONTACT_CREATE))
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid))
 ```
 
@@ -59,10 +59,10 @@ Why: the router holds no logic, so adding an endpoint is one slice plus one line
 
 ## Check a permission on every procedure
 
-Every procedure built on `authed` carries `.use(requirePermissions('<entity>.<action>'))`, even
-reads. The one exception is `me.get`: every signed-in user reads their own profile. Permission names are `<entity>.<action>` strings (`contact.read`, `contact.export`); the
-layer variant takes them from a constant (`NOTIFICATION_PERMISSIONS.readOwn`). A new permission
-also needs granting to existing roles (the `role.permissions` column) or nobody can call it.
+Every procedure built on `authed` carries `.use(requirePermissions(PERMISSIONS.<ENTITY>_<ACTION>))`, even
+reads. The one exception is `me.get`: every signed-in user reads their own profile. Permission names are `<entity>.<action>` strings (`contact.read`). Add a new one
+to `shared/app.permissions.ts`, use the constant, then grant it to roles (the `role.permissions` column) or
+nobody can call it. A layer keeps its own constant (`NOTIFICATION_PERMISSIONS`), spread into that file.
 
 Why: `authed` only proves who the caller is. Without the middleware any signed-in user can call it.
 
@@ -77,7 +77,7 @@ export class ContactNotFoundError extends NotFoundApiError {
   readonly code = 'contact_not_found'
   readonly meta = undefined
 
-  constructor(uuid: string) {
+  constructor(uuid: ContactUuid) {
     super(`Contact with uuid ${uuid} not found`)
   }
 }

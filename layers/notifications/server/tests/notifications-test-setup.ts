@@ -1,4 +1,5 @@
 import { closeBoss } from '@udda/platform/server/utils/jobs'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import { createBoss, installBossSchema } from '@udda/platform/server/lib/jobs/boss'
 import { ensureQueues } from '@udda/platform/server/lib/jobs/queues'
 import { drizzle } from 'drizzle-orm/node-postgres'
@@ -6,6 +7,7 @@ import { eq } from 'drizzle-orm'
 import { pgTable, uuid } from 'drizzle-orm/pg-core'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
+import type { NotificationUuid } from '../../shared/notification.uuid'
 import { configureNotifications } from '../notifications.config'
 import { defineNotificationTables } from '../db/notification.tables'
 import { notificationJobs } from '../notifications.jobs'
@@ -21,13 +23,13 @@ export function useNotificationsTestDb() {
   const db = drizzle({ client: pool })
   const user = pgTable('user', { uuid: uuid().primaryKey() })
   const tables = defineNotificationTables({ userUuid: user.uuid })
-  let sender: string
-  let receiver: string
+  let sender: UserUuid
+  let receiver: UserUuid
 
   vi.stubGlobal('useRuntimeConfig', () => ({ role: 'web', databaseUrl: DATABASE_URL, jobs: { schema: 'boss', poolSize: 1 } }))
 
-  async function createUser(subject: string): Promise<string> {
-    const { rows } = await pool.query<{ uuid: string }>(
+  async function createUser(subject: string): Promise<UserUuid> {
+    const { rows } = await pool.query<{ uuid: UserUuid }>(
       `INSERT INTO public."user" (user_id, email) VALUES ($1, $2)
      ON CONFLICT (user_id) DO UPDATE SET email = EXCLUDED.email RETURNING uuid`,
       [subject, `${subject}@udda.local`],
@@ -39,7 +41,7 @@ export function useNotificationsTestDb() {
     return (await pool.query<{ count: number }>(query, values)).rows[0]!.count
   }
 
-  async function send(message: string): Promise<string> {
+  async function send(message: string): Promise<NotificationUuid> {
     const { notificationUuid } = await db.transaction(tx => createNotification(tx, { type: TEST, meta: { message }, createdByUserUuid: sender }))
     return notificationUuid
   }

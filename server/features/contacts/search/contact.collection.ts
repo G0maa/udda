@@ -1,8 +1,9 @@
 import { defineCollection } from '../../../../layers/platform/server/lib/search/collection'
+import type { ContactUuid } from '../contact.uuid'
 
 /** Flattened address, coordinates as a geopoint. */
 export interface TypesenseContact {
-  id: string
+  id: ContactUuid
   isActive?: boolean
   name: string
   email?: string

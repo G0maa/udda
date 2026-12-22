@@ -4,5 +4,5 @@ import { authed } from '../../notifications.implementer'
 import { markNotificationAsRead } from './mark-notification-as-read.use-case'
 
 export const markNotificationAsReadProcedure = authed.markAsRead
-  .use(requirePermissions(NOTIFICATION_PERMISSIONS.updateRead))
+  .use(requirePermissions(NOTIFICATION_PERMISSIONS.NOTIFICATION_UPDATE_READ))
   .handler(({ input, context }) => markNotificationAsRead(context.user.uuid, input.notificationUuid))

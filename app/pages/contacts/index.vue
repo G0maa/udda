@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ContactIndexItemDto } from '#shared/app.contract'
+import { PERMISSIONS } from '#shared/app.permissions'
 import ContactDeleteModal from '~/features/contacts/components/ContactDeleteModal.vue'
 import ContactExportButton from '~/features/contacts/components/ContactExportButton.vue'
 import ContactFormModal from '~/features/contacts/components/ContactFormModal.vue'
@@ -9,8 +10,8 @@ definePageMeta({ layout: 'dashboard', title: 'contacts.title', middleware: ['ses
 
 const { t } = useI18n()
 const hydrated = useHydrated()
-const canCreate = useCan('contact.create')
-const canExport = useCan('contact.export')
+const canCreate = useCan(PERMISSIONS.CONTACT_CREATE)
+const canExport = useCan(PERMISSIONS.CONTACT_EXPORT)
 
 const formOpen = ref(false)
 const editing = ref<string | null>(null)

@@ -4,13 +4,15 @@ import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { toCsv } from '../../csv'
 import { exportSucceeded } from '../../export.events'
+import type { ExportUuid } from '../../export.uuid'
 import type { ExportContactsData } from '../../export-contacts.job'
 import { completeExport, findExportStatus, findLiveContacts, insertExportFile, lockCreatedExport } from './export-contacts.repository'
+import { FileUuid } from '../../../files/file.uuid'
 
 /** CSV columns (English keys). */
 export const CONTACT_CSV_COLUMNS = ['uuid', 'firstName', 'lastName', 'email', 'phone']
 
-export const exportFileKey = (exportUuid: string): string => `exports/${exportUuid}.csv`
+export const exportFileKey = (exportUuid: ExportUuid): string => `exports/${exportUuid}.csv`
 
 export interface ExportContactsDeps {
   db: DrizzleDb
@@ -46,9 +48,10 @@ export async function exportContacts(deps: ExportContactsDeps, data: ExportConta
       return 'already-finished'
     }
     // The file row reuses the export's uuid: one file per export, whatever the number of attempts.
-    await insertExportFile(tx, { uuid: data.exportUuid, key, uploaderUuid: data.userUuid })
-    await completeExport(tx, data.exportUuid, data.exportUuid)
-    await events.emit(exportSucceeded, { exportUuid: data.exportUuid, fileUuid: data.exportUuid, requestedByUserUuid: data.userUuid }, {
+    const fileUuid = FileUuid.parse(data.exportUuid)
+    await insertExportFile(tx, { uuid: fileUuid, key, uploaderUuid: data.userUuid })
+    await completeExport(tx, data.exportUuid, fileUuid)
+    await events.emit(exportSucceeded, { exportUuid: data.exportUuid, fileUuid, requestedByUserUuid: data.userUuid }, {
       tx: toSqlExecutor(tx),
       userUuid: data.userUuid,
       subjectId: data.exportUuid,

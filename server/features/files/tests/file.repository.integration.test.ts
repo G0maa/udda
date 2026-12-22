@@ -5,13 +5,14 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { confirmedFileExists, findFile, findFiles } from '../file.repository'
+import { FileUuid } from '../file.uuid'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })
-const created: string[] = []
+const created: FileUuid[] = []
 
-async function newFile(): Promise<string> {
-  const uuid = randomUUID()
+async function newFile(): Promise<FileUuid> {
+  const uuid = FileUuid.parse(randomUUID())
   await db.insert(schema.file).values({ uuid, name: 'avatar.png', mimeType: 'image/png', key: `test/${uuid}.png`, uploaderUuid: null })
   created.push(uuid)
   return uuid
@@ -27,7 +28,7 @@ afterAll(async () => {
 
 describe('file repository', () => {
   it('reports an unknown file', async () => {
-    expect(await findFile(db, randomUUID())).toBeNull()
+    expect(await findFile(db, FileUuid.parse(randomUUID()))).toBeNull()
   })
 
   it('reports a file as confirmed only after its upload is confirmed', async () => {
@@ -49,7 +50,7 @@ describe('file repository', () => {
   it('finds several files at once', async () => {
     const [a, b] = [await newFile(), await newFile()]
 
-    expect((await findFiles(db, [a, b, randomUUID()])).map(row => row.uuid).sort()).toEqual([a, b].sort())
+    expect((await findFiles(db, [a, b, FileUuid.parse(randomUUID())])).map(row => row.uuid).sort()).toEqual([a, b].sort())
     expect(await findFiles(db, [])).toEqual([])
   })
 })

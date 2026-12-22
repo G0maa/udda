@@ -1,4 +1,5 @@
 import type pg from 'pg'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { AuthUser, Identity, UserResolver } from '~~/layers/platform/server/lib/auth/types'
 import type { AuthCaches, AuthenticatedUser } from './auth-caches'
 
@@ -12,7 +13,7 @@ async function getOrCreateUser(pool: pg.Pool, identity: Identity): Promise<Authe
     [identity.sub, email],
   )
 
-  const { rows } = await pool.query<{ uuid: string, email: string }>('SELECT uuid, email FROM public."user" WHERE user_id = $1', [identity.sub])
+  const { rows } = await pool.query<{ uuid: UserUuid, email: string }>('SELECT uuid, email FROM public."user" WHERE user_id = $1', [identity.sub])
   const row = rows[0]
 
   if (row === undefined) {

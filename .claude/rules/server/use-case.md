@@ -28,11 +28,11 @@ and emit events.
 
 ```ts
 // WRONG — server/features/contacts/contact.repository.ts: a query with one caller grows the shared file
-export async function updateContactRow(db: DrizzleExecutor, uuid: string, values: ContactValues & { isActive: boolean }) { … }
+export async function updateContactRow(db: DrizzleExecutor, uuid: ContactUuid, values: ContactValues & { isActive: boolean }) { … }
 
 // RIGHT — server/features/contacts/use-cases/update-contact/update-contact.repository.ts
 import { alive, type ContactValues } from '../../contact.repository'
-export async function updateContactRow(db: DrizzleExecutor, uuid: string, values: ContactValues & { isActive: boolean }): Promise<boolean> { … }
+export async function updateContactRow(db: DrizzleExecutor, uuid: ContactUuid, values: ContactValues & { isActive: boolean }): Promise<boolean> { … }
 ```
 
 Why: a slice is deleted or rewritten as one folder. Code that two slices need (`alive`,
@@ -54,7 +54,7 @@ export class CreateContactUseCase {
 }
 
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.use-case.ts
-export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: string | null): Promise<{ uuid: string }> {
+export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
   return db.transaction(async (tx) => { … })
 }
 ```

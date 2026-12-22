@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { UserUuid } from '../../../../shared/user.uuid'
 import type { SqlExecutor } from '../../sql'
 import { createEventBus, defineDomainEvent, useEventBus } from '../bus'
 
@@ -30,7 +31,7 @@ describe('createEventBus', () => {
       calls.push(`second:${content.id}`)
     })
 
-    await bus.emit(thingCreated, { id: 't1' }, { tx, userUuid: 'u1', subjectId: 't1' })
+    await bus.emit(thingCreated, { id: 't1' }, { tx, userUuid: 'u1' as UserUuid, subjectId: 't1' })
 
     expect(statements).toHaveLength(1)
     expect(statements[0]!.text).toContain('INSERT INTO public.domain_event_log')

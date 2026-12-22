@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AddressDto } from '#shared/schemas/address.schema'
 import { formatMoney } from '#shared/value-objects/money'
+import { PERMISSIONS } from '#shared/app.permissions'
 import ContactDeleteModal from '~/features/contacts/components/ContactDeleteModal.vue'
 import ContactFormModal from '~/features/contacts/components/ContactFormModal.vue'
 import { useContactDetail } from '~/features/contacts/contact.queries'
@@ -12,8 +13,8 @@ const { $api } = useNuxtApp()
 const { t, locale } = useI18n()
 const showError = useApiErrorToast()
 const hydrated = useHydrated()
-const canUpdate = useCan('contact.update')
-const canDelete = useCan('contact.delete')
+const canUpdate = useCan(PERMISSIONS.CONTACT_UPDATE)
+const canDelete = useCan(PERMISSIONS.CONTACT_DELETE)
 
 const uuid = computed(() => String(route.params.contactUuid))
 const detail = useContactDetail(uuid)

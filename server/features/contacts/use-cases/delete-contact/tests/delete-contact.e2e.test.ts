@@ -24,4 +24,9 @@ describe('delete-contact', () => {
     expect((await fetch(`/api/v1/contacts/${uuid}`, { method: 'DELETE', headers })).status).toBe(404)
     expect((await app.pool.query('SELECT deleted_at FROM contact WHERE uuid = $1', [uuid])).rows[0].deleted_at).not.toBeNull()
   })
+
+  it('forbids a user without contact.delete', async () => {
+    const uuid = await createContact({ ...emptyContact, firstName: 'Kept' })
+    expect((await fetch(`/api/v1/contacts/${uuid}`, { method: 'DELETE', headers: await app.bearer(USERS.viewer) })).status).toBe(403)
+  })
 })

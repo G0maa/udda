@@ -3,11 +3,13 @@ import type { ExportDto } from '~~/server/features/exports/export.schemas'
 import { exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { ExportNotFoundError } from '../../export.errors'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import type { ExportUuid } from '../../export.uuid'
 
 export const EXPORT_DOWNLOAD_EXPIRES_IN_SECONDS = 300
 
 /** Own exports only: another user's export answers 404, as an unknown one. */
-export async function viewExport(db: DrizzleExecutor, query: { uuid: string, userUuid: string }): Promise<ExportDto> {
+export async function viewExport(db: DrizzleExecutor, query: { uuid: ExportUuid, userUuid: UserUuid }): Promise<ExportDto> {
   const [row] = await db.select({
     uuid: exportTable.uuid,
     status: exportTable.status,

@@ -17,12 +17,12 @@ Add a `todo` table to the schema and migrate your local database. Udda keeps the
 ## Hints
 - Run `pnpm db:generate`, then open the new `.sql` file and read it before applying it. Drizzle cannot know everything you meant.
 - Apply it with `pnpm cli:dev migrate`. Udda never migrates on app startup; the rule file says why.
-- Timestamp columns hold UTC and are exposed as ISO strings. Use the helpers in `columns.ts` for new columns; some older tables in the schema still use plain `timestamp`, so don't copy those.
-- Be careful with column defaults: `contact` defaults its timestamps to `now()`, which is cast with the session time zone. Quest 3 writes UTC explicitly, so decide on a default that agrees with it.
+- Spread `...timestamps` from `columns.ts` for `createdAt` and `updatedAt`, and use `timestamptzColumn` for any other point in time. Both are exposed as ISO strings.
 - Prefer a `uuid` that is safe to expose over a serial id in URLs; see how `contact` names its key.
+- Brand the id: see `server/features/contacts/contact.uuid.ts`, create `todo.uuid.ts` and type the column with `$type`.
 
 ## Done when
-- [ ] `todo` is defined in a `todo.table.ts` in its feature folder and re-exported from `server/db/schema.ts` with a soft-delete column and UTC timestamps.
+- [ ] `todo` is defined in a `todo.table.ts` in its feature folder and re-exported from `server/db/schema.ts` with a soft-delete column and `timestamptz` timestamps; its key uses `$type<TodoUuid>()`, from `todo.uuid.ts`.
 - [ ] `pnpm db:generate` produced a new migration and you read the SQL.
 - [ ] `pnpm cli:dev migrate` applies it to your local database without errors.
 - [ ] You wrote an integration test that checks the `todo` table exists after migration, in the style of `test/integration/schema.integration.test.ts`.

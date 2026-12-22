@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { ContactUuid } from '../../../contact.uuid'
 import { toContactIndexItem, toSearchParams } from '../view-contact-index.params'
 
 const pagination = { limit: 20, offset: 40 }
@@ -21,13 +22,13 @@ describe('toSearchParams', () => {
 
 describe('toContactIndexItem', () => {
   it('rebuilds the address', () => {
-    expect(toContactIndexItem({ id: 'c-1', name: 'An Peeters', isActive: true, city: 'Gent', coordinates: [51.05, 3.72] })).toEqual({
+    expect(toContactIndexItem({ id: 'c-1' as ContactUuid, name: 'An Peeters', isActive: true, city: 'Gent', coordinates: [51.05, 3.72] })).toEqual({
       uuid: 'c-1', isActive: true, name: 'An Peeters', email: null, phone: null,
       address: { placeName: null, placeId: null, country: null, countryCode: null, city: 'Gent', postalCode: null, streetName: null, streetNumber: null, unit: null, coordinates: { latitude: 51.05, longitude: 3.72 } },
     })
   })
 
   it('returns no address when no address field is set', () => {
-    expect(toContactIndexItem({ id: 'c-1', name: 'An' })).toMatchObject({ isActive: false, address: null })
+    expect(toContactIndexItem({ id: 'c-1' as ContactUuid, name: 'An' })).toMatchObject({ isActive: false, address: null })
   })
 })

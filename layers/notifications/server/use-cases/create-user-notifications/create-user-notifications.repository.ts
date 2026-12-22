@@ -1,13 +1,15 @@
 import { eq, type SQL, sql } from 'drizzle-orm'
 import { type NotificationsExecutor, useNotifications } from '../../notifications.config'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
+import type { NotificationUuid } from '../../../shared/notification.uuid'
 
 export interface NotificationRow {
-  uuid: string
+  uuid: NotificationUuid
   type: string
-  createdByUserUuid: string | null
+  createdByUserUuid: UserUuid | null
 }
 
-export async function findNotification(db: NotificationsExecutor, notificationUuid: string): Promise<NotificationRow | null> {
+export async function findNotification(db: NotificationsExecutor, notificationUuid: NotificationUuid): Promise<NotificationRow | null> {
   const { tables: { notification } } = useNotifications()
   const [row] = await db.select({ uuid: notification.uuid, type: notification.type, createdByUserUuid: notification.createdByUserUuid })
     .from(notification)
@@ -20,12 +22,12 @@ export async function findNotification(db: NotificationsExecutor, notificationUu
 export async function findRecipients(db: NotificationsExecutor, query: {
   notification: NotificationRow
   condition: SQL | undefined
-  after: string | null
+  after: UserUuid | null
   limit: number
-}): Promise<string[]> {
+}): Promise<UserUuid[]> {
   const { userUuid } = useNotifications()
 
-  const { rows } = await db.execute<{ uuid: string }>(sql`
+  const { rows } = await db.execute<{ uuid: UserUuid }>(sql`
     SELECT ${userUuid} AS uuid
     FROM ${userUuid.table}
     WHERE ${userUuid} IS DISTINCT FROM ${query.notification.createdByUserUuid}::uuid
@@ -39,9 +41,9 @@ export async function findRecipients(db: NotificationsExecutor, query: {
 
 /** Idempotent: a retried batch inserts nothing twice (PK user + notification) and returns only new rows. */
 export async function insertUserNotifications(tx: NotificationsExecutor, input: {
-  notificationUuid: string
-  userUuids: string[]
-}): Promise<string[]> {
+  notificationUuid: NotificationUuid
+  userUuids: UserUuid[]
+}): Promise<UserUuid[]> {
   const { tables: { userNotification } } = useNotifications()
   const rows = await tx.insert(userNotification)
     .values(input.userUuids.map(userUuid => ({ userUuid, notificationUuid: input.notificationUuid })))

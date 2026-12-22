@@ -2,22 +2,23 @@ import { pgTable, index, foreignKey, uuid, boolean, varchar, integer, jsonb } fr
 import { sql } from 'drizzle-orm'
 import type { AddressDto } from '../../../shared/schemas/address.schema'
 import type { MonetaryDto } from '../../../shared/schemas/monetary.schema'
-import { isoDate, utcTimestamp } from '../../db/columns'
+import { isoDate, timestamps, timestamptzColumn } from '../../db/columns'
 import { file } from '../files/file.table'
+import type { FileUuid } from '../files/file.uuid'
+import type { ContactUuid } from './contact.uuid'
 
 export const contact = pgTable('contact', {
-  uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
-  createdAt: utcTimestamp('created_at').default(sql`now()`).notNull(),
-  updatedAt: utcTimestamp('updated_at').default(sql`now()`).notNull(),
+  uuid: uuid().$type<ContactUuid>().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+  ...timestamps,
   isActive: boolean('is_active').default(true).notNull(),
   firstName: varchar('first_name'),
   lastName: varchar('last_name'),
   email: varchar(),
   phone: varchar(),
-  fileUuid: uuid('file_uuid'),
-  deletedAt: utcTimestamp('deleted_at'),
+  fileUuid: uuid('file_uuid').$type<FileUuid>(),
+  deletedAt: timestamptzColumn('deleted_at'),
   discount: integer(),
-  avatarUuid: uuid('avatar_uuid'),
+  avatarUuid: uuid('avatar_uuid').$type<FileUuid>(),
   birthDate: isoDate('birth_date'),
   balance: jsonb().$type<MonetaryDto>(),
   address: jsonb().$type<AddressDto>(),

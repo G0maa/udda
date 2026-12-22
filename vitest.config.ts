@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   test: {
-    // Timestamp columns are `timestamp without time zone` holding UTC; node-postgres reads them in the process time zone.
+    // Dates rendered on the server and log times use the process time zone, so every run must agree with the replicas.
     env: { TZ: 'UTC' },
     projects: [
       {

@@ -4,7 +4,7 @@ import { authed } from '../../notifications.implementer'
 import { viewMyNotifications } from './view-my-notifications.use-case'
 
 export const viewMyNotificationsProcedure = authed.list
-  .use(requirePermissions(NOTIFICATION_PERMISSIONS.readOwn))
+  .use(requirePermissions(NOTIFICATION_PERMISSIONS.NOTIFICATION_READ_OWN))
   .handler(({ input, context }) => viewMyNotifications(context.user.uuid, {
     limit: input.limit,
     key: input.key,
