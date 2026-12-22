@@ -1,8 +1,8 @@
 ---
 title: Tests across the levels
 track: core
-order: 8
-depends: [6, 7]
+order: 5
+depends: [4]
 ---
 
 ## Goal

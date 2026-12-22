@@ -1,8 +1,8 @@
 ---
 title: In-process domain events and a subscriber
 track: core
-order: 6
-depends: [4]
+order: 4
+depends: [3]
 ---
 
 ## Goal
