@@ -201,4 +201,12 @@ describe('agent harness', () => {
     const allowed = /^test\/e2e\/[^/]+$|\/use-cases\/[^/]+\/tests\/[^/]+$/
     expect(testFiles().filter(file => file.endsWith('.e2e.test.ts') && !allowed.test(file))).toEqual([])
   })
+
+  it('keeps a test named after a use case in that use case', () => {
+    const misplaced = testFiles().filter((file) => {
+      const slice = basename(file).split('.')[0]!
+      return basename(dirname(file)) === 'tests' && trackedFiles().some(other => other.startsWith(`${join(dirname(file), '..', 'use-cases', slice)}/`))
+    })
+    expect(misplaced).toEqual([])
+  })
 })
