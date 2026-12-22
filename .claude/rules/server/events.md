@@ -85,5 +85,5 @@ idempotent on the CloudEvent id.
 
 Signed webhooks (`server/api/webhooks/`) and the NATS consumer (`server/plugins/inbound-consumer.ts`)
 both store the event in the inbox and process it through `process-inbound-event`, so a delivery
-seen twice is handled once. A new partner event type is a branch in that use case calling an
-existing `…InTx` use case, never a new endpoint.
+seen twice is handled once. A new partner event type is a branch in that use case that does its own
+writes on the inbox transaction, never a new endpoint.

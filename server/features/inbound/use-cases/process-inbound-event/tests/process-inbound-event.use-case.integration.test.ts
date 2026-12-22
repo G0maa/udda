@@ -66,7 +66,7 @@ describe('inbound events', () => {
 
   it('creates one contact and one notification for a partner contact, also when processed twice', async () => {
     const id = `process-${randomUUID()}`
-    const { inboundEventUuid } = await receiveInboundEvent(db, partnerContact(id), 'webhook')
+    const { inboundEventUuid } = await receiveInboundEvent(db, partnerContact(id, { email: `${id}@Example.COM` }), 'webhook')
 
     expect(await processInboundEvent(db, inboundEventUuid!)).toBe('processed')
     expect(await processInboundEvent(db, inboundEventUuid!)).toBe('already-processed')

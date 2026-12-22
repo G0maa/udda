@@ -39,7 +39,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
    `<action>.use-case.ts` (one function, database first, writes in one transaction), its
    `<action>.procedure.ts`, an optional `<action>.repository.ts` and a `tests/` folder. Slices never
-   import each other: code two slices need lives at the feature root, and a feature imports another feature's root files only. Exceptions: a write another feature runs in its own transaction stays in its slice as an exported `…InTx` (`inbound/` imports `createContactInTx`), and `contact.router.ts` / `contact.contract.ts` import the export slice's procedure / contract.
+   import each other: code two slices need lives at the feature root, and a feature imports another feature's root files only. Two use cases that do the same steps each keep their own copy until that causes a bug. Exceptions: `contact.router.ts` / `contact.contract.ts` import the export slice's procedure / contract.
    Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
 
 6. **Procedures and permissions:** each `<action>.procedure.ts` is

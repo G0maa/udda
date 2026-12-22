@@ -1,8 +1,10 @@
 import { createNotification } from '@udda/notifications/server/use-cases/create-notification/create-notification.use-case'
 import { sql } from 'drizzle-orm'
 import { type InboundEvent, InvalidInboundEventError } from '~~/layers/platform/server/lib/inbound/inbox'
-import type { DrizzleDb, DrizzleTx } from '../../../../db/drizzle'
-import { createContactInTx } from '../../../contacts/use-cases/create-contact/create-contact.use-case'
+import { type DrizzleDb, type DrizzleTx, toSqlExecutor } from '../../../../db/drizzle'
+import { events } from '../../../../events/app.bus'
+import { contactCreated } from '../../../contacts/contact.events'
+import { insertContact } from '../../../contacts/contact.repository'
 import { PARTNER_CONTACT_CREATED, PartnerContactCreatedSchema } from './partner-events'
 
 export type ProcessOutcome = 'processed' | 'ignored' | 'already-processed'
@@ -15,8 +17,9 @@ async function handle(tx: DrizzleTx, event: InboundEvent): Promise<'processed' |
         throw new InvalidInboundEventError(`Invalid ${event.type} data: ${parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ')}`)
       }
       const data = parsed.data
-      // The same use case as the API: search sync and the outbound event follow, in this transaction.
-      const { uuid } = await createContactInTx(tx, { ...data, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null }, null)
+      // Repeats create-contact on purpose: each use case changes on its own.
+      const uuid = await insertContact(tx, { ...data, email: data.email?.toLocaleLowerCase() ?? null })
+      await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: null, subjectId: uuid })
       await createNotification(tx, { type: 'partner.contact.created', meta: { contactUuid: uuid, name: [data.firstName, data.lastName].filter(Boolean).join(' '), inboundEventId: event.id }, createdByUserUuid: null })
       return 'processed'
     }

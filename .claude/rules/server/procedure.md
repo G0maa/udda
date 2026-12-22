@@ -41,7 +41,7 @@ export const createContactProcedure = authed.contacts.create.use(requirePermissi
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid))
 ```
 
-Why: the use case is the unit the tests call and the inbox reuses (`createContactInTx`); the
+Why: the use case is the unit the tests call; the
 procedure only maps transport to it: input, the user, the database. It never queries or decides.
 
 ## The router is a map of procedures
