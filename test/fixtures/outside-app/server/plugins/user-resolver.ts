@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { defineUserResolver } from '@udda/platform/server/lib/auth/resolver'
+import { UserUuid } from '@udda/platform/shared/user.uuid'
 
 /** No user table here: a stable uuid per subject is enough to prove the auth path. */
 function uuidFromSub(sub: string): string {
@@ -8,5 +9,5 @@ function uuidFromSub(sub: string): string {
 }
 
 export default defineNitroPlugin(() => {
-  defineUserResolver(async identity => ({ uuid: uuidFromSub(identity.sub), sub: identity.sub, email: identity.email, permissions: [] }))
+  defineUserResolver(async identity => ({ uuid: UserUuid.parse(uuidFromSub(identity.sub)), sub: identity.sub, email: identity.email, permissions: [] }))
 })

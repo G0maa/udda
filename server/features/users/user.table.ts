@@ -1,9 +1,10 @@
 import { pgTable, uuid, varchar, unique } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import { timestamps, timestamptzColumn } from '../../db/columns'
 
 export const user = pgTable('user', {
-  uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+  uuid: uuid().$type<UserUuid>().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
   userId: varchar('user_id').notNull(),
   ...timestamps,
   deletedAt: timestamptzColumn('deleted_at'),

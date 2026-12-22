@@ -1,18 +1,20 @@
 import { createStorage } from 'unstorage'
 import { describe, expect, it, vi } from 'vitest'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import { createRoleCache, createUserRoleCache } from '../auth-caches'
 
 describe('createUserRoleCache', () => {
   it('loads the role UUIDs once, then serves them from the cache until cleared', async () => {
     const load = vi.fn(async () => ['role-1'])
     const cache = createUserRoleCache(createStorage(), 7200, load)
+    const userUuid = 'user-1' as UserUuid
 
-    expect(await cache.getUserRoles('user-1')).toEqual(['role-1'])
-    expect(await cache.getUserRoles('user-1')).toEqual(['role-1'])
+    expect(await cache.getUserRoles(userUuid)).toEqual(['role-1'])
+    expect(await cache.getUserRoles(userUuid)).toEqual(['role-1'])
     expect(load).toHaveBeenCalledTimes(1)
 
-    await cache.clearUserRoles(['user-1'])
-    await cache.getUserRoles('user-1')
+    await cache.clearUserRoles([userUuid])
+    await cache.getUserRoles(userUuid)
     expect(load).toHaveBeenCalledTimes(2)
   })
 })

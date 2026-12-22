@@ -1,10 +1,11 @@
 import type pg from 'pg'
 import type { Storage } from 'unstorage'
+import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import { createRedisCache } from '~~/layers/platform/server/lib/cache/redis-cache'
 
 /** The authenticated user, with the email that AuthUser exposes. */
 export interface AuthenticatedUser {
-  userUuid: string
+  userUuid: UserUuid
   userId: string
   email: string
 }
@@ -20,11 +21,11 @@ export function createAuthenticatedUserCache(storage: Storage, ttlSeconds: numbe
 }
 
 /** `user-role.<userUuid>` → role UUIDs, loaded on a miss. */
-export function createUserRoleCache(storage: Storage, ttlSeconds: number, loadRoleUuids: (userUuid: string) => Promise<string[]>) {
+export function createUserRoleCache(storage: Storage, ttlSeconds: number, loadRoleUuids: (userUuid: UserUuid) => Promise<string[]>) {
   const cache = createRedisCache<string[]>({ storage, prefix: 'user-role', ttlSeconds })
 
   return {
-    async getUserRoles(userUuid: string): Promise<string[]> {
+    async getUserRoles(userUuid: UserUuid): Promise<string[]> {
       const cached = await cache.get(userUuid)
 
       if (cached !== null) {
@@ -37,7 +38,7 @@ export function createUserRoleCache(storage: Storage, ttlSeconds: number, loadRo
       return roleUuids
     },
     /** Cleared when a user's roles are set. */
-    clearUserRoles: (userUuids: readonly string[]) => cache.delete(userUuids),
+    clearUserRoles: (userUuids: readonly UserUuid[]) => cache.delete(userUuids),
   }
 }
 

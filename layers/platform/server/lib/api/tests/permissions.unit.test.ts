@@ -1,6 +1,7 @@
 import { call, os } from '@orpc/server'
 import type { RequestEvent } from 'nuxt/server'
 import { describe, expect, it } from 'vitest'
+import { UserUuid } from '../../../../shared/user.uuid'
 import { ForbiddenError } from '../../errors'
 import type { AuthedContext } from '../implement'
 import { requirePermissions } from '../permissions'
@@ -10,7 +11,7 @@ const procedure = os.$context<AuthedContext>().use(requirePermissions('contact.w
 function contextWith(permissions: string[]): AuthedContext {
   return {
     event: {} as RequestEvent,
-    user: { uuid: '00000000-0000-4000-8000-000000000000', sub: 'u', email: null, permissions },
+    user: { uuid: UserUuid.parse('00000000-0000-4000-8000-000000000000'), sub: 'u', email: null, permissions },
   }
 }
 
