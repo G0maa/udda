@@ -11,7 +11,7 @@ Give each todo its own page. This is the first use case that can miss: the id ma
 ## Look at
 - `server/features/contacts/use-cases/view-contact-detail/`
 - `server/features/contacts/contact.errors.ts`
-- `server/features/contacts/contact.uuid.ts`
+- `server/features/contacts/contact.repository.ts`
 - `app/pages/contacts/[contactUuid].vue`
 - `.claude/rules/server/use-case.md`
 

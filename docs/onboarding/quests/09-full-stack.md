@@ -18,7 +18,7 @@ Prove the whole feature once, in a browser, against the replicated app. Udda tes
 - List the tests you already have and the behaviour each one proves. What is left that only a browser can show?
 - The contacts spec waits for the search sync before it looks at the list. Your list reads Postgres; do you need that wait?
 - `pnpm test:fullstack` needs the compose app profile running from your own build; the tests rule has the commands. Stop the app containers again before `pnpm test:e2e` (`docker compose stop web1 web2 worker consumer proxy`): they share the queues and the JetStream consumer.
-- Tests share the dev database. Track what you create and delete it in `afterAll`, with random names. Since quest 08 every write also leaves an event in `domain_event_log`.
+- Tests share the dev database. Track what you create and delete it in `afterAll`, with random names. That includes the events in `domain_event_log`.
 
 ## Done when
 - [ ] One spec in `test/fullstack/` creates, edits and deletes a todo in a browser.

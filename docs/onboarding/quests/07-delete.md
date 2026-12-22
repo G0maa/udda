@@ -15,7 +15,7 @@ Finish the feature's API with the use case that the other three have been prepar
 
 ## Hints
 - Deleting is an update that sets a timestamp. Which clock should set it, the app's or the database's?
-- Decide what a second delete of the same todo answers, then check that your code does it.
+- Why should a second delete of the same todo answer 404, and what in your code makes it so?
 - Go through list, detail and update, and say which condition hides the row in each.
 - Where should the browser go after a delete from the detail page?
 

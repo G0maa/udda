@@ -22,6 +22,7 @@ Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and r
 - Think about what happens to the event when the use case throws after emitting. Then check that your answer is what the code does.
 - Version the event from the start. The content is stored and may be read later, so a changed shape needs a new version.
 - Subscribers are registered once per process; find where `registerSubscribers` is called and what that means for a new file.
+- Every emitted event is also stored in `domain_event_log`. Your earlier e2e tests now leave rows there, so extend their cleanup.
 
 ## Done when
 - [ ] `server/features/<feature>/<feature>.events.ts` defines the three events with `defineDomainEvent`, content `{ todoUuid: TodoUuid }`.

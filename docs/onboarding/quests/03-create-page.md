@@ -22,14 +22,14 @@ Finish the use case where a user meets it: a todo page, reached from the navigat
 ## Hints
 - Nothing lists todos yet, so confirm a successful create with a toast. The next quest makes the todo visible.
 - Validate the form with the contract's schema, so the browser and the API refuse the same input.
-- The navigation entry lives in the UI layer, not in the page.
+- The navigation entry and its label live in the UI layer, which has its own locale files.
 - Add each key to `en.json` and `nl.json`. A missing one shows up as a raw key.
 - Actions stay disabled until hydration. The pages rule says what happens to a click before that.
 
 ## Done when
 - [ ] The page uses `session-auth` and has a navigation entry.
 - [ ] In `pnpm dev` you created a todo and saw a success toast, and invalid input showed an error in the form.
-- [ ] An e2e test you wrote shows that the server-rendered page has the create button for the admin and not for your limited user; `pnpm test:e2e` passes.
+- [ ] An e2e test you wrote in `test/e2e/` shows that the server-rendered page has the create button for the admin and not for your limited user; `pnpm test:e2e` passes.
 - [ ] Both locale files contain every new key.
 - [ ] `pnpm lint` and `pnpm typecheck` pass.
 
