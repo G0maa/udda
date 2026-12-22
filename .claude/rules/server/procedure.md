@@ -33,11 +33,11 @@ Why: the output schema is what mobile clients and the OpenAPI document see. A pr
 
 ```ts
 // WRONG — the router holds the handlers (as contact.router.ts did before the slices)
-create: authed.contacts.create.use(requirePermissions('contact.create'))
+create: authed.contacts.create.use(requirePermissions(PERMISSIONS.CONTACT_CREATE))
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid)),
 
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.procedure.ts
-export const createContactProcedure = authed.contacts.create.use(requirePermissions('contact.create'))
+export const createContactProcedure = authed.contacts.create.use(requirePermissions(PERMISSIONS.CONTACT_CREATE))
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid))
 ```
 
@@ -59,10 +59,10 @@ Why: the router holds no logic, so adding an endpoint is one slice plus one line
 
 ## Check a permission on every procedure
 
-Every procedure built on `authed` carries `.use(requirePermissions('<entity>.<action>'))`, even
-reads. The one exception is `me.get`: every signed-in user reads their own profile. Permission names are `<entity>.<action>` strings (`contact.read`, `contact.export`); the
-layer variant takes them from a constant (`NOTIFICATION_PERMISSIONS.readOwn`). A new permission
-also needs granting to existing roles (the `role.permissions` column) or nobody can call it.
+Every procedure built on `authed` carries `.use(requirePermissions(PERMISSIONS.<ENTITY>_<ACTION>))`, even
+reads. The one exception is `me.get`: every signed-in user reads their own profile. Permission names are `<entity>.<action>` strings (`contact.read`). Add a new one
+to `shared/app.permissions.ts`, use the constant, then grant it to roles (the `role.permissions` column) or
+nobody can call it. A layer keeps its own constant (`NOTIFICATION_PERMISSIONS`), spread into that file.
 
 Why: `authed` only proves who the caller is. Without the middleware any signed-in user can call it.
 

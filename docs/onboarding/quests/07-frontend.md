@@ -6,7 +6,7 @@ depends: [5]
 ---
 
 ## Goal
-Give todos a page: list, create, edit and delete, reached from the navigation. Reads are Pinia Colada queries and writes are mutations, all through the typed `$api` client from the contract. Keys are rooted at the feature name, so one mutation can invalidate everything the feature shows. Every string goes through i18n in English and Dutch, and permission-dependent buttons use `useCan`.
+Give todos a page: list, create, edit and delete, reached from the navigation. Reads are Pinia Colada queries and writes are mutations, all through the typed `$api` client from the contract. Keys are rooted at the feature name, so one mutation can invalidate everything the feature shows. Every string goes through i18n in English and Dutch, and permission-dependent buttons use `useCan(PERMISSIONS.TODO_CREATE)` and its siblings.
 
 ## Look at
 - `app/features/contacts/contact.queries.ts`

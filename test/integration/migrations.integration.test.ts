@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { ALL_PERMISSIONS } from '@udda/platform/shared/utils/permissions'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { PERMISSIONS } from '#shared/app.permissions'
 
 const serverUrl = process.env.DATABASE_URL ?? 'postgres://postgres:password@localhost:55432/udda'
 const scratchName = `udda_migrations_${process.pid}`
@@ -29,6 +32,12 @@ describe('migrations on a new database', () => {
       expect(ids[0]!.uuid_generate_v4).toMatch(/^[0-9a-f-]{36}$/)
       const { rows: admins } = await pool.query<{ count: number }>(`SELECT count(*)::int AS count FROM role WHERE name = 'Udda admin'`)
       expect(admins).toEqual([{ count: 1 }])
+
+      await pool.query(readFileSync('server/db/seed/dev.sql', 'utf8'))
+      const { rows: granted } = await pool.query<{ permission: string }>('SELECT DISTINCT unnest(permissions) AS permission FROM role')
+      const known: string[] = [ALL_PERMISSIONS, ...Object.values(PERMISSIONS)]
+      expect(granted.map(row => row.permission).filter(permission => !known.includes(permission))).toEqual([])
+      expect(granted.length).toBeGreaterThan(1)
     }
     finally {
       await pool.end()

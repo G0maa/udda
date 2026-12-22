@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import type { ContactIndexItemDto } from '#shared/app.contract'
+import { PERMISSIONS } from '#shared/app.permissions'
 import { CONTACTS_PER_PAGE, useContactList } from '../contact.queries'
 import { useContactListRoute } from '../useContactListRoute'
 
@@ -9,8 +10,8 @@ const emit = defineEmits<{ edit: [uuid: string], delete: [contact: ContactIndexI
 
 const { t } = useI18n()
 const hydrated = useHydrated()
-const canUpdate = useCan('contact.update')
-const canDelete = useCan('contact.delete')
+const canUpdate = useCan(PERMISSIONS.CONTACT_UPDATE)
+const canDelete = useCan(PERMISSIONS.CONTACT_DELETE)
 const { params, update } = useContactListRoute()
 const list = useContactList(params)
 

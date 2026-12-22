@@ -36,4 +36,10 @@ describe('update-contact', () => {
     await $fetch<unknown>(`/api/v1/contacts/${uuid}`, { method: 'PUT', headers, body: { ...emptyContact, firstName: 'Clear', isActive: true, avatarUuid: null, fileUuid: null } })
     expect(await $fetch<ContactDetailDto>(`/api/v1/contacts/${uuid}`, { headers })).toMatchObject({ file: null, avatar: null })
   })
+
+  it('forbids a user without contact.update', async () => {
+    const uuid = await createContact({ ...emptyContact, firstName: 'Kept' })
+    const response = await fetch(`/api/v1/contacts/${uuid}`, { method: 'PUT', headers: { ...await app.bearer(USERS.viewer), 'content-type': 'application/json' }, body: JSON.stringify({ ...emptyContact, isActive: true }) })
+    expect(response.status).toBe(403)
+  })
 })

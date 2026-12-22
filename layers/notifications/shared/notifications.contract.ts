@@ -3,9 +3,9 @@ import { z } from 'zod'
 
 /** Permissions the notification procedures require. */
 export const NOTIFICATION_PERMISSIONS = {
-  readOwn: 'notification.read.own',
-  updateRead: 'notification.update.read',
-  sendTest: 'notification.send-test',
+  NOTIFICATION_READ_OWN: 'notification.read.own',
+  NOTIFICATION_UPDATE_READ: 'notification.update.read',
+  NOTIFICATION_SEND_TEST: 'notification.send-test',
 } as const
 
 export const NotificationSchema = z.object({

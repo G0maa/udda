@@ -41,7 +41,7 @@ its own `i18n/locales/`).
 ```ts
 // RIGHT — app/pages/contacts/index.vue
 const hydrated = useHydrated()
-const canCreate = useCan('contact.create')
+const canCreate = useCan(PERMISSIONS.CONTACT_CREATE)
 ```
 
 ```vue
@@ -53,7 +53,7 @@ and is lost. `useHydrated()` flips once the client takes over.
 
 ## Show permission-dependent UI with `useCan`
 
-`useCan('<entity>.<action>')` (`app/composables/useCan.ts`) reads the user's permissions. It hides
+`useCan(PERMISSIONS.<ENTITY>_<ACTION>)` (`app/composables/useCan.ts`) reads the user's permissions. It hides
 UI only; the API enforces permissions itself.
 
 ## Id-generating components and async boundaries

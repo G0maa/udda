@@ -43,9 +43,10 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
 
 6. **Procedures and permissions:** each `<action>.procedure.ts` is
-   `authed.<feature>.<name>.use(requirePermissions('<entity>.<action>')).handler(…)` calling the
+   `authed.<feature>.<name>.use(requirePermissions(PERMISSIONS.<ENTITY>_<ACTION>)).handler(…)` calling the
    use case. `<entity>.router.ts` is only a map of these procedures, merged into
-   `server/features/app.router.ts`. Grant the new permissions to the roles that need them in a
+   `server/features/app.router.ts`. Add each new permission to `shared/app.permissions.ts`, use the
+   constant, then grant it to the roles that need it in a
    migration (`role.permissions`), and give the e2e test users what the tests need.
    Reference: `server/features/contacts/contact.router.ts`.
 
