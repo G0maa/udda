@@ -45,7 +45,7 @@ pnpm test:unit
 | The change touches | Also run |
 |---|---|
 | repositories, `server/db/` (schema, migrations, seed), the CLI (`server/cli.ts`, `layers/platform/cli/`), platform adapters (`layers/platform/server/lib/*`) | `pnpm test:integration` |
-| request handling (procedures, `server/api/`, middleware, auth), jobs, events, realtime, inbound/outbound | `pnpm test:e2e` (~97 s; `E2E_SKIP_BUILD=1` reuses an `.output` you just built) |
+| request handling (procedures, `server/api/`, middleware, auth), jobs, events, realtime, inbound/outbound | `pnpm test:e2e` (~2 min 20 s; `E2E_SKIP_BUILD=1` reuses an `.output` you just built) |
 | multi-process behaviour (replicas, a worker or consumer dying mid-work, cross-replica realtime, the CronJob) | `pnpm test:fullstack` locally, see below |
 
 CI (`.github/workflows/ci.yml`) runs all six gates on every PR in parallel (~4–4.5 min), so the PR is
