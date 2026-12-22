@@ -61,9 +61,9 @@ Each depends on the one before it. The existing prose is reused where it still f
 | 01 | `01-base.md` | The feature's base: table, ids and permissions | schema, migration, branded ids, roles |
 | 02 | `02-create-api.md` | Create a todo: from contract to API | the layers of a slice |
 | 03 | `03-create-page.md` | Create a todo: in the browser | typed client, mutation, i18n, `useCan` |
-| 04 | `04-list.md` | List todos | queries, pagination, soft-delete predicate |
-| 05 | `05-detail.md` | View one todo | not-found error, sharing between slices |
-| 06 | `06-update.md` | Update a todo | writes that may match no row, cache invalidation |
+| 04 | `04-list.md` | List todos | queries, pagination, hiding soft-deleted rows |
+| 05 | `05-detail.md` | View one todo | not-found error, the `alive()` predicate |
+| 06 | `06-update.md` | Update a todo | sharing between slices, writes that may match no row |
 | 07 | `07-delete.md` | Delete a todo | soft delete as a write |
 | 08 | `08-events.md` | In-process domain events and a subscriber | effects inside the transaction |
 | 09 | `09-full-stack.md` | The finished feature in a browser | choosing a test level |
@@ -73,8 +73,9 @@ Each depends on the one before it. The existing prose is reused where it still f
 - `todo.uuid.ts`, `todo.table.ts` re-exported from `server/db/schema.ts`, and the migration.
 - Hint from #30: brand foreign keys too; the owner is a `UserUuid` from
   `@udda/platform/shared/user.uuid`.
-- All four `TODO_*` permissions (read, create, update, delete), and one migration that grants them, so
-  later quests need no grant migration.
+- All four `TODO_*` permissions (read, create, update, delete). No grant migration: `Udda admin`, the
+  only role migrations create, holds `all_permissions`. A hint says that a role living in a real
+  database gets new permissions through a migration.
 - A limited role holding `todo.read` only, and its user, in `server/db/seed/dev.sql` and `USERS` in
   `test/support/env.ts`.
 - Done when: migrate and seed succeed, and the player's schema test passes in the integration suite.
@@ -105,7 +106,7 @@ Each depends on the one before it. The existing prose is reused where it still f
 
 - Reads Postgres. Hint: `view-contact-index` reads Typesense, so follow its contract and pagination but
   not its data source; the search side quest makes that switch later.
-- The `alive()` predicate appears here, with the first read. An integration test inserts a soft-deleted
+- The first read, so the first to skip soft-deleted rows. An integration test inserts a soft-deleted
   row and shows it is not listed.
 - The player decides whose todos the list shows, and tests that decision.
 - UI: the table on the page. The create mutation now invalidates the feature's root key, so a new todo
@@ -115,13 +116,14 @@ Each depends on the one before it. The existing prose is reused where it still f
 
 - The first use case that can miss: the repository returns `null`, and the use case throws the
   feature's not-found error, which maps to a 404.
-- The second slice to need `alive()`: slices never import each other, so shared code sits at the
-  feature root.
+- Finding one row by id brings in `alive(uuid)`. Only this slice uses it, so it starts here.
 - Someone else's todo follows the decision made in 04, with a test.
 - UI: a detail page, reached from the list.
 
 ### 06 Update
 
+- The second slice to need `alive()` and the not-found error: slices never import each other, so shared
+  code moves to the feature root.
 - The write reports whether a row changed. An integration test shows a soft-deleted todo cannot be
   updated. Hint kept from old quest 03: why does `updated_at` change when the update doesn't set it?
 - 204 with no output, as in contacts. UI: the create form, now also editing; list and detail both refresh.
