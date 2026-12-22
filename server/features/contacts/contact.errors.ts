@@ -1,10 +1,11 @@
 import { NotFoundApiError } from '~~/layers/platform/server/lib/errors'
+import type { ContactUuid } from './contact.uuid'
 
 export class ContactNotFoundError extends NotFoundApiError {
   readonly code = 'contact_not_found'
   readonly meta = undefined
 
-  constructor(uuid: string) {
+  constructor(uuid: ContactUuid) {
     super(`Contact with uuid ${uuid} not found`)
   }
 }

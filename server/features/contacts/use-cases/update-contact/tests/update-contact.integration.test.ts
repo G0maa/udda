@@ -5,6 +5,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { type ContactValues, insertContact } from '../../../contact.repository'
+import { ContactUuid } from '../../../contact.uuid'
 import { updateContactRow } from '../update-contact.repository'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
@@ -29,7 +30,7 @@ describe('update contact repository', () => {
     expect(await updateContactRow(db, uuid, { ...empty, firstName: 'Cleo', isActive: false })).toBe(true)
     const [row] = await db.select().from(schema.contact).where(eq(schema.contact.uuid, uuid))
     expect(row!.isActive).toBe(false)
-    expect(await updateContactRow(db, '00000000-0000-4000-8000-000000000000', { ...empty, isActive: true })).toBe(false)
+    expect(await updateContactRow(db, ContactUuid.parse('00000000-0000-4000-8000-000000000000'), { ...empty, isActive: true })).toBe(false)
   })
 
   it('writes a UTC updatedAt whatever the session time zone', async () => {

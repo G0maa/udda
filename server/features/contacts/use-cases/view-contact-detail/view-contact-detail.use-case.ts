@@ -5,8 +5,9 @@ import { findFiles } from '../../../files/file.repository'
 import { ContactNotFoundError } from '../../contact.errors'
 import { contactRowToDetailResponse } from '../../contact.mappers'
 import { findContact } from './view-contact-detail.repository'
+import type { ContactUuid } from '../../contact.uuid'
 
-export async function viewContactDetail(db: DrizzleExecutor, uuid: string): Promise<ContactDetailDto> {
+export async function viewContactDetail(db: DrizzleExecutor, uuid: ContactUuid): Promise<ContactDetailDto> {
   const row = await findContact(db, uuid)
   if (row === null) {
     throw new ContactNotFoundError(uuid)

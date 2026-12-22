@@ -8,8 +8,10 @@ import { ContactNotFoundError } from '../../contact.errors'
 import { contactUpdated } from '../../contact.events'
 import { requestToContactRow } from '../../contact.mappers'
 import { updateContactRow } from './update-contact.repository'
+import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { ContactUuid } from '../../contact.uuid'
 
-export async function updateContact(db: DrizzleDb, uuid: string, input: z.output<typeof ContactUpdateSchema>, actorUuid: string): Promise<void> {
+export async function updateContact(db: DrizzleDb, uuid: ContactUuid, input: z.output<typeof ContactUpdateSchema>, actorUuid: UserUuid): Promise<void> {
   for (const fileUuid of [input.fileUuid, input.avatarUuid]) {
     if (fileUuid !== null && !(await confirmedFileExists(db, fileUuid))) {
       throw new FileNotFoundError(fileUuid)

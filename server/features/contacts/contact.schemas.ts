@@ -5,6 +5,7 @@ import { FileSchema, PresignedFileSchema } from '../files/file.schemas'
 import { MonetarySchema } from '#shared/schemas/monetary.schema'
 import { PaginationQuerySchema } from '#shared/schemas/pagination.schema'
 import { FileUuid } from '../files/file.uuid'
+import { ContactUuid } from './contact.uuid'
 
 /** Monetary input: EUR only, precision at most 4, not negative. */
 const EurSchema = MonetarySchema.extend({ currency: z.literal('EUR'), amount: z.number().int().min(0), precision: z.number().int().min(0).max(4) })
@@ -31,7 +32,7 @@ export type ContactUpdateInput = z.input<typeof ContactUpdateSchema>
 const { fileUuid: _fileUuid, avatarUuid: _avatarUuid, ...ContactDetailFields } = ContactFields
 
 export const ContactDetailSchema = z.object({
-  uuid: z.uuid(),
+  uuid: ContactUuid,
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   isActive: z.boolean(),
@@ -47,7 +48,7 @@ export type ContactDetailDto = z.infer<typeof ContactDetailSchema>
 
 /** Index item, read from Typesense. */
 export const ContactIndexItemSchema = z.object({
-  uuid: z.uuid(),
+  uuid: ContactUuid,
   isActive: z.boolean(),
   name: z.string(),
   email: z.string().nullable(),

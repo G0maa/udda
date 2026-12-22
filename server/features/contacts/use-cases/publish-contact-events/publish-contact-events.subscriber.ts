@@ -4,11 +4,12 @@ import { outboundPublishJob } from '~~/layers/platform/server/lib/outbound/outbo
 import { enqueue } from '~~/layers/platform/server/utils/jobs'
 import { events } from '../../../../events/app.bus'
 import { contactCreated, contactDeleted, contactUpdated } from '../../contact.events'
+import type { ContactUuid } from '../../contact.uuid'
 
 export const OUTBOUND_SOURCE = 'udda'
 
 /** Subjects `udda.{env}.contact.{uuid}.{action}`. */
-export const contactSubject = (env: string, contactUuid: string, action: 'created' | 'updated' | 'deleted'): string =>
+export const contactSubject = (env: string, contactUuid: ContactUuid, action: 'created' | 'updated' | 'deleted'): string =>
   `udda.${env}.contact.${contactUuid}.${action}`
 
 /** Publishes contact created/updated/deleted through an outbox job in the emitting transaction. */

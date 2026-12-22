@@ -5,9 +5,10 @@ import type { MonetaryDto } from '../../../shared/schemas/monetary.schema'
 import { isoDate, timestamps, timestamptzColumn } from '../../db/columns'
 import { file } from '../files/file.table'
 import type { FileUuid } from '../files/file.uuid'
+import type { ContactUuid } from './contact.uuid'
 
 export const contact = pgTable('contact', {
-  uuid: uuid().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
+  uuid: uuid().$type<ContactUuid>().default(sql`uuid_generate_v4()`).primaryKey().notNull(),
   ...timestamps,
   isActive: boolean('is_active').default(true).notNull(),
   firstName: varchar('first_name'),

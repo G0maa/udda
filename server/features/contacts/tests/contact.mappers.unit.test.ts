@@ -4,6 +4,7 @@ import type { ContactCreateSchema } from '~~/server/features/contacts/contact.sc
 import { contactRowToDetailResponse, requestToContactRow } from '../contact.mappers'
 import type { FileRow } from '../../files/file.repository'
 import type { ContactRow } from '../contact.repository'
+import type { ContactUuid } from '../contact.uuid'
 import type { FileUuid } from '../../files/file.uuid'
 
 const emptyInput: z.output<typeof ContactCreateSchema> = {
@@ -13,7 +14,7 @@ const emptyInput: z.output<typeof ContactCreateSchema> = {
 const noFiles = { file: null, avatar: null }
 
 const emptyRow: ContactRow = {
-  uuid: 'c-1', createdAt: '2026-10-18T09:00:00.000Z', updatedAt: '2026-10-18T09:00:00.000Z', deletedAt: null, isActive: true,
+  uuid: 'c-1' as ContactUuid, createdAt: '2026-10-18T09:00:00.000Z', updatedAt: '2026-10-18T09:00:00.000Z', deletedAt: null, isActive: true,
   firstName: null, lastName: null, email: null, phone: null, fileUuid: null, avatarUuid: null, discount: null, birthDate: null, balance: null, address: null,
 }
 

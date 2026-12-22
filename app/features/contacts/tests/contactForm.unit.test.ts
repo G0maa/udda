@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ContactDetailDto } from '#shared/app.contract'
 import { contactFormSchema, fileSlotUuid, toContactCreateInput, toContactForm, toContactUpdateInput } from '../contactForm'
+import type { ContactUuid } from '~~/server/features/contacts/contact.uuid'
 import type { FileUuid } from '~~/server/features/files/file.uuid'
 
 const valid = { firstName: 'An', lastName: 'Peeters', email: '', phone: '', isActive: true }
 
 const detail: ContactDetailDto = {
-  uuid: 'c-1',
+  uuid: 'c-1' as ContactUuid,
   createdAt: '2026-10-18T09:00:00.000Z',
   updatedAt: '2026-10-18T09:00:00.000Z',
   isActive: false,

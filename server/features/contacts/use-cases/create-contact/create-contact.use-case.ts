@@ -7,8 +7,10 @@ import { confirmedFileExists } from '../../../files/file.repository'
 import { contactCreated } from '../../contact.events'
 import { requestToContactRow } from '../../contact.mappers'
 import { insertContact } from '../../contact.repository'
+import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { ContactUuid } from '../../contact.uuid'
 
-export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: string | null): Promise<{ uuid: string }> {
+export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
   return db.transaction(async (tx) => {
     for (const fileUuid of [input.fileUuid, input.avatarUuid]) {
       if (fileUuid !== null && !(await confirmedFileExists(tx, fileUuid))) {

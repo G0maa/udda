@@ -3,6 +3,7 @@ import { contact } from '~~/server/db/schema'
 import type { Collector } from '~~/layers/platform/server/lib/search/collection'
 import type { DrizzleExecutor } from '../../../db/drizzle'
 import type { ContactRow } from '../contact.repository'
+import type { ContactUuid } from '../contact.uuid'
 import type { TypesenseContact } from './contact.collection'
 
 const BATCH_SIZE = 1_000
@@ -27,8 +28,8 @@ export function toTypesenseContact(row: Pick<ContactRow, 'uuid' | 'firstName' | 
   return Object.fromEntries(Object.entries(document).filter(([, value]) => value !== undefined)) as TypesenseContact
 }
 
-async function* batches<T extends { uuid: string }>(read: (after: string | null) => Promise<T[]>): AsyncIterable<T[]> {
-  let after: string | null = null
+async function* batches<Uuid extends string, T extends { uuid: Uuid }>(read: (after: Uuid | null) => Promise<T[]>): AsyncIterable<T[]> {
+  let after: Uuid | null = null
   while (true) {
     const rows = await read(after)
     if (rows.length > 0) {
@@ -42,7 +43,7 @@ async function* batches<T extends { uuid: string }>(read: (after: string | null)
 }
 
 export function contactCollector(db: DrizzleExecutor): Collector<TypesenseContact> {
-  const alive = (where: SQL | undefined) => (after: string | null) =>
+  const alive = (where: SQL | undefined) => (after: ContactUuid | null) =>
     db.select().from(contact)
       .where(and(isNull(contact.deletedAt), where, after === null ? undefined : gt(contact.uuid, after)))
       .orderBy(asc(contact.uuid))
@@ -60,7 +61,7 @@ export function contactCollector(db: DrizzleExecutor): Collector<TypesenseContac
       }
     },
     async* fetchRemovedIds(since) {
-      const removed = (after: string | null) =>
+      const removed = (after: ContactUuid | null) =>
         db.select({ uuid: contact.uuid }).from(contact)
           .where(and(isNotNull(contact.deletedAt), gte(contact.deletedAt, since.toISOString()), after === null ? undefined : gt(contact.uuid, after)))
           .orderBy(asc(contact.uuid))

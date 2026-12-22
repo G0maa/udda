@@ -7,6 +7,7 @@ import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { type ContactValues, insertContact } from '../contact.repository'
 import { FileUuid } from '../../files/file.uuid'
+import type { ContactUuid } from '../contact.uuid'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })
@@ -15,7 +16,7 @@ const created: string[] = []
 const empty: ContactValues = { firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null }
 const files: string[] = []
 
-const readContact = async (executor: typeof db, uuid: string) => (await executor.select().from(schema.contact).where(eq(schema.contact.uuid, uuid)))[0]!
+const readContact = async (executor: typeof db, uuid: ContactUuid) => (await executor.select().from(schema.contact).where(eq(schema.contact.uuid, uuid)))[0]!
 
 afterEach(async () => {
   await pool.query('DELETE FROM contact WHERE uuid = ANY($1)', [created.splice(0)])
