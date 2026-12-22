@@ -1,12 +1,12 @@
 ---
 title: In-process domain events and a subscriber
 track: core
-order: 4
-depends: [3]
+order: 8
+depends: [7]
 ---
 
 ## Goal
-Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and react to one of them with a subscriber. Events are emitted inside the use case's transaction, and subscribers run in that same transaction. Whatever a change causes (a job, a notification, an outbox row) then commits or rolls back with the change itself. Events carry ids, not rows.
+Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and react to one of them with a subscriber. Events are emitted inside the use case's transaction, and subscribers run in that same transaction. Whatever a change causes (a job, a notification, an outbox row) then commits or rolls back with the change itself. Events carry ids, not rows. Your create, update and delete use cases are finished, so notice how little of each has to change.
 
 ## Look at
 - `server/features/contacts/contact.events.ts`
@@ -15,6 +15,7 @@ Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and r
 - `server/events/app.subscribers.ts`
 - `server/features/contacts/use-cases/create-contact/create-contact.use-case.ts`
 - `.claude/rules/server/events.md`
+- `.claude/rules/server/use-case.md`
 
 ## Hints
 - Pick a subscriber that is cheap and safe in a transaction: enqueue a job, or write a row. A network call there can't be undone by a rollback.
