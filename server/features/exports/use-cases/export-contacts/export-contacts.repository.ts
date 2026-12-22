@@ -1,6 +1,8 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import { contact, exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
+import type { UserUuid } from '../../../../../layers/platform/shared/user.uuid'
+import type { FileUuid } from '../../../files/file.uuid'
 
 export async function findExportStatus(db: DrizzleExecutor, uuid: string): Promise<string | null> {
   const [row] = await db.select({ status: exportTable.status }).from(exportTable).where(eq(exportTable.uuid, uuid)).limit(1)
@@ -23,7 +25,7 @@ export async function findLiveContacts(db: DrizzleExecutor): Promise<Array<Recor
     .orderBy(asc(contact.lastName), asc(contact.firstName), asc(contact.uuid))
 }
 
-export async function insertExportFile(db: DrizzleExecutor, values: { uuid: string, key: string, uploaderUuid: string }): Promise<void> {
+export async function insertExportFile(db: DrizzleExecutor, values: { uuid: FileUuid, key: string, uploaderUuid: UserUuid }): Promise<void> {
   await db.insert(file)
     .values({ uuid: values.uuid, name: 'contacts.csv', mimeType: 'text/csv', key: values.key, isUploadConfirmed: true, uploaderUuid: values.uploaderUuid })
     .onConflictDoNothing()

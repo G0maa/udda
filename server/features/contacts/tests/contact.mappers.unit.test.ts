@@ -4,6 +4,7 @@ import type { ContactCreateSchema } from '~~/server/features/contacts/contact.sc
 import { contactRowToDetailResponse, requestToContactRow } from '../contact.mappers'
 import type { FileRow } from '../../files/file.repository'
 import type { ContactRow } from '../contact.repository'
+import type { FileUuid } from '../../files/file.uuid'
 
 const emptyInput: z.output<typeof ContactCreateSchema> = {
   firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null,
@@ -42,14 +43,14 @@ describe('contactRowToDetailResponse', () => {
 
 describe('file references', () => {
   it('passes file references through to the row values', () => {
-    const values = requestToContactRow({ ...emptyInput, fileUuid: 'f-1', avatarUuid: 'a-1' })
+    const values = requestToContactRow({ ...emptyInput, fileUuid: 'f-1' as FileUuid, avatarUuid: 'a-1' as FileUuid })
     expect(values).toMatchObject({ fileUuid: 'f-1', avatarUuid: 'a-1' })
   })
 
   it('maps the file and the presigned avatar onto the detail', () => {
-    const avatar = { uuid: 'a-1', name: 'me.png', mimeType: 'image/png' as const, url: 'http://s3/a-1', blurHash: null, variants: [] }
+    const avatar = { uuid: 'a-1' as FileUuid, name: 'me.png', mimeType: 'image/png' as const, url: 'http://s3/a-1', blurHash: null, variants: [] }
     const fileRow = { uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' as const } as FileRow
-    const dto = contactRowToDetailResponse({ ...emptyRow, fileUuid: 'f-1', avatarUuid: 'a-1' }, { file: fileRow, avatar })
+    const dto = contactRowToDetailResponse({ ...emptyRow, fileUuid: 'f-1' as FileUuid, avatarUuid: 'a-1' as FileUuid }, { file: fileRow, avatar })
     expect(dto.file).toEqual({ uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' })
     expect(dto.avatar).toEqual(avatar)
     expect(dto).not.toHaveProperty('fileUuid')

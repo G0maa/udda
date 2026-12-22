@@ -1,10 +1,11 @@
 // Job contract: relative imports only (bundled into cli.mjs).
 import { z } from 'zod'
 import { defineJob } from '../../../layers/platform/server/lib/jobs/define'
+import { UserUuid } from '../../../layers/platform/shared/user.uuid'
 
 export const exportContactsJob = defineJob({
   name: 'contacts.export',
-  schema: z.object({ exportUuid: z.uuid(), userUuid: z.uuid() }),
+  schema: z.object({ exportUuid: z.uuid(), userUuid: UserUuid }),
   queue: {
     policy: 'standard',
     retryLimit: 3,

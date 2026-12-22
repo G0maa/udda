@@ -6,6 +6,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { type ContactValues, insertContact } from '../contact.repository'
+import { FileUuid } from '../../files/file.uuid'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })
@@ -27,7 +28,7 @@ afterAll(async () => {
 
 describe('contact repository', () => {
   it('round-trips every field', async () => {
-    const fileUuid = randomUUID()
+    const fileUuid = FileUuid.parse(randomUUID())
     files.push(fileUuid)
     await pool.query(`INSERT INTO file (uuid, name, mime_type, key, is_upload_confirmed) VALUES ($1, 'cv.pdf', 'application/pdf', 'test/cv.pdf', true)`, [fileUuid])
     const uuid = await insertContact(db, {

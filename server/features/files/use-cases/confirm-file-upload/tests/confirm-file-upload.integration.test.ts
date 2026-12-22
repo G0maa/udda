@@ -5,14 +5,15 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { confirmedFileExists, findFile } from '../../../file.repository'
+import { FileUuid } from '../../../file.uuid'
 import { confirmFileUpload } from '../confirm-file-upload.repository'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })
-const created: string[] = []
+const created: FileUuid[] = []
 
-async function newFile(): Promise<string> {
-  const uuid = randomUUID()
+async function newFile(): Promise<FileUuid> {
+  const uuid = FileUuid.parse(randomUUID())
   await db.insert(schema.file).values({ uuid, name: 'avatar.png', mimeType: 'image/png', key: `test/${uuid}.png`, uploaderUuid: null })
   created.push(uuid)
   return uuid
@@ -37,6 +38,6 @@ describe('confirm file upload repository', () => {
   })
 
   it('reports an unknown file', async () => {
-    expect(await confirmFileUpload(db, randomUUID(), null)).toBe(false)
+    expect(await confirmFileUpload(db, FileUuid.parse(randomUUID()), null)).toBe(false)
   })
 })
