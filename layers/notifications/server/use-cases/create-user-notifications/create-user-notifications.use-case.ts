@@ -1,7 +1,7 @@
 import { toSqlExecutor } from '@udda/platform/server/lib/drizzle'
 import { useEventBus } from '@udda/platform/server/lib/events/bus'
-import { notificationTypeConfig, useNotifications } from '../../config'
-import { userNotificationCreated } from '../../events'
+import { notificationTypeConfig, useNotifications } from '../../notifications.config'
+import { userNotificationCreated } from '../../notification.events'
 import { findNotification, findRecipients, insertUserNotifications } from './create-user-notifications.repository'
 
 const BATCH_SIZE = 500

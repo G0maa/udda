@@ -9,7 +9,7 @@ what the code does.
   ```ts
   // WRONG
   // insert the contact and return its uuid
-  const uuid = await insertContact(tx, toContactValues(input))
+  const uuid = await insertContact(tx, requestToContactRow(input))
 
   // RIGHT — server/db/utc-now.ts
   /**

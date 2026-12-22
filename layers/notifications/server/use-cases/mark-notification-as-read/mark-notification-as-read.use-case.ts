@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
-import { useNotifications } from '../../config'
-import { UserNotificationNotFoundError } from '../../errors'
+import { useNotifications } from '../../notifications.config'
+import { UserNotificationNotFoundError } from '../../notification.errors'
 
 export async function markNotificationAsRead(userUuid: string, notificationUuid: string): Promise<void> {
   const { db, tables: { userNotification } } = useNotifications()

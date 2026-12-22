@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AddressDto } from '#shared/contract/address'
+import type { AddressDto } from '#shared/schemas/address.schema'
 import { formatMoney } from '#shared/value-objects/money'
 import ContactDeleteModal from '~/features/contacts/components/ContactDeleteModal.vue'
 import ContactFormModal from '~/features/contacts/components/ContactFormModal.vue'

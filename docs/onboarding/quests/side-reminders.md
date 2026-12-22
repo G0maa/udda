@@ -7,8 +7,8 @@ track: side
 Notify a user when a todo's due date arrives. A schedule outside the app, a CronJob running `cli enqueue`, starts a job. The job finds the todos that are due, and each one produces an in-app notification through the notifications layer. Keeping the schedule outside the app means replicas, workers and consumers carry no timers, and a missed run is visible in the cluster.
 
 ## Look at
-- `layers/notifications/server/jobs.ts`
-- `layers/notifications/server/subscribers.ts`
+- `layers/notifications/server/notifications.jobs.ts`
+- `layers/notifications/server/notifications.subscribers.ts`
 - `layers/notifications/server/use-cases/create-user-notifications/`
 - `server/cli.ts`
 - `.claude/rules/server/jobs.md`

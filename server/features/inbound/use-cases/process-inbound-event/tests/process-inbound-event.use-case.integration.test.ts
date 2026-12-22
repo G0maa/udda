@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { configureNotifications } from '@udda/notifications/server/config'
-import { registerNotificationSubscribers } from '@udda/notifications/server/subscribers'
+import { configureNotifications } from '@udda/notifications/server/notifications.config'
+import { registerNotificationSubscribers } from '@udda/notifications/server/notifications.subscribers'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ import { notificationTypes } from '../../../../notifications/notification-types'
 import { receiveInboundEvent } from '../../receive-inbound-event/receive-inbound-event.use-case'
 import { InvalidInboundEventError } from '~~/layers/platform/server/lib/inbound/inbox'
 import { deleteContacts } from '~~/test/support/contacts'
-import { registerSubscribers } from '../../../../../events/subscribers'
+import { registerSubscribers } from '../../../../../events/app.subscribers'
 import { PARTNER_CONTACT_CREATED } from '../partner-events'
 import { processInboundEvent } from '../process-inbound-event.use-case'
 
@@ -66,7 +66,7 @@ describe('inbound events', () => {
 
   it('creates one contact and one notification for a partner contact, also when processed twice', async () => {
     const id = `process-${randomUUID()}`
-    const { inboundEventUuid } = await receiveInboundEvent(db, partnerContact(id), 'webhook')
+    const { inboundEventUuid } = await receiveInboundEvent(db, partnerContact(id, { email: `${id}@Example.COM` }), 'webhook')
 
     expect(await processInboundEvent(db, inboundEventUuid!)).toBe('processed')
     expect(await processInboundEvent(db, inboundEventUuid!)).toBe('already-processed')

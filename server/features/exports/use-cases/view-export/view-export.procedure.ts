@@ -1,5 +1,5 @@
 import { useDrizzle } from '../../../../db/drizzle'
-import { authed } from '../../../implementer'
+import { authed } from '../../../app.implementer'
 import { viewExport } from './view-export.use-case'
 
 export const viewExportProcedure = authed.exports.get

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { ContactCreateInput, ContactDetailDto, ContactUpdateInput } from '#shared/contract/contact'
+import type { ContactCreateInput, ContactDetailDto, ContactUpdateInput } from '#shared/app.contract'
 import { PhoneSchema } from '#shared/value-objects/phone'
 
 /** Both names required, email and phone optional. */

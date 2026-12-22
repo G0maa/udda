@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ContactDetailDto } from '#shared/contract/contact'
+import type { ContactDetailDto } from '#shared/app.contract'
 import { contactFormSchema, fileSlotUuid, toContactCreateInput, toContactForm, toContactUpdateInput } from './contactForm'
 
 const valid = { firstName: 'An', lastName: 'Peeters', email: '', phone: '', isActive: true }

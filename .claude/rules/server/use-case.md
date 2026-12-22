@@ -12,6 +12,7 @@ The file suffix names the trigger and the layer; one action can have several tri
 
 | File | Holds |
 |---|---|
+| `<action>.contract.ts` | the oRPC contract of the operation (see `procedure.md`) |
 | `<action>.procedure.ts` | the oRPC procedure (see `procedure.md`) |
 | `<action>.use-case.ts` | the function the triggers call |
 | `<action>.repository.ts` | queries only this action uses |
@@ -35,10 +36,12 @@ export async function updateContactRow(db: DrizzleExecutor, uuid: string, values
 ```
 
 Why: a slice is deleted or rewritten as one folder. Code that two slices need (`alive`,
-`insertContact`, `createContactInTx` in `contact.create.ts`, mappers, errors, events) lives at the
-feature root, and a feature imports another feature's root files only, never its slices (the one
-exception: `contact.router.ts` mounts `request-contact-export.procedure.ts`). `search/` and
-`inbound/` reach `contacts` through the root (`contact.create.ts`, `search/`), not `use-cases/`.
+`insertContact`, mappers, errors, events) lives at the feature root, and a feature imports another
+feature's root files only. Two use cases that do the same steps each keep their own copy, so each
+can change alone: `process-inbound-event` inserts the contact and emits `contact.created` itself instead
+of calling `create-contact`. Share the steps only once the copies have caused a bug. Named exceptions:
+`contact.router.ts` mounts `request-contact-export.procedure.ts`, and `contact.contract.ts` imports
+`request-contact-export.contract.ts`.
 A job contract two slices use sits at the root too (`exports/export-contacts.job.ts`: the export slice, its
 dead-letter slice and the request use case all import it; `search.jobs.ts` re-exports the search contracts).
 
@@ -52,23 +55,23 @@ export class CreateContactUseCase {
 
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.use-case.ts
 export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: string | null): Promise<{ uuid: string }> {
-  return db.transaction(tx => createContactInTx(tx, input, actorUuid))
+  return db.transaction(async (tx) => { … })
 }
 ```
 
 Why: there is no DI container. Passing the database in keeps the use case callable from a
 procedure (`useDrizzle()`), a job handler and an integration test that brings its own pool.
 
-## A write is one transaction; export `…InTx` when a caller owns it
+## A write is one transaction
 
 ```ts
-// RIGHT — server/features/contacts/contact.create.ts, shared with the inbox (a slice may not import
-// create-contact/); it processes a partner event and records the inbox row in the same transaction
-export async function createContactInTx(tx: DrizzleTx, input: z.output<typeof ContactCreateSchema>, actorUuid: string | null): Promise<{ uuid: string }> {
-  // … domain checks, insert …
+// RIGHT — server/features/contacts/use-cases/create-contact/create-contact.use-case.ts
+return db.transaction(async (tx) => {
+  // … domain checks …
+  const uuid = await insertContact(tx, requestToContactRow(input))
   await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
   return { uuid }
-}
+})
 ```
 
 Why: the event (and every job or realtime ping its subscribers add) commits or rolls back with

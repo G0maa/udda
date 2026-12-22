@@ -1,6 +1,6 @@
 import type { z } from 'zod'
-import type { ContactCreateSchema, ContactDetailDto } from '#shared/contract/contact'
-import type { PresignedFileDto } from '#shared/contract/file'
+import type { ContactCreateSchema, ContactDetailDto } from '~~/server/features/contacts/contact.schemas'
+import type { PresignedFileDto } from '~~/server/features/files/file.schemas'
 import { toPrecision } from '#shared/value-objects/money'
 import { toFileDto } from '../files/file-presigner'
 import type { FileRow } from '../files/file.repository'
@@ -9,7 +9,7 @@ import type { ContactRow, ContactValues } from './contact.repository'
 /** Monetary columns: EUR at precision 4. */
 export const DISCOUNT_PRECISION = 4
 
-export function toContactValues(input: z.output<typeof ContactCreateSchema>): ContactValues {
+export function requestToContactRow(input: z.output<typeof ContactCreateSchema>): ContactValues {
   return {
     firstName: input.firstName,
     lastName: input.lastName,
@@ -24,7 +24,7 @@ export function toContactValues(input: z.output<typeof ContactCreateSchema>): Co
   }
 }
 
-export function toContactDetailDto(row: ContactRow, files: { file: FileRow | null, avatar: PresignedFileDto | null }): ContactDetailDto {
+export function contactRowToDetailResponse(row: ContactRow, files: { file: FileRow | null, avatar: PresignedFileDto | null }): ContactDetailDto {
   return {
     uuid: row.uuid,
     createdAt: row.createdAt,

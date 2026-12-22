@@ -1,4 +1,4 @@
-import { notificationJobHandlers } from '@udda/notifications/server/job-handlers'
+import { notificationJobHandlers } from '@udda/notifications/server/notifications.job-handlers'
 import { outboundPublishJobHandler } from '~~/layers/platform/server/lib/outbound/outbound-publish.job-handler'
 import { searchJobHandlers } from '../features/search/search.job-handlers'
 import { exportJobHandlers } from '../features/exports/exports.job-handlers'

@@ -8,7 +8,7 @@ import { ensureCollection } from '../../layers/platform/server/lib/search/reinde
 import { executorFor } from '../../layers/platform/server/lib/sql'
 import { contactCollection } from '../../server/features/contacts/search/contact.collection'
 import { searchClient } from './contacts'
-import { jobs } from '../../server/jobs'
+import { jobs } from '../../server/jobs/app.jobs'
 import { TEST_DATABASE_URL } from './env'
 
 /** What `cli.mjs migrate` does for pg-boss, the inbox, the search collections and the outbound stream, for test databases. */

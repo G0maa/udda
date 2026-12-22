@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { toCloudEvent } from '~~/layers/platform/server/lib/outbound/cloud-event'
 import { outboundPublishJob } from '~~/layers/platform/server/lib/outbound/outbound-publish.job'
 import { enqueue } from '~~/layers/platform/server/utils/jobs'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { contactCreated, contactDeleted, contactUpdated } from '../../contact.events'
 
 export const OUTBOUND_SOURCE = 'udda'

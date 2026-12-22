@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { fileStorageKey } from '~~/layers/platform/server/lib/files/keys'
 import type { MimeTypeValue } from '~~/layers/platform/server/lib/files/mime-type'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { fileCreated } from '../../file.events'
 import { insertFile } from './create-file.repository'
 

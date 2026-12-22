@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { notificationTopics } from '../../shared/topics'
+import { notificationTopics } from '../../shared/notifications.topics'
 
 /** Bell with unread dot and a popover (All / Unread, keyset "load more"), pinged over SSE (cookie sessions only). */
 const props = defineProps<{ userUuid: string }>()

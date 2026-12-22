@@ -1,7 +1,7 @@
 import type { SQL } from 'drizzle-orm'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
-import type { NotificationTables } from './db/schema'
+import type { NotificationTables } from './db/notification.tables'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the layer works on the app's database object, whatever its schema type is
 export type NotificationsDb = NodePgDatabase<any>

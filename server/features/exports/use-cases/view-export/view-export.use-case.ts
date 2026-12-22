@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm'
-import type { ExportDto } from '#shared/contract/export'
+import type { ExportDto } from '~~/server/features/exports/export.schemas'
 import { exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { ExportNotFoundError } from '../../export.errors'

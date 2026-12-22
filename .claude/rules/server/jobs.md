@@ -8,8 +8,8 @@ paths:
   - 'server/jobs/**/*.ts'
   - 'layers/*/server/**/*.job.ts'
   - 'layers/*/server/**/*.job-handler.ts'
-  - 'layers/*/server/jobs.ts'
-  - 'layers/*/server/job-handlers.ts'
+  - 'layers/*/server/*.jobs.ts'
+  - 'layers/*/server/*.job-handlers.ts'
   - 'layers/platform/server/lib/jobs/**/*.ts'
 ---
 
@@ -38,7 +38,7 @@ export const searchSyncJob = defineJob({
 ```
 
 Why: `cli.mjs enqueue` and `cli.mjs migrate` (queue creation) import every contract through
-`server/jobs/index.ts` outside Nuxt. No auto-imports either (`useRuntimeConfig` is not there).
+`server/jobs/app.jobs.ts` outside Nuxt. No auto-imports either (`useRuntimeConfig` is not there).
 The same holds for `<feature>.jobs.ts` and `*.cron.ts`.
 
 ## The handler delegates to a use case
@@ -54,17 +54,17 @@ export const exportContactsJobHandler = defineJobHandler(exportContactsJob, asyn
 ## Each feature lists its own jobs; the central files spread the lists
 
 ```ts
-// WRONG — server/jobs/index.ts imports one file per use case
+// WRONG — server/jobs/app.jobs.ts imports one file per use case
 import { exportContactsJob } from '../features/exports/use-cases/export-contacts/export-contacts.job'
 
 // RIGHT — server/features/search/search.jobs.ts, and search.job-handlers.ts for the handlers
 export const searchJobs = [searchSyncJob, searchRebuildJob] as const
-// server/jobs/index.ts: [...searchJobs, ...exportJobs, outboundPublishJob, ...inboundJobs, ...notificationJobs]
+// server/jobs/app.jobs.ts: [...searchJobs, ...exportJobs, outboundPublishJob, ...inboundJobs, ...notificationJobs]
 ```
 
-Why: a new job touches its feature's list, not the central files. `server/jobs/index.ts` and
-`server/jobs/handlers.ts` hold only feature lists (a layer exports both, like
-`layers/notifications/server/jobs.ts`). A job that has no feature, like `outbound.publish`, sits
+Why: a new job touches its feature's list, not the central files. `server/jobs/app.jobs.ts` and
+`server/jobs/app.job-handlers.ts` hold only feature lists (a layer exports both, like
+`layers/notifications/server/notifications.jobs.ts`). A job that has no feature, like `outbound.publish`, sits
 beside its platform code (`layers/platform/server/lib/outbound/outbound-publish.job-handler.ts`).
 
 ## Enqueue inside the caller's transaction

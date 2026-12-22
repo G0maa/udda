@@ -65,7 +65,7 @@ into an error page. Gate optional widgets with `useCan(...)` before they query.
 const contacts = await $fetch('/api/v1/contacts')
 ```
 
-`$api` is typed from `shared/contract`, and its errors are parsed into the JSON:API shape.
+`$api` is typed from `shared/app.contract.ts`, and its errors are parsed into the JSON:API shape.
 
 ## Composables stay flat
 

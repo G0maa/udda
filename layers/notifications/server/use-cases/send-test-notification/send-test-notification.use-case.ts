@@ -1,4 +1,4 @@
-import { useNotifications } from '../../config'
+import { useNotifications } from '../../notifications.config'
 import { createNotification } from '../create-notification/create-notification.use-case'
 
 export const TEST_NOTIFICATION_TYPE = 'system.test-notification'

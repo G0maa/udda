@@ -1,6 +1,6 @@
 import { useEventBus } from '@udda/platform/server/lib/events/bus'
 import { enqueue } from '@udda/platform/server/utils/jobs'
-import { notificationCreated } from '../../events'
+import { notificationCreated } from '../../notification.events'
 import { createUserNotificationsJob } from './create-user-notifications.job'
 
 /** The fan-out job commits with the notification. */

@@ -6,8 +6,8 @@ paths:
   - 'server/features/**/*.subscribers.ts'
   - 'server/features/inbound/**/*.ts'
   - 'server/api/webhooks/**/*.ts'
-  - 'layers/*/server/events.ts'
-  - 'layers/*/server/subscribers.ts'
+  - 'layers/*/server/*.events.ts'
+  - 'layers/*/server/*.subscribers.ts'
   - 'layers/*/server/**/*.subscriber.ts'
 ---
 
@@ -49,17 +49,17 @@ Why: a job enqueued on `tx` exists only if the change commits, and the worker re
 ## Register through the feature's list
 
 ```ts
-// WRONG — server/events/subscribers.ts reaching into slices
+// WRONG — server/events/app.subscribers.ts reaching into slices
 registerSyncContactSearchSubscriber()
 
-// RIGHT — server/features/contacts/contact.subscribers.ts, called once from server/events/subscribers.ts
+// RIGHT — server/features/contacts/contact.subscribers.ts, called once from server/events/app.subscribers.ts
 export function registerContactSubscribers(): void {
   registerSyncContactSearchSubscriber()
   registerPublishContactEventsSubscriber()
 }
 ```
 
-Why: `server/events/subscribers.ts` lists features only (`registerContactSubscribers()`,
+Why: `server/events/app.subscribers.ts` lists features only (`registerContactSubscribers()`,
 `registerExportSubscribers()`), so a subscriber is never registered twice or forgotten. A layer
 registers its own.
 
@@ -85,5 +85,5 @@ idempotent on the CloudEvent id.
 
 Signed webhooks (`server/api/webhooks/`) and the NATS consumer (`server/plugins/inbound-consumer.ts`)
 both store the event in the inbox and process it through `process-inbound-event`, so a delivery
-seen twice is handled once. A new partner event type is a branch in that use case calling an
-existing `…InTx` use case, never a new endpoint.
+seen twice is handled once. A new partner event type is a branch in that use case that does its own
+writes on the inbox transaction, never a new endpoint.

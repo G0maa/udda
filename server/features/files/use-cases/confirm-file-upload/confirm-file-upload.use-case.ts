@@ -1,5 +1,5 @@
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
-import { events } from '../../../../events/bus'
+import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../file.errors'
 import { fileUploaded } from '../../file.events'
 import { findFile } from '../../file.repository'

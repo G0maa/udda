@@ -1,7 +1,7 @@
 import { $fetch, fetch } from '@nuxt/test-utils/e2e'
 import pg from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { ContactDetailDto } from '#shared/contract/contact'
+import type { ContactDetailDto } from '~~/server/features/contacts/contact.schemas'
 import { deleteContacts } from '~~/test/support/contacts'
 import { TEST_DATABASE_URL, USERS } from '~~/test/support/env'
 import { PNG_1PX } from '~~/test/support/png'

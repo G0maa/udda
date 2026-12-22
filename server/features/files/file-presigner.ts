@@ -1,4 +1,4 @@
-import type { FileDto, PresignedFileDto } from '#shared/contract/file'
+import type { FileDto, PresignedFileDto } from '~~/server/features/files/file.schemas'
 import { fileStorageKey } from '~~/layers/platform/server/lib/files/keys'
 import type { FileRow } from './file.repository'
 

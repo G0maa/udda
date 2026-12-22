@@ -11,10 +11,10 @@ When proposing options (tooling, structure, naming, libraries, patterns), the **
 | Path | What |
 |---|---|
 | `app/` | Vue side: `pages/`, `layouts/`, `features/<feature>/` (queries, mutations, components), `composables/`, `middleware/`, `plugins/` |
-| `server/features/<feature>/` | Server side per feature, as vertical slices: `use-cases/<verb>-<entity>/` (`.procedure.ts`, `.use-case.ts`, `.repository.ts`, `.job.ts` + `.job-handler.ts`, `.cron.ts`, `.subscriber.ts`, `tests/`); at the root `<entity>.router.ts` (map of procedures), `<feature>.jobs.ts`, `<feature>.job-handlers.ts`, `<feature>.subscribers.ts`, and what slices share (`<entity>.repository.ts`, mappers, errors, events, `search/`, `tests/`) |
-| `server/{events,jobs,plugins,api}/` | Central lists that spread the features' lists (`events/subscribers.ts`, `jobs/index.ts`, `jobs/handlers.ts`), Nitro plugins (inbound consumer), webhooks |
-| `shared/contract/` | oRPC contract (zod), read by server, client and the OpenAPI spec |
-| `server/db/` | Drizzle client, schema (`schema.ts`, `relations.ts`, `columns.ts`), `migrations/`, and `seed/` (dev and test data) |
+| `server/features/<feature>/` | Server side per feature, as vertical slices: `use-cases/<verb>-<entity>/` (`.contract.ts`, `.procedure.ts`, `.use-case.ts`, `.repository.ts`, `.job.ts` + `.job-handler.ts`, `.cron.ts`, `.subscriber.ts`, `tests/`); at the root `<entity>.router.ts` (map of procedures), `<feature>.jobs.ts`, `<feature>.job-handlers.ts`, `<feature>.subscribers.ts`, and what slices share (`<entity>.repository.ts`, mappers, errors, events, `search/`, `tests/`) |
+| `server/{events,jobs,plugins,api}/` | Central lists that spread the features' lists (`events/app.subscribers.ts`, `jobs/app.jobs.ts`, `jobs/app.job-handlers.ts`), Nitro plugins (inbound consumer), webhooks |
+| `shared/` | `app.contract.ts` (aggregates the features' oRPC contracts and schemas, read by server, client and the OpenAPI spec) and `schemas/` (cross-feature zod kernel). Each feature owns `<entity>.schemas.ts`, `<entity>.contract.ts` and `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` beside its server code |
+| `server/db/` | Drizzle client, schema (`schema.ts` re-exports the features' `<entity>.table.ts`; `columns.ts`), `migrations/`, and `seed/` (dev and test data) |
 | `server/cli.ts` | Entry bundled into `.output/cli.mjs` (migrate, seed, enqueue) |
 | `layers/platform` | `@udda/platform`: auth, oRPC handler, Drizzle/pg, pg-boss jobs, events, realtime, files, search, inbox, outbound. Reusable: imports nothing from the app |
 | `layers/ui` | Nuxt UI shell (dashboard layout, toasts, helpers) |
@@ -33,7 +33,7 @@ pnpm test:unit           # *.test.ts
 pnpm test:integration    # *.integration.test.ts against real services, files run serially
 pnpm test:e2e            # builds the app once; starts worker and consumer processes
 pnpm test:fullstack      # Playwright against the compose app profile; CI on every PR, locally only for multi-process changes
-pnpm db:generate         # drizzle-kit migration from server/db/schema.ts
+pnpm db:generate         # drizzle-kit migration from the tables re-exported by server/db/schema.ts
 pnpm cli:dev migrate     # apply migrations + pg-boss queues (dev); built: node .output/cli.mjs migrate
 pnpm cli:dev seed        # load server/db/seed/dev.sql (dev and test data)
 ```

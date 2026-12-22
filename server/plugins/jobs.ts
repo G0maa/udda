@@ -1,4 +1,4 @@
-import { jobHandlers } from '../jobs/handlers'
+import { jobHandlers } from '../jobs/app.job-handlers'
 
 export default defineNitroPlugin(() => {
   startJobWorkers(jobHandlers)

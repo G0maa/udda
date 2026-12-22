@@ -1,4 +1,4 @@
-import type { NotificationTypeConfig } from '@udda/notifications/server/config'
+import type { NotificationTypeConfig } from '@udda/notifications/server/notifications.config'
 
 type NotificationType = 'user.created' | 'system.test-notification' | 'partner.contact.created'
 
