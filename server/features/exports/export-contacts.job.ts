@@ -2,10 +2,11 @@
 import { z } from 'zod'
 import { defineJob } from '../../../layers/platform/server/lib/jobs/define'
 import { UserUuid } from '../../../layers/platform/shared/user.uuid'
+import { ExportUuid } from './export.uuid'
 
 export const exportContactsJob = defineJob({
   name: 'contacts.export',
-  schema: z.object({ exportUuid: z.uuid(), userUuid: UserUuid }),
+  schema: z.object({ exportUuid: ExportUuid, userUuid: UserUuid }),
   queue: {
     policy: 'standard',
     retryLimit: 3,

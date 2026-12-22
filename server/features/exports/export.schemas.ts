@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { ExportUuid } from './export.uuid'
 
 export const ExportStatusSchema = z.enum(['created', 'succeeded', 'failed'])
 
 export const ExportSchema = z.object({
-  uuid: z.uuid(),
+  uuid: ExportUuid,
   status: ExportStatusSchema,
   type: z.enum(['contact_csv']),
   createdAt: z.iso.datetime(),
