@@ -196,4 +196,9 @@ describe('agent harness', () => {
   it('keeps every test outside test/ in a tests/ folder', () => {
     expect(testFiles().filter(file => !file.startsWith('test/') && basename(dirname(file)) !== 'tests')).toEqual([])
   })
+
+  it('keeps e2e tests in test/e2e or in their use case', () => {
+    const allowed = /^test\/e2e\/[^/]+$|\/use-cases\/[^/]+\/tests\/[^/]+$/
+    expect(testFiles().filter(file => file.endsWith('.e2e.test.ts') && !allowed.test(file))).toEqual([])
+  })
 })
