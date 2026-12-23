@@ -1,15 +1,12 @@
 import type { z } from 'zod'
-import type { ContactCreateSchema, ContactDetailDto } from '~~/server/features/contacts/contact.schemas'
-import type { PresignedFileDto } from '~~/server/features/files/file.schemas'
+import type { ContactInputSchema } from '~~/server/features/contacts/contact.schemas'
 import { toPrecision } from '#shared/value-objects/money'
-import { toFileDto } from '../files/file-presigner'
-import type { FileRow } from '../files/file.repository'
-import type { ContactRow, ContactValues } from './contact.repository'
+import type { ContactValues } from './contact.repository'
 
 /** Monetary columns: EUR at precision 4. */
 export const DISCOUNT_PRECISION = 4
 
-export function requestToContactRow(input: z.output<typeof ContactCreateSchema>): ContactValues {
+export function requestToContactRow(input: z.output<typeof ContactInputSchema>): ContactValues {
   return {
     firstName: input.firstName,
     lastName: input.lastName,
@@ -21,24 +18,5 @@ export function requestToContactRow(input: z.output<typeof ContactCreateSchema>)
     birthDate: input.birthDate,
     fileUuid: input.fileUuid,
     avatarUuid: input.avatarUuid,
-  }
-}
-
-export function contactRowToDetailResponse(row: ContactRow, files: { file: FileRow | null, avatar: PresignedFileDto | null }): ContactDetailDto {
-  return {
-    uuid: row.uuid,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    isActive: row.isActive,
-    firstName: row.firstName,
-    lastName: row.lastName,
-    email: row.email,
-    phone: row.phone,
-    address: row.address ?? null,
-    discount: row.discount === null ? null : { amount: row.discount, currency: 'EUR', precision: DISCOUNT_PRECISION },
-    balance: row.balance ?? null,
-    birthDate: row.birthDate,
-    file: files.file === null ? null : toFileDto(files.file),
-    avatar: files.avatar,
   }
 }

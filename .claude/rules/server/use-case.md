@@ -12,10 +12,11 @@ The file suffix names the trigger and the layer; one action can have several tri
 
 | File | Holds |
 |---|---|
-| `<action>.contract.ts` | the oRPC contract of the operation (see `procedure.md`) |
+| `<action>.contract.ts` | the oRPC contract of the operation and the schemas only it uses (see `procedure.md`) |
 | `<action>.procedure.ts` | the oRPC procedure (see `procedure.md`) |
 | `<action>.use-case.ts` | the function the triggers call |
 | `<action>.repository.ts` | queries only this action uses |
+| `<action>.mapper.ts` | a mapper only this action uses |
 | `<action>.job.ts` + `.job-handler.ts` | job contract and handler (see `jobs.md`) |
 | `<action>.cron.ts` | the schedule of a job |
 | `<action>.subscriber.ts` | a domain-event subscriber (see `events.md`) |
@@ -54,7 +55,7 @@ export class CreateContactUseCase {
 }
 
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.use-case.ts
-export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
+export async function createContact(db: DrizzleDb, input: z.output<typeof ContactInputSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
   return db.transaction(async (tx) => { … })
 }
 ```
@@ -101,4 +102,4 @@ what the schema can't: existence, ownership, legal state transitions.
 ## Return contract types
 
 Return what the contract's `.output` declares (`{ uuid }`, a DTO from a mapper such as
-`server/features/contacts/contact.mappers.ts`), never a raw Drizzle row.
+`server/features/contacts/use-cases/view-contact-detail/view-contact-detail.mapper.ts`), never a raw Drizzle row.

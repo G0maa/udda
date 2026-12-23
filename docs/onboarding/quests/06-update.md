@@ -17,6 +17,7 @@ Let users change a todo and mark it as done. This is the second slice that has t
 
 ## Hints
 - Move only what detail and update both use. A query with one caller stays in its slice.
+- Update probably accepts the same fields as create. Its contract can't import from the create slice, so where does the shared input schema go now?
 - What would an update without the "not deleted" condition do to a deleted todo?
 - Why does `updated_at` change when your update doesn't set it?
 - The owner is still not part of the input. Which todos may the signed-in user change, given the choice you made for the list?

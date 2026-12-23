@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { ContactCreateSchema } from '~~/server/features/contacts/contact.schemas'
+import type { ContactInputSchema } from '~~/server/features/contacts/contact.schemas'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../../files/file.errors'
@@ -10,7 +10,7 @@ import { insertContact } from '../../contact.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { ContactUuid } from '../../contact.uuid'
 
-export async function createContact(db: DrizzleDb, input: z.output<typeof ContactCreateSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
+export async function createContact(db: DrizzleDb, input: z.output<typeof ContactInputSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
   return db.transaction(async (tx) => {
     for (const fileUuid of [input.fileUuid, input.avatarUuid]) {
       if (fileUuid !== null && !(await confirmedFileExists(tx, fileUuid))) {
