@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { ContactUpdateSchema } from '~~/server/features/contacts/contact.schemas'
+import type { ContactUpdateSchema } from './update-contact.contract'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../../files/file.errors'

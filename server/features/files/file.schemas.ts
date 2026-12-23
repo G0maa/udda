@@ -11,5 +11,3 @@ export const PresignedFileSchema = FileSchema.extend({
   variants: z.array(z.object({ label: z.string(), url: z.url() })),
 })
 export type PresignedFileDto = z.infer<typeof PresignedFileSchema>
-
-export const MAX_BLUR_HASH_LENGTH = 100

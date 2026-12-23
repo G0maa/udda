@@ -12,7 +12,7 @@ paths:
 
 # API procedures (oRPC)
 
-The API is contract-first oRPC. The contract (per feature: `<entity>.schemas.ts`, `<entity>.contract.ts`, and one `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` per operation, aggregated in `shared/app.contract.ts`) is the single source of truth:
+The API is contract-first oRPC. The contract (per feature: `<entity>.contract.ts` and one `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` per operation, aggregated in `shared/app.contract.ts`) is the single source of truth:
 the server implements it, the typed client (`$api`) calls it, and `/api/spec.json` (OpenAPI for
 mobile clients) is generated from it.
 
@@ -22,12 +22,26 @@ mobile clients) is generated from it.
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.contract.ts
 export const createContactContract = oc
   .route({ method: 'POST', path: '/v1/contacts', successStatus: 201, tags: ['contact'], summary: 'Create a contact' })
-  .input(ContactCreateSchema)
+  .input(ContactInputSchema)
   .output(z.object({ uuid: ContactUuid }))
 ```
 
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
 `.output` leaks whatever the use case returns. An id is its entity's brand (`ContactUuid`, from `contact.uuid.ts`), not `z.uuid()`, so the procedure hands the use case a typed id. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring `<entity>.router.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract, schema and `*.uuid` files.
+
+## A schema lives in the contract that owns it
+
+```ts
+// WRONG — server/features/contacts/contact.schemas.ts: a schema only one operation uses
+export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boolean() })
+
+// RIGHT — server/features/contacts/use-cases/update-contact/update-contact.contract.ts
+export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boolean() })
+```
+
+Why: the slice then holds its whole input and output. `<entity>.schemas.ts` exists only for schemas
+that several slices, a feature-root file or another feature use (`ContactInputSchema`, `FileSchema`).
+Types `app/` needs are re-exported from `shared/app.contract.ts`.
 
 ## One procedure per slice, the handler is one call to a use case
 

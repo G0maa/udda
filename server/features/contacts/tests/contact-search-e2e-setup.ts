@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { $fetch } from '@nuxt/test-utils/e2e'
-import type { ContactIndexItemDto } from '~~/server/features/contacts/contact.schemas'
+import type { ContactIndexItemDto } from '#shared/app.contract'
 import { USERS } from '~~/test/support/env'
 import { eventually } from '~~/test/support/eventually'
 import type { E2eApp } from '~~/test/e2e/use-e2e-app'

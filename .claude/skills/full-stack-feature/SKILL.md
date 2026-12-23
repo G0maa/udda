@@ -14,8 +14,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 ## Steps
 
 1. **Contract:** in the feature, `<entity>.uuid.ts` (the branded `<Entity>Uuid` zod schema and type,
-   importing only zod; used wherever the id appears), `<entity>.schemas.ts` (zod input/output schemas),
-   `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (one `oc` route per endpoint:
+   importing only zod; used wherever the id appears), `<entity>.schemas.ts` (only zod schemas that several files share),
+   `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (the operation's own zod schemas and one `oc` route per endpoint:
    `.route({ method, path: '/v1/…', tags, summary })`) and `<entity>.contract.ts` (the map of them),
    added to `shared/app.contract.ts`. Reference: `server/features/contacts/contact.schemas.ts`,
    `contact.contract.ts`, `use-cases/create-contact/create-contact.contract.ts`.
@@ -34,8 +34,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    `server/features/contacts/use-cases/update-contact/update-contact.repository.ts`.
    Rule: `.claude/rules/server/repository.md`.
 
-4. **Errors and mappers (feature root):** `<entity>.errors.ts` (subclasses of the platform's
-   `NotFoundApiError` …), `<entity>.mappers.ts` (`<entity>RowToDetailResponse`, `requestTo<Entity>Row`, as in `contact.mappers.ts`) with unit tests (`*.unit.test.ts`) in
+4. **Errors and shared mappers (feature root):** `<entity>.errors.ts` (subclasses of the platform's
+   `NotFoundApiError` …), `<entity>.mappers.ts` (`requestTo<Entity>Row`, as in `contact.mappers.ts`; a mapper one action uses goes in its slice, as `view-contact-detail.mapper.ts`) with unit tests (`*.unit.test.ts`) in
    `tests/`. Reference: `server/features/contacts/contact.errors.ts`, `contact.mappers.ts`.
 
 5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with

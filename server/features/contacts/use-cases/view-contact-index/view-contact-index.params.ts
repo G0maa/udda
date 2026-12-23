@@ -1,5 +1,5 @@
 import type { SearchParams } from 'typesense/lib/Typesense/Documents'
-import type { ContactIndexItemDto, ContactListQuery } from '~~/server/features/contacts/contact.schemas'
+import type { ContactIndexItemDto, ContactListQuery } from './view-contact-index.contract'
 import type { TypesenseContact } from '../../search/contact.collection'
 
 const QUERY_BY = ['name', 'email', 'phone', 'city', 'country', 'postalCode', 'streetName', 'streetNumber', 'unit']

@@ -1,6 +1,6 @@
 import { $fetch, fetch } from '@nuxt/test-utils/e2e'
 import { describe, expect, it } from 'vitest'
-import type { ContactDetailDto } from '~~/server/features/contacts/contact.schemas'
+import type { ContactDetailDto } from '../view-contact-detail.contract'
 import { USERS } from '~~/test/support/env'
 import { PNG_1PX } from '~~/test/support/png'
 import { useE2eApp } from '~~/test/e2e/use-e2e-app'

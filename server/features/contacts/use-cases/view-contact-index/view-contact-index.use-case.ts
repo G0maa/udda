@@ -1,4 +1,4 @@
-import type { ContactIndexItemDto, ContactListQuery } from '~~/server/features/contacts/contact.schemas'
+import type { ContactIndexItemDto, ContactListQuery } from './view-contact-index.contract'
 import { useSearchClient } from '~~/layers/platform/server/lib/search/use-search-client'
 import { CONTACTS_COLLECTION, type TypesenseContact } from '../../search/contact.collection'
 import { toContactIndexItem, toSearchParams } from './view-contact-index.params'

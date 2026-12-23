@@ -1,9 +1,9 @@
-import type { ContactDetailDto } from '~~/server/features/contacts/contact.schemas'
+import type { ContactDetailDto } from './view-contact-detail.contract'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { presignFile } from '../../../files/file-presigner'
 import { findFiles } from '../../../files/file.repository'
 import { ContactNotFoundError } from '../../contact.errors'
-import { contactRowToDetailResponse } from '../../contact.mappers'
+import { contactRowToDetailResponse } from './view-contact-detail.mapper'
 import { findContact } from './view-contact-detail.repository'
 import type { ContactUuid } from '../../contact.uuid'
 
