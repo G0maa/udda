@@ -14,7 +14,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 ## Steps
 
 1. **Contract:** in the feature, `<entity>.uuid.ts` (the branded `<Entity>Uuid` zod schema and type,
-   importing only zod; used wherever the id appears), `<entity>.schemas.ts` (only zod schemas that several files share),
+   importing only zod; used wherever the id appears), `<entity>.schemas.ts` (only zod schemas that several slices, a feature-root file or another feature use),
    `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (the operation's own zod schemas and one `oc` route per endpoint:
    `.route({ method, path: '/v1/…', tags, summary })`) and `<entity>.contract.ts` (the map of them),
    added to `shared/app.contract.ts`. Reference: `server/features/contacts/contact.schemas.ts`,

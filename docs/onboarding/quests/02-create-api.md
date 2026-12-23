@@ -24,6 +24,7 @@ Build your first use case on the server, as one slice: a folder that holds every
 
 ## Hints
 - Work contract first, and register the feature's contract and router straight away. The router must implement every key of the contract, so put only `create` in it: an operation you have not built yet does not belong there.
+- `contact.schemas.ts` exists because several slices share its schema. Yours has one user so far, so where does the procedure rule put it?
 - The owner is the signed-in user, never part of the input. What could a caller do if it were?
 - There is no read endpoint yet, so let your e2e test check the stored row through the database.
 - `create-contact` also checks files and emits an event. Todos need neither here; events are quest 08.

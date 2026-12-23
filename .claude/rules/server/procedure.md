@@ -41,7 +41,8 @@ export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boole
 
 Why: the slice then holds its whole input and output. `<entity>.schemas.ts` exists only for schemas
 that several slices, a feature-root file or another feature use (`ContactInputSchema`, `FileSchema`).
-Types `app/` needs are re-exported from `shared/app.contract.ts`.
+`shared/app.contract.ts` re-exports, one by one, the types and schemas `app/` needs (a form that validates with
+the contract's schema adds an `export { … }` there).
 
 ## One procedure per slice, the handler is one call to a use case
 
