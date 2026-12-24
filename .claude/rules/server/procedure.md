@@ -33,10 +33,10 @@ Why: the output schema is what mobile clients and the OpenAPI document see. A pr
 
 ```ts
 // WRONG — server/features/contacts/contact.schemas.ts: a schema only one operation uses
-export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boolean() })
+export const ContactUpdateSchema = ContactInputSchema.extend({ uuid: ContactUuid, isActive: z.boolean() })
 
 // RIGHT — server/features/contacts/use-cases/update-contact/update-contact.contract.ts
-export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boolean() })
+export const ContactUpdateSchema = ContactInputSchema.extend({ uuid: ContactUuid, isActive: z.boolean() })
 ```
 
 Why: the slice then holds its whole input and output. `<entity>.schemas.ts` holds the entity's brand, plus only

@@ -28,7 +28,7 @@ Lay the small base that every todo use case stands on: a `todo` table, a branded
 - Model your limited role and user on `Contact viewer` and `test-viewer` in the seed. Later quests use this user to prove that a write is refused.
 
 ## Done when
-- [ ] The table is defined in `server/features/<feature>/<entity>.table.ts` and re-exported from `server/db/schema.ts`, with a soft-delete column, timestamps, and a branded key and owner.
+- [ ] The table is defined in `server/features/<feature>/<entity>.table.ts` and re-exported from `server/db/schema.ts`, with a soft-delete column, timestamps, a branded key and owner, and at least one optional column for the todo's content.
 - [ ] `pnpm db:generate` produced a migration, you read its SQL, and `pnpm cli:dev migrate` applied it.
 - [ ] `shared/app.permissions.ts` has `TODO_READ`, `TODO_CREATE`, `TODO_UPDATE` and `TODO_DELETE`.
 - [ ] `pnpm cli:dev seed` creates a role that holds only `todo.read` and a user with that role, and the user is listed in `USERS` in `test/support/env.ts`.

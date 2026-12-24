@@ -13,6 +13,7 @@ Finish the use case where a user meets it: a todo page, reached from the navigat
 - `app/features/contacts/contact.mutations.ts`
 - `app/features/contacts/components/ContactFormModal.vue`
 - `app/features/contacts/contactForm.ts`
+- `app/features/contacts/tests/contactForm.unit.test.ts`
 - `i18n/locales/en.json`
 - `layers/ui/app/components/AppNavigation.vue`
 - `test/e2e/ssr.e2e.test.ts`
@@ -29,6 +30,7 @@ Finish the use case where a user meets it: a todo page, reached from the navigat
 ## Done when
 - [ ] The page uses `session-auth` and has a navigation entry.
 - [ ] In `pnpm dev` you created a todo and saw a success toast, and invalid input showed an error in the form.
+- [ ] A unit test covers how the form's values become the API input, such as an empty optional field becoming `null`; `pnpm test:unit` passes.
 - [ ] An e2e test you wrote in `test/e2e/` shows that the server-rendered page has the create button for the admin and not for your limited user; `pnpm test:e2e` passes.
 - [ ] Both locale files contain every new key.
 - [ ] `pnpm lint` and `pnpm typecheck` pass.
