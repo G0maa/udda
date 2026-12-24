@@ -27,20 +27,19 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    Rule: `.claude/rules/db/migrations.md`.
 
 3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more
-   slices share (`<Entity>Row`, `<Entity>Values`, `alive()`, `insert<Entity>`); a query one action
+   slices share (`alive()`, `insert<Entity>`, a column conversion such as `toDiscountAmount()`); a query one action
    uses goes in that slice's `<action>.repository.ts`. Functions over `DrizzleExecutor`, soft
    delete through `alive()`. Reference:
    `server/features/contacts/contact.repository.ts`,
    `server/features/contacts/use-cases/update-contact/update-contact.repository.ts`.
    Rule: `.claude/rules/server/repository.md`.
 
-4. **Errors and shared mappers (feature root):** `<entity>.errors.ts` (subclasses of the platform's
-   `NotFoundApiError` …), `<entity>.mappers.ts` (`requestTo<Entity>Row`, as in `contact.mappers.ts`; a mapper one action uses goes in its slice, as `view-contact-detail.mapper.ts`) with unit tests (`*.unit.test.ts`) in
-   `tests/`. Reference: `server/features/contacts/contact.errors.ts`, `contact.mappers.ts`.
+4. **Errors (feature root):** `<entity>.errors.ts` (subclasses of the platform's `NotFoundApiError` …).
+   Reference: `server/features/contacts/contact.errors.ts`.
 
 5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
    `<action>.use-case.ts` (one function, database first, writes in one transaction), its
-   `<action>.procedure.ts`, an optional `<action>.repository.ts` and a `tests/` folder. Slices never
+   `<action>.procedure.ts`, an optional `<action>.repository.ts`, an `<action>.mapper.ts` only when the response has a different shape from its source (as `view-contact-detail.mapper.ts`, with a unit test) and a `tests/` folder. Slices never
    import each other: code two slices need lives at the feature root, and a feature imports another feature's root files only. Two use cases that do the same steps each keep their own copy until that causes a bug. Exceptions: `contacts.registry.ts` / `contact.contract.ts` import the export slice's procedure / contract.
    Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
 

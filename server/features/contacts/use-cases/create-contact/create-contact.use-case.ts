@@ -5,8 +5,7 @@ import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../../files/file.errors'
 import { confirmedFileExists } from '../../../files/file.repository'
 import { contactCreated } from '../../contact.events'
-import { requestToContactRow } from '../../contact.mappers'
-import { insertContact } from '../../contact.repository'
+import { insertContact, toDiscountAmount } from '../../contact.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import type { ContactUuid } from '../../contact.schemas'
 
@@ -18,7 +17,7 @@ export async function createContact(db: DrizzleDb, input: z.output<typeof Contac
       }
     }
 
-    const uuid = await insertContact(tx, requestToContactRow(input))
+    const uuid = await insertContact(tx, { ...input, discount: toDiscountAmount(input.discount) })
     await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
     return { uuid }
   })

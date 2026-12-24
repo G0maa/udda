@@ -1,11 +1,10 @@
+import type { contact, file } from '~~/server/db/schema'
 import type { PresignedFileDto } from '~~/server/features/files/file.schemas'
 import { toFileDto } from '../../../files/file-presigner'
-import type { FileRow } from '../../../files/file.repository'
-import { DISCOUNT_PRECISION } from '../../contact.mappers'
-import type { ContactRow } from '../../contact.repository'
+import { DISCOUNT_PRECISION } from '../../contact.repository'
 import type { ContactDetailDto } from './view-contact-detail.contract'
 
-export function contactRowToDetailResponse(row: ContactRow, files: { file: FileRow | null, avatar: PresignedFileDto | null }): ContactDetailDto {
+export function contactRowToDetailResponse(row: typeof contact.$inferSelect, files: { file: typeof file.$inferSelect | null, avatar: PresignedFileDto | null }): ContactDetailDto {
   return {
     uuid: row.uuid,
     createdAt: row.createdAt,

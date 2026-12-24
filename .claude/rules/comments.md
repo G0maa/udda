@@ -9,7 +9,7 @@ what the code does.
   ```ts
   // WRONG
   // insert the contact and return its uuid
-  const uuid = await insertContact(tx, requestToContactRow(input))
+  const uuid = await insertContact(tx, { ...input, discount: toDiscountAmount(input.discount) })
 
   // RIGHT — layers/platform/server/lib/jobs/boss.ts, above `migrate: false`
   // Schema and queues are created by `cli.mjs migrate`, never on app startup.

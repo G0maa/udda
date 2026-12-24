@@ -5,7 +5,7 @@ import pg from 'pg'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
-import { type ContactValues, insertContact } from '../contact.repository'
+import { insertContact } from '../contact.repository'
 import { FileUuid } from '../../files/file.schemas'
 import type { ContactUuid } from '../contact.schemas'
 
@@ -13,7 +13,7 @@ const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })
 const created: string[] = []
 
-const empty: ContactValues = { firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null }
+const empty: typeof schema.contact.$inferInsert = { firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null }
 const files: string[] = []
 
 const readContact = async (executor: typeof db, uuid: ContactUuid) => (await executor.select().from(schema.contact).where(eq(schema.contact.uuid, uuid)))[0]!

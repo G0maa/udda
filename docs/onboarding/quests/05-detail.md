@@ -23,7 +23,7 @@ Give each todo its own page. This is the first use case that can miss: the id ma
 
 ## Done when
 - [ ] The operation is in the contract and router, and a todo that isn't there gives a not-found error with its own `code`.
-- [ ] A unit test covers the mapper from row to response; `pnpm test:unit` passes.
+- [ ] If the response has a different shape from the row, a mapper builds it and a unit test covers it; `pnpm test:unit` passes.
 - [ ] An integration test shows that a soft-deleted todo is not found; `pnpm test:integration` passes.
 - [ ] The slice's e2e test covers a 200, a 404 for an unknown id, someone else's todo, and a 403 as `USERS.viewer`; `pnpm test:e2e` passes.
 - [ ] In `pnpm dev` the list links to the detail page.

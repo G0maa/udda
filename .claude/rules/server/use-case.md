@@ -16,7 +16,7 @@ The file suffix names the trigger and the layer; one action can have several tri
 | `<action>.procedure.ts` | the oRPC procedure (see `procedure.md`) |
 | `<action>.use-case.ts` | the function the triggers call |
 | `<action>.repository.ts` | queries only this action uses |
-| `<action>.mapper.ts` | a mapper only this action uses |
+| `<action>.mapper.ts` | builds a response whose shape differs from its source |
 | `<action>.job.ts` + `.job-handler.ts` | job contract and handler (see `jobs.md`) |
 | `<action>.cron.ts` | the schedule of a job |
 | `<action>.subscriber.ts` | a domain-event subscriber (see `events.md`) |
@@ -29,15 +29,15 @@ and emit events.
 
 ```ts
 // WRONG — server/features/contacts/contact.repository.ts: a query with one caller grows the shared file
-export async function updateContactRow(db: DrizzleExecutor, uuid: ContactUuid, values: ContactValues & { isActive: boolean }) { … }
+export async function updateContactRow(db: DrizzleExecutor, uuid: ContactUuid, values: Partial<typeof contact.$inferInsert>) { … }
 
 // RIGHT — server/features/contacts/use-cases/update-contact/update-contact.repository.ts
-import { alive, type ContactValues } from '../../contact.repository'
-export async function updateContactRow(db: DrizzleExecutor, uuid: ContactUuid, values: ContactValues & { isActive: boolean }): Promise<boolean> { … }
+import { alive } from '../../contact.repository'
+export async function updateContactRow(db: DrizzleExecutor, uuid: ContactUuid, values: Partial<typeof contact.$inferInsert>): Promise<boolean> { … }
 ```
 
 Why: a slice is deleted or rewritten as one folder. Code that two slices need (`alive`,
-`insertContact`, mappers, errors, events) lives at the feature root, and a feature imports another
+`insertContact`, errors, events) lives at the feature root, and a feature imports another
 feature's root files only. Two use cases that do the same steps each keep their own copy, so each
 can change alone: `process-inbound-event` inserts the contact and emits `contact.created` itself instead
 of calling `create-contact`. Share the steps only once the copies have caused a bug. Named exceptions:
@@ -71,7 +71,7 @@ procedure (`useDrizzle()`), a job handler and an integration test that brings it
 // RIGHT — server/features/contacts/use-cases/create-contact/create-contact.use-case.ts
 return db.transaction(async (tx) => {
   // … domain checks …
-  const uuid = await insertContact(tx, requestToContactRow(input))
+  const uuid = await insertContact(tx, { ...input, discount: toDiscountAmount(input.discount) })
   await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
   return { uuid }
 })
@@ -79,6 +79,20 @@ return db.transaction(async (tx) => {
 
 Why: the event (and every job or realtime ping its subscribers add) commits or rolls back with
 the change. Opening a second transaction inside would let an event survive a rolled-back write.
+
+## Spread the input, map only a different shape
+
+```ts
+// WRONG — a mapper that only copies fields
+const values = { firstName: input.firstName, lastName: input.lastName, … }
+// RIGHT — server/features/contacts/use-cases/update-contact/update-contact.use-case.ts
+const { uuid, ...values } = input
+await updateContactRow(tx, uuid, { ...values, discount: toDiscountAmount(input.discount) })
+```
+
+Name only the fields the write converts. A mapper stays where the result has another shape than its source
+(`view-contact-detail.mapper.ts` combines a contact with two files); to return a few columns, select them in the
+repository. Why: Drizzle silently drops a spread field without a column, so `create-contact.integration.test.ts` compares the whole row.
 
 ## Emit the domain event inside that transaction
 
@@ -103,5 +117,4 @@ what the schema can't: existence, ownership, legal state transitions.
 
 ## Return contract types
 
-Return what the contract's `.output` declares (`{ uuid }`, a DTO from a mapper such as
-`server/features/contacts/use-cases/view-contact-detail/view-contact-detail.mapper.ts`), never a raw Drizzle row.
+Return what the contract's `.output` declares (`{ uuid }`, a DTO from a mapper), never a raw Drizzle row.

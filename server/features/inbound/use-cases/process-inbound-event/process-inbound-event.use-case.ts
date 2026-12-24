@@ -18,7 +18,7 @@ async function handle(tx: DrizzleTx, event: InboundEvent): Promise<'processed' |
       }
       const data = parsed.data
       // Repeats create-contact on purpose: each use case changes on its own.
-      const uuid = await insertContact(tx, { ...data, email: data.email?.toLocaleLowerCase() ?? null })
+      const uuid = await insertContact(tx, data)
       await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: null, subjectId: uuid })
       await createNotification(tx, { type: 'partner.contact.created', meta: { contactUuid: uuid, name: [data.firstName, data.lastName].filter(Boolean).join(' '), inboundEventId: event.id }, createdByUserUuid: null })
       return 'processed'

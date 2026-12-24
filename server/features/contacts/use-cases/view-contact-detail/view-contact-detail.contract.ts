@@ -13,6 +13,7 @@ export const ContactDetailSchema = z.object({
   updatedAt: z.iso.datetime(),
   isActive: z.boolean(),
   ...ContactDetailFields,
+  email: z.email().nullable(),
   phone: z.string().nullable(),
   // Stored as an EUR amount at precision 4.
   discount: MonetarySchema.extend({ currency: z.literal('EUR') }).nullable(),
