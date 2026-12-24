@@ -51,8 +51,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    migration (`role.permissions`), and give the e2e test users what the tests need.
    Reference: `server/features/contacts/contacts.registry.ts`.
 
-7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids) at the root, emitted in the
-   use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
+7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids, each event naming its
+   subject) at the root, emitted in the use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
    registered from `register<Entity>Subscribers()` in `<feature>.registry.ts`, which
    `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contacts.registry.ts`.
    Rule: `.claude/rules/server/events.md`.

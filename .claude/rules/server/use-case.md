@@ -72,7 +72,7 @@ procedure (`useDrizzle()`), a job handler and an integration test that brings it
 return db.transaction(async (tx) => {
   // … domain checks …
   const uuid = await insertContact(tx, { ...input, discount: toDiscountAmount(input.discount) })
-  await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
+  await events.emit(tx, contactCreated, { contactUuid: uuid }, actorUuid)
   return { uuid }
 })
 ```
@@ -96,7 +96,7 @@ repository. Why: Drizzle silently drops a spread field without a column, so `cre
 
 ## Emit the domain event inside that transaction
 
-Pass `{ tx: toSqlExecutor(tx), userUuid, subjectId }` to `events.emit`. Never emit after
+Pass `events.emit` the `tx` and the actor (`null` for system and partner changes). Never emit after
 `db.transaction` returns, and never call Typesense, S3 uploads meant for the subscriber, or NATS
 from the use case: subscribers enqueue jobs for those (see `.claude/rules/server/events.md`).
 
