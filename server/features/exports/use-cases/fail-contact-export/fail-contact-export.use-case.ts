@@ -1,4 +1,4 @@
-import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { exportFailed } from '../../export.events'
 import type { ExportContactsData } from '../../export-contacts.job'
@@ -10,11 +10,7 @@ export async function failContactExport(db: DrizzleDb, data: ExportContactsData,
     if (!(await failExport(tx, data.exportUuid, errorMessage))) {
       return 'already-finished'
     }
-    await events.emit(exportFailed, { exportUuid: data.exportUuid, requestedByUserUuid: data.userUuid, errorMessage }, {
-      tx: toSqlExecutor(tx),
-      userUuid: data.userUuid,
-      subjectId: data.exportUuid,
-    })
+    await events.emit(tx, exportFailed, { exportUuid: data.exportUuid, requestedByUserUuid: data.userUuid, errorMessage }, data.userUuid)
     return 'failed'
   })
 }

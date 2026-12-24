@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { FileStorage } from '~~/layers/platform/server/lib/files/storage'
-import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { toCsv } from './csv'
 import { exportSucceeded } from '../../export.events'
@@ -51,11 +51,7 @@ export async function exportContacts(deps: ExportContactsDeps, data: ExportConta
     const fileUuid = FileUuid.parse(data.exportUuid)
     await insertExportFile(tx, { uuid: fileUuid, key, uploaderUuid: data.userUuid })
     await completeExport(tx, data.exportUuid, fileUuid)
-    await events.emit(exportSucceeded, { exportUuid: data.exportUuid, fileUuid, requestedByUserUuid: data.userUuid }, {
-      tx: toSqlExecutor(tx),
-      userUuid: data.userUuid,
-      subjectId: data.exportUuid,
-    })
+    await events.emit(tx, exportSucceeded, { exportUuid: data.exportUuid, fileUuid, requestedByUserUuid: data.userUuid }, data.userUuid)
     return 'done'
   })
 }

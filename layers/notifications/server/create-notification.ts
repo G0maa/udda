@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { toSqlExecutor } from '@udda/platform/server/lib/drizzle'
 import { useEventBus } from '@udda/platform/server/lib/events/bus'
-import { type NotificationsExecutor, notificationTypeConfig, useNotifications } from './notifications.config'
+import { type NotificationsTx, notificationTypeConfig, useNotifications } from './notifications.config'
 import { notificationCreated } from './notification.events'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
 import { NotificationUuid } from '../shared/notification.schemas'
@@ -14,7 +13,7 @@ export interface CreateNotificationCommand {
 }
 
 /** Runs inside the caller's transaction: the row, the event and the fan-out job commit together. */
-export async function createNotification(tx: NotificationsExecutor, command: CreateNotificationCommand): Promise<{ notificationUuid: NotificationUuid }> {
+export async function createNotification(tx: NotificationsTx, command: CreateNotificationCommand): Promise<{ notificationUuid: NotificationUuid }> {
   notificationTypeConfig(command.type)
   const { tables } = useNotifications()
   const notificationUuid = NotificationUuid.parse(randomUUID())
@@ -25,11 +24,7 @@ export async function createNotification(tx: NotificationsExecutor, command: Cre
     meta: command.meta,
     createdByUserUuid: command.createdByUserUuid,
   })
-  await useEventBus().emit(notificationCreated, { uuid: notificationUuid, type: command.type }, {
-    tx: toSqlExecutor(tx),
-    userUuid: command.createdByUserUuid,
-    subjectId: notificationUuid,
-  })
+  await useEventBus().emit(tx, notificationCreated, { uuid: notificationUuid, type: command.type }, command.createdByUserUuid)
 
   return { notificationUuid }
 }

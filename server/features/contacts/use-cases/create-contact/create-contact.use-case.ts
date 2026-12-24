@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { ContactInputSchema } from '~~/server/features/contacts/contact.schemas'
-import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../../files/file.errors'
 import { confirmedFileExists } from '../../../files/file.repository'
@@ -18,7 +18,7 @@ export async function createContact(db: DrizzleDb, input: z.output<typeof Contac
     }
 
     const uuid = await insertContact(tx, { ...input, discount: toDiscountAmount(input.discount) })
-    await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
+    await events.emit(tx, contactCreated, { contactUuid: uuid }, actorUuid)
     return { uuid }
   })
 }
