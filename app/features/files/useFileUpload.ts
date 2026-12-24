@@ -1,5 +1,5 @@
 import { useMutation } from '@pinia/colada'
-import type { MimeTypeValue } from '~~/layers/platform/server/lib/files/mime-type'
+import type { MimeTypeValue } from '@udda/platform/shared/mime-type'
 
 /**
  * Create file → PUT straight to S3 with the announced type → confirm.

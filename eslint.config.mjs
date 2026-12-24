@@ -1,7 +1,7 @@
 import withNuxt from './.nuxt/eslint.config.mjs'
 
 const browserSafeFiles = ['**/*.contract.ts', '**/*.schemas.ts', '**/*.schema.ts', '**/*.uuid.ts']
-const clientSafeImports = String.raw`^(?!(zod|@orpc/contract|@udda/platform/server/lib/files/mime-type)$|#shared/|@udda/[^/]+/shared/|\.{1,2}/.*\.(contract|schemas?)$).*`
+const clientSafeImports = String.raw`^(?!(zod|@orpc/contract)$|#shared/|@udda/[^/]+/shared/|\.{1,2}/.*\.(contract|schemas?)$).*`
 
 export default withNuxt({
   ignores: ['.output/**', '.nuxt/**', 'backups/**', 'server/db/migrations/meta/**', 'test/fixtures/**', '.remember/**'],

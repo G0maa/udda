@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MimeType } from '@udda/platform/server/lib/files/mime-type'
+import { MimeType } from '@udda/platform/shared/mime-type'
 
 export const FileUuid = z.uuid().brand<'FileUuid'>()
 export type FileUuid = z.output<typeof FileUuid>

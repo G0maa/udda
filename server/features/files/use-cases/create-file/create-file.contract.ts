@@ -1,6 +1,6 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
-import { MimeType } from '@udda/platform/server/lib/files/mime-type'
+import { MimeType } from '@udda/platform/shared/mime-type'
 import { FileSchema } from '../../file.schemas'
 
 export const createFileContract = oc
