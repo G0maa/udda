@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { PhoneSchema } from '#shared/value-objects/phone'
+import { EmailSchema } from '#shared/value-objects/email'
 import { AddressSchema } from '#shared/schemas/address.schema'
 import { MonetarySchema } from '#shared/schemas/monetary.schema'
 import { FileUuid } from '../files/file.schemas'
@@ -13,7 +14,7 @@ const EurSchema = MonetarySchema.extend({ currency: z.literal('EUR'), amount: z.
 export const ContactInputSchema = z.object({
   firstName: z.string().trim().min(1).nullable(),
   lastName: z.string().trim().min(1).nullable(),
-  email: z.email().nullable(),
+  email: EmailSchema.nullable(),
   phone: PhoneSchema.nullable(),
   address: AddressSchema.nullable(),
   discount: EurSchema.nullable(),
