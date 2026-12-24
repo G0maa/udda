@@ -66,7 +66,7 @@ Tests at every level run against real services: unit, integration (Postgres, Red
 
 ## Working with an agent
 
-The repository carries an agent harness: `.claude/CLAUDE.md` (also `AGENTS.md`) describes the stack, path-scoped rules in `.claude/rules/` show the patterns as WRONG/RIGHT examples from the contacts module, and skills cover a new feature end to end (`full-stack-feature`), the local environment (`local-env`) and dependency audits. A Stop hook runs `pnpm lint` (`@nuxt/eslint`, stylistic rules) and `pnpm typecheck` after every agent turn that changed files, and a unit test keeps the rules' globs and paths in step with the code.
+The repository carries an agent harness: `.claude/CLAUDE.md` (also `AGENTS.md`) describes the stack, path-scoped rules in `.claude/rules/` show the patterns as WRONG/RIGHT examples from the contacts module, and skills cover a new feature, or one use case added to an existing one, end to end (`full-stack-feature`), the local environment (`local-env`) and dependency audits. A Stop hook runs `pnpm lint` (`@nuxt/eslint`, stylistic rules) and `pnpm typecheck` after every agent turn that changed files, and a unit test keeps the rules' globs and paths in step with the code.
 
 ## Local setup
 
