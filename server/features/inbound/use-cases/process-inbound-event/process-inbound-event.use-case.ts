@@ -1,4 +1,4 @@
-import { createNotification } from '@udda/notifications/server/use-cases/create-notification/create-notification.use-case'
+import { createNotification } from '@udda/notifications/server/create-notification'
 import { sql } from 'drizzle-orm'
 import { type InboundEvent, InvalidInboundEventError } from '~~/layers/platform/server/lib/inbound/inbox'
 import { type DrizzleDb, type DrizzleTx, toSqlExecutor } from '../../../../db/drizzle'

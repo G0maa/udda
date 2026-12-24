@@ -1,5 +1,5 @@
 import { useNotifications } from '../../notifications.config'
-import { createNotification } from '../create-notification/create-notification.use-case'
+import { createNotification } from '../../create-notification'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
 
 export const TEST_NOTIFICATION_TYPE = 'system.test-notification'
