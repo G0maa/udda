@@ -1,4 +1,4 @@
-import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { ContactNotFoundError } from '../../contact.errors'
 import { contactDeleted } from '../../contact.events'
@@ -11,6 +11,6 @@ export async function deleteContact(db: DrizzleDb, uuid: ContactUuid, actorUuid:
     if (!(await softDeleteContact(tx, uuid))) {
       throw new ContactNotFoundError(uuid)
     }
-    await events.emit(contactDeleted, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
+    await events.emit(tx, contactDeleted, { contactUuid: uuid }, actorUuid)
   })
 }

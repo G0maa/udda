@@ -7,6 +7,8 @@ import type { NotificationTables } from './db/notification.tables'
 export type NotificationsDb = NodePgDatabase<any>
 /** What use cases accept: the database or a transaction. */
 export type NotificationsExecutor = Pick<NotificationsDb, 'select' | 'insert' | 'update' | 'delete' | 'execute'>
+/** What a use case that emits an event needs. */
+export type NotificationsTx = Parameters<Parameters<NotificationsDb['transaction']>[0]>[0]
 
 export interface NotificationTypeConfig {
   message: (meta: Record<string, unknown>) => string

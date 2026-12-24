@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { ContactUpdateSchema } from './update-contact.contract'
-import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { FileNotFoundError } from '../../../files/file.errors'
 import { confirmedFileExists } from '../../../files/file.repository'
@@ -21,6 +21,6 @@ export async function updateContact(db: DrizzleDb, input: z.output<typeof Contac
     if (!(await updateContactRow(tx, uuid, { ...values, discount: toDiscountAmount(input.discount) }))) {
       throw new ContactNotFoundError(uuid)
     }
-    await events.emit(contactUpdated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: actorUuid, subjectId: uuid })
+    await events.emit(tx, contactUpdated, { contactUuid: uuid }, actorUuid)
   })
 }

@@ -1,4 +1,3 @@
-import { toSqlExecutor } from '@udda/platform/server/lib/drizzle'
 import { useEventBus } from '@udda/platform/server/lib/events/bus'
 import { notificationTypeConfig, useNotifications } from '../../notifications.config'
 import { userNotificationCreated } from '../../notification.events'
@@ -32,11 +31,7 @@ export async function createUserNotifications(notificationUuid: NotificationUuid
       const inserted = await insertUserNotifications(tx, { notificationUuid, userUuids: recipients })
 
       for (const recipient of inserted) {
-        await useEventBus().emit(userNotificationCreated, { notificationUuid, userUuid: recipient }, {
-          tx: toSqlExecutor(tx),
-          userUuid: recipient,
-          subjectId: notificationUuid,
-        })
+        await useEventBus().emit(tx, userNotificationCreated, { notificationUuid, userUuid: recipient }, recipient)
       }
 
       created += inserted.length

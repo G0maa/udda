@@ -1,7 +1,7 @@
 import { createNotification } from '@udda/notifications/server/create-notification'
 import { sql } from 'drizzle-orm'
 import { type InboundEvent, InvalidInboundEventError } from '~~/layers/platform/server/lib/inbound/inbox'
-import { type DrizzleDb, type DrizzleTx, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb, DrizzleTx } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { contactCreated } from '../../../contacts/contact.events'
 import { insertContact } from '../../../contacts/contact.repository'
@@ -19,7 +19,7 @@ async function handle(tx: DrizzleTx, event: InboundEvent): Promise<'processed' |
       const data = parsed.data
       // Repeats create-contact on purpose: each use case changes on its own.
       const uuid = await insertContact(tx, data)
-      await events.emit(contactCreated, { contactUuid: uuid }, { tx: toSqlExecutor(tx), userUuid: null, subjectId: uuid })
+      await events.emit(tx, contactCreated, { contactUuid: uuid }, null)
       await createNotification(tx, { type: 'partner.contact.created', meta: { contactUuid: uuid, name: [data.firstName, data.lastName].filter(Boolean).join(' '), inboundEventId: event.id }, createdByUserUuid: null })
       return 'processed'
     }

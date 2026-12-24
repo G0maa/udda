@@ -1,5 +1,6 @@
 import { hostname } from 'node:os'
 import { createHooks } from 'hookable'
+import { type DrizzleTransaction, toSqlExecutor } from '../drizzle'
 import type { SqlExecutor } from '../sql'
 import type { UserUuid } from '../../../shared/user.uuid'
 
@@ -7,24 +8,23 @@ const INSERT_DOMAIN_EVENT = `
   INSERT INTO public.domain_event_log (version, source, type, content, user_uuid, subject_type, subject_id)
   VALUES ($1, $2, $3, $4, $5, $6, $7)`
 
+/** What an event is about: stored as `subject_type` and `subject_id`. */
+export interface EventSubject<TContent extends object> {
+  readonly type: string
+  readonly id: (content: TContent) => string
+}
+
 /** Bump the version when the content shape of an event changes. */
 export interface DomainEventDefinition<TContent extends object> {
   readonly type: string
   readonly version: number
-  readonly subjectType?: string
+  readonly subject: EventSubject<TContent>
   /** Type carrier only; never set. */
   readonly content?: TContent
 }
 
-export function defineDomainEvent<TContent extends object>(type: string, version: number, subjectType?: string): DomainEventDefinition<TContent> {
-  return { type, version, subjectType }
-}
-
-export interface EmitOptions {
-  /** The caller's transaction: the log row, the subscribers' work and their enqueues commit together. */
-  tx: SqlExecutor
-  userUuid?: UserUuid | null
-  subjectId?: string
+export function defineDomainEvent<TContent extends object>(type: string, version: number, subject: EventSubject<TContent>): DomainEventDefinition<TContent> {
+  return { type, version, subject }
 }
 
 export interface SubscriberContext {
@@ -35,7 +35,8 @@ export type Subscriber<TContent> = (content: TContent, context: SubscriberContex
 
 export interface EventBus {
   on<TContent extends object>(event: DomainEventDefinition<TContent>, subscriber: Subscriber<TContent>): () => void
-  emit<TContent extends object>(event: DomainEventDefinition<TContent>, content: TContent, options: EmitOptions): Promise<void>
+  /** The log row, the subscribers' work and their enqueues commit with `tx`. `actorUuid` is null for system and partner changes. */
+  emit<TContent extends object>(tx: DrizzleTransaction, event: DomainEventDefinition<TContent>, content: TContent, actorUuid: UserUuid | null): Promise<void>
 }
 
 /**
@@ -49,17 +50,19 @@ export function createEventBus(options: { source: string }): EventBus {
   return {
     on: (event, subscriber) => hooks.hook(event.type, subscriber as Subscriber<object>),
 
-    async emit(event, content, emitOptions) {
-      await emitOptions.tx.executeSql(INSERT_DOMAIN_EVENT, [
+    async emit(tx, event, content, actorUuid) {
+      const executor = toSqlExecutor(tx)
+
+      await executor.executeSql(INSERT_DOMAIN_EVENT, [
         event.version,
         options.source,
         event.type,
         JSON.stringify(content),
-        emitOptions.userUuid ?? null,
-        event.subjectType ?? null,
-        emitOptions.subjectId ?? null,
+        actorUuid,
+        event.subject.type,
+        event.subject.id(content),
       ])
-      await hooks.callHook(event.type, content, { tx: emitOptions.tx })
+      await hooks.callHook(event.type, content, { tx: executor })
     },
   }
 }

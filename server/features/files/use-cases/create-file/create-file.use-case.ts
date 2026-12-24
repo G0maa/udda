@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { fileStorageKey } from '~~/layers/platform/server/lib/files/keys'
 import type { MimeTypeValue } from '@udda/platform/shared/mime-type'
-import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
+import type { DrizzleDb } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { fileCreated } from '../../file.events'
 import { insertFile } from './create-file.repository'
@@ -19,7 +19,7 @@ export async function createFile(db: DrizzleDb, input: { name: string, mimeType:
 
   await db.transaction(async (tx) => {
     await insertFile(tx, { uuid, name: input.name, mimeType: input.mimeType, key, uploaderUuid })
-    await events.emit(fileCreated, { fileUuid: uuid, fileName: input.name }, { tx: toSqlExecutor(tx), userUuid: uploaderUuid, subjectId: uuid })
+    await events.emit(tx, fileCreated, { fileUuid: uuid, fileName: input.name }, uploaderUuid)
   })
 
   return { uuid, name: input.name, mimeType: input.mimeType, uploadUrl }

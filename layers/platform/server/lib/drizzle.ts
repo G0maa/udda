@@ -6,6 +6,11 @@ export interface DrizzleExecuteTarget {
   execute(query: SQL): Promise<{ rows: unknown[] }>
 }
 
+/** `rollback` sets a transaction apart from the database, where each statement would commit on its own. */
+export interface DrizzleTransaction extends DrizzleExecuteTarget {
+  rollback(): never
+}
+
 /** Converts pg-style `$1` placeholders into a Drizzle SQL object (Drizzle has no public text+values API). */
 export function toSql(text: string, values: unknown[]): SQL {
   const parts = text.split(/\$(\d+)/)
