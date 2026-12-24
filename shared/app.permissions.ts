@@ -1,4 +1,4 @@
-import { NOTIFICATION_PERMISSIONS } from '@udda/notifications/shared/notifications.contract'
+import { NOTIFICATION_PERMISSIONS } from '@udda/notifications/shared/notifications.permissions'
 
 export const PERMISSIONS = {
   ...NOTIFICATION_PERMISSIONS,

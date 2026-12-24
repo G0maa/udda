@@ -1,6 +1,6 @@
 import { addRealtimeTopics } from '@udda/platform/server/lib/realtime/topics'
 import { hasAnyPermission } from '@udda/platform/shared/utils/permissions'
-import { NOTIFICATION_PERMISSIONS } from '../../shared/notifications.contract'
+import { NOTIFICATION_PERMISSIONS } from '../../shared/notifications.permissions'
 import { notificationTopics } from '../../shared/notifications.topics'
 import { registerNotificationSubscribers } from '../notifications.registry'
 

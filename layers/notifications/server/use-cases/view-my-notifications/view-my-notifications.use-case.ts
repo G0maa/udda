@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
-import type { NotificationDto } from '../../../shared/notifications.contract'
+import type { NotificationDto } from './view-my-notifications.contract'
 import { notificationTypeConfig, useNotifications } from '../../notifications.config'
 import { decodeNotificationKey, encodeNotificationKey } from './notification-key'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
