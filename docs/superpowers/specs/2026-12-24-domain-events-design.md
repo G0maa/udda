@@ -26,7 +26,7 @@ Emitting an event takes more typing than it needs: every call converts the trans
 | Checkbox | Status |
 |---|---|
 | Names are repeated literals | Half true. Each event name is written once, in its definition, and code that needs it reads `exportSucceeded.type`. Only the subject type repeats. Tests do repeat the names, on purpose (see Tests) |
-| Emitting is too long | True at all 9 calls |
+| Emitting is too long | True at all 10 calls |
 | Docs | True for `events.md` and `use-case.md`. Quest 08 and the skill never show the call, so they change little |
 
 The issue missed:
