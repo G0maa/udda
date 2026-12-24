@@ -2,8 +2,8 @@ import { and, asc, eq, isNull } from 'drizzle-orm'
 import { contact, exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { FileUuid } from '../../../files/file.uuid'
-import type { ExportUuid } from '../../export.uuid'
+import type { FileUuid } from '../../../files/file.schemas'
+import type { ExportUuid } from '../../export.schemas'
 
 export async function findExportStatus(db: DrizzleExecutor, uuid: ExportUuid): Promise<string | null> {
   const [row] = await db.select({ status: exportTable.status }).from(exportTable).where(eq(exportTable.uuid, uuid)).limit(1)

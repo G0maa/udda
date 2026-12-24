@@ -5,7 +5,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { findFile } from '../../../file.repository'
-import { FileUuid } from '../../../file.uuid'
+import { FileUuid } from '../../../file.schemas'
 import { insertFile } from '../create-file.repository'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })

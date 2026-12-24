@@ -4,7 +4,7 @@ import { exportTable, file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../../../db/drizzle'
 import { ExportNotFoundError } from '../../export.errors'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { ExportUuid } from '../../export.uuid'
+import type { ExportUuid } from '../../export.schemas'
 
 export const EXPORT_DOWNLOAD_EXPIRES_IN_SECONDS = 300
 

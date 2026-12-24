@@ -1,7 +1,7 @@
 import { eq, type SQL, sql } from 'drizzle-orm'
 import { type NotificationsExecutor, useNotifications } from '../../notifications.config'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { NotificationUuid } from '../../../shared/notification.uuid'
+import type { NotificationUuid } from '../../../shared/notification.schemas'
 
 export interface NotificationRow {
   uuid: NotificationUuid

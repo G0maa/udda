@@ -41,10 +41,12 @@ Why: a slice is deleted or rewritten as one folder. Code that two slices need (`
 feature's root files only. Two use cases that do the same steps each keep their own copy, so each
 can change alone: `process-inbound-event` inserts the contact and emits `contact.created` itself instead
 of calling `create-contact`. Share the steps only once the copies have caused a bug. Named exceptions:
-`contact.router.ts` mounts `request-contact-export.procedure.ts`, and `contact.contract.ts` imports
+`contacts.registry.ts` mounts `request-contact-export.procedure.ts`, and `contact.contract.ts` imports
 `request-contact-export.contract.ts`.
 A job contract two slices use sits at the root too (`exports/export-contacts.job.ts`: the export slice, its
 dead-letter slice and the request use case all import it; `search.jobs.ts` re-exports the search contracts).
+`<feature>.registry.ts` imports the slices, so no slice, root file or job contract imports it (ESLint
+checks the slices); only the central lists, a layer's plugin and tests do.
 
 ## A plain exported function, the database first
 

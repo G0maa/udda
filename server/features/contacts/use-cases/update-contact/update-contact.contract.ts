@@ -1,7 +1,6 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
-import { ContactInputSchema } from '../../contact.schemas'
-import { ContactUuid } from '../../contact.uuid'
+import { ContactInputSchema, ContactUuid } from '../../contact.schemas'
 
 export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boolean() })
 export type ContactUpdateInput = z.input<typeof ContactUpdateSchema>

@@ -1,4 +1,4 @@
-// Job contract: relative imports only (bundled into cli.mjs).
+// Job contract: relative imports, package names and `#shared` only (bundled into cli.mjs).
 import { deadLetterQueueName, defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
 import { exportContactsJob } from '../../export-contacts.job'
 

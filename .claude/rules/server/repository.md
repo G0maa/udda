@@ -64,7 +64,7 @@ export async function softDeleteContact(db: DrizzleExecutor, uuid: ContactUuid):
 ```
 
 Why: with plain strings `deleteContact(db, contact, actor)` compiled with its ids swapped. The brand
-is the zod schema in `<entity>.uuid.ts`; tables declare it with `uuid().$type<ContactUuid>()`.
+is the zod schema in `<entity>.schemas.ts`; tables declare it with `uuid().$type<ContactUuid>()`.
 
 ## Filter soft-deleted rows on every read and write
 

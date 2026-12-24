@@ -3,7 +3,7 @@ import { contact } from '~~/server/db/schema'
 import type { Collector } from '~~/layers/platform/server/lib/search/collection'
 import type { DrizzleExecutor } from '../../../db/drizzle'
 import type { ContactRow } from '../contact.repository'
-import type { ContactUuid } from '../contact.uuid'
+import type { ContactUuid } from '../contact.schemas'
 import type { TypesenseContact } from './contact.collection'
 
 const BATCH_SIZE = 1_000

@@ -10,7 +10,7 @@ Lay the small base that every todo use case stands on: a `todo` table, a branded
 
 ## Look at
 - `server/features/contacts/contact.table.ts`
-- `server/features/contacts/contact.uuid.ts`
+- `server/features/contacts/contact.schemas.ts` (starts with the brand)
 - `server/db/schema.ts` (re-exports each feature's `<entity>.table.ts`)
 - `server/db/columns.ts`
 - `shared/app.permissions.ts`
@@ -21,6 +21,7 @@ Lay the small base that every todo use case stands on: a `todo` table, a branded
 
 ## Hints
 - Run `pnpm db:generate`, then open the new `.sql` file and read it before applying it. Drizzle cannot know everything you meant.
+- The brand goes in `todo.schemas.ts`, a file of its own beside the table: the contract is bundled for the browser and must not import the table.
 - Spread `...timestamps` for `createdAt` and `updatedAt`, and use `timestamptzColumn` for any other point in time. Both are exposed as ISO strings.
 - Brand foreign keys too, not only the todo's own id: the owner is a `UserUuid` from `@udda/platform/shared/user.uuid`. What could a caller mix up if both were plain strings?
 - A new permission string grants nothing by itself. `Udda admin` already holds `all_permissions`, so it needs no change; a limited role living in a real database would get a new permission through a migration.

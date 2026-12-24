@@ -1,6 +1,6 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
-import { FileUuid } from '../../file.uuid'
+import { FileUuid } from '../../file.schemas'
 
 const MAX_BLUR_HASH_LENGTH = 100
 

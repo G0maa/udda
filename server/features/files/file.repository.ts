@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../db/drizzle'
-import type { FileUuid } from './file.uuid'
+import type { FileUuid } from './file.schemas'
 
 export type FileRow = typeof file.$inferSelect
 

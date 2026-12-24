@@ -2,7 +2,7 @@ import { oc } from '@orpc/contract'
 import { z } from 'zod'
 import { AddressSchema } from '#shared/schemas/address.schema'
 import { PageMetaSchema, PaginationQuerySchema } from '#shared/schemas/pagination.schema'
-import { ContactUuid } from '../../contact.uuid'
+import { ContactUuid } from '../../contact.schemas'
 
 /** Index item, read from Typesense. */
 export const ContactIndexItemSchema = z.object({

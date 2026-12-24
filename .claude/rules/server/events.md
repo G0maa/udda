@@ -3,18 +3,19 @@ paths:
   - 'server/features/**/*.events.ts'
   - 'server/events/**/*.ts'
   - 'server/features/**/*.subscriber.ts'
-  - 'server/features/**/*.subscribers.ts'
+  - 'server/features/**/*.registry.ts'
   - 'server/features/inbound/**/*.ts'
   - 'server/api/webhooks/**/*.ts'
   - 'layers/*/server/*.events.ts'
-  - 'layers/*/server/*.subscribers.ts'
+  - 'layers/*/server/*.registry.ts'
   - 'layers/*/server/**/*.subscriber.ts'
 ---
 
 # Domain events, subscribers and integrations
 
 Subscribers are slices too: `use-cases/<action>/<action>.subscriber.ts` exports a
-`register…Subscriber()` function, and the feature's `<feature>.subscribers.ts` calls them all.
+`register…Subscriber()` function, and the feature's `<feature>.registry.ts` exports
+`register<Entity>Subscribers()`, which calls them all.
 
 A use case emits a domain event inside its transaction; subscribers react inside the **same**
 transaction. That is the outbox: everything a change causes commits or rolls back with it.
@@ -52,7 +53,7 @@ Why: a job enqueued on `tx` exists only if the change commits, and the worker re
 // WRONG — server/events/app.subscribers.ts reaching into slices
 registerSyncContactSearchSubscriber()
 
-// RIGHT — server/features/contacts/contact.subscribers.ts, called once from server/events/app.subscribers.ts
+// RIGHT — server/features/contacts/contacts.registry.ts, called once from server/events/app.subscribers.ts
 export function registerContactSubscribers(): void {
   registerSyncContactSearchSubscriber()
   registerPublishContactEventsSubscriber()

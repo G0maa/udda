@@ -8,7 +8,7 @@ Notify a user when a todo's due date arrives. A schedule outside the app, a Cron
 
 ## Look at
 - `layers/notifications/server/notifications.jobs.ts`
-- `layers/notifications/server/notifications.subscribers.ts`
+- `layers/notifications/server/notifications.registry.ts`
 - `layers/notifications/server/use-cases/create-user-notifications/`
 - `server/cli.ts`
 - `.claude/rules/server/jobs.md`

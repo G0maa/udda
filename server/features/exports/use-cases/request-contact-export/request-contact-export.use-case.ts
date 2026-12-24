@@ -3,7 +3,7 @@ import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { exportContactsJob } from '../../export-contacts.job'
 import { insertContactExport } from './request-contact-export.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { ExportUuid } from '../../export.uuid'
+import type { ExportUuid } from '../../export.schemas'
 
 /** The export row and the job commit together. */
 export async function requestContactExport(db: DrizzleDb, userUuid: UserUuid): Promise<{ exportUuid: ExportUuid }> {

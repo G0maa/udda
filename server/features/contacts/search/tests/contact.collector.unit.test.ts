@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ContactUuid } from '../../contact.uuid'
+import type { ContactUuid } from '../../contact.schemas'
 import { toTypesenseContact } from '../contact.collector'
 
 const base = { uuid: 'c-1' as ContactUuid, firstName: null, lastName: null, email: null, phone: null, isActive: true, address: null }

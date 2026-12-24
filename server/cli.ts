@@ -1,4 +1,4 @@
-// cli.mjs: bundled by layers/platform/cli/build.mjs. Relative imports only.
+// cli.mjs: bundled by layers/platform/cli/build.mjs. Relative imports, package names and `#shared` only (esbuild knows no other Nuxt alias).
 import { fileURLToPath } from 'node:url'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'

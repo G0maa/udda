@@ -6,7 +6,7 @@ import { events } from '../../../../events/app.bus'
 import { fileCreated } from '../../file.events'
 import { insertFile } from './create-file.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import { FileUuid } from '../../file.uuid'
+import { FileUuid } from '../../file.schemas'
 
 /** Lifetime of the upload URL: 10 minutes. */
 export const UPLOAD_URL_EXPIRES_IN_SECONDS = 10 * 60

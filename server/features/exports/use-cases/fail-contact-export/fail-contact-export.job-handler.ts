@@ -1,7 +1,7 @@
 import { defineJobHandler } from '~~/layers/platform/server/lib/jobs/worker'
 import { useDrizzle } from '../../../../db/drizzle'
 import { exportContactsJob } from '../../export-contacts.job'
-import type { ExportUuid } from '../../export.uuid'
+import type { ExportUuid } from '../../export.schemas'
 import { failContactExportJob } from './fail-contact-export.job'
 import { failContactExport } from './fail-contact-export.use-case'
 

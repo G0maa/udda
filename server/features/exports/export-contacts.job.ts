@@ -1,8 +1,8 @@
-// Job contract: relative imports only (bundled into cli.mjs).
+// Job contract: relative imports, package names and `#shared` only (bundled into cli.mjs).
 import { z } from 'zod'
 import { defineJob } from '../../../layers/platform/server/lib/jobs/define'
 import { UserUuid } from '../../../layers/platform/shared/user.uuid'
-import { ExportUuid } from './export.uuid'
+import { ExportUuid } from './export.schemas'
 
 export const exportContactsJob = defineJob({
   name: 'contacts.export',

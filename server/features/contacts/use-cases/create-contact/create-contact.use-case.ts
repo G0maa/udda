@@ -8,7 +8,7 @@ import { contactCreated } from '../../contact.events'
 import { requestToContactRow } from '../../contact.mappers'
 import { insertContact } from '../../contact.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { ContactUuid } from '../../contact.uuid'
+import type { ContactUuid } from '../../contact.schemas'
 
 export async function createContact(db: DrizzleDb, input: z.output<typeof ContactInputSchema>, actorUuid: UserUuid | null): Promise<{ uuid: ContactUuid }> {
   return db.transaction(async (tx) => {

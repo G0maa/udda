@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { configureNotifications } from '@udda/notifications/server/notifications.config'
-import { registerNotificationSubscribers } from '@udda/notifications/server/notifications.subscribers'
+import { registerNotificationSubscribers } from '@udda/notifications/server/notifications.registry'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'

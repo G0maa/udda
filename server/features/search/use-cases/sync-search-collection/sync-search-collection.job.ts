@@ -1,4 +1,4 @@
-// Job contract: relative imports and package names only (bundled into cli.mjs).
+// Job contract: relative imports, package names and `#shared` only (bundled into cli.mjs).
 import { z } from 'zod'
 import { defineJob } from '../../../../../layers/platform/server/lib/jobs/define'
 

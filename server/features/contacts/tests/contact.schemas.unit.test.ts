@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { FileUuid } from '../../files/file.uuid'
+import { FileUuid } from '../../files/file.schemas'
 import { alive } from '../contact.repository'
-import { ContactUuid } from '../contact.uuid'
+import { ContactUuid } from '../contact.schemas'
 
 describe('ContactUuid', () => {
   it('accepts a uuid and rejects anything else', () => {

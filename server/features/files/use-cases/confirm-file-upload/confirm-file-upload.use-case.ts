@@ -5,7 +5,7 @@ import { fileUploaded } from '../../file.events'
 import { findFile } from '../../file.repository'
 import { confirmFileUpload } from './confirm-file-upload.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { FileUuid } from '../../file.uuid'
+import type { FileUuid } from '../../file.schemas'
 
 export async function confirmUpload(db: DrizzleDb, uuid: FileUuid, blurHash: string | null, actorUuid: UserUuid): Promise<void> {
   await db.transaction(async (tx) => {

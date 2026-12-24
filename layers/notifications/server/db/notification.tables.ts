@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { type AnyPgColumn, foreignKey, index, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core'
 import { timestamptzColumn } from '@udda/platform/server/lib/columns'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { NotificationUuid } from '../../shared/notification.uuid'
+import type { NotificationUuid } from '../../shared/notification.schemas'
 
 export interface NotificationTablesOptions {
   /** The app's `user.uuid` column: notifications reference the app's users. */

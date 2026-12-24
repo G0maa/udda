@@ -1,6 +1,6 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
-import { ExportUuid } from '../../export.uuid'
+import { ExportUuid } from '../../export.schemas'
 
 const ExportStatusSchema = z.enum(['created', 'succeeded', 'failed'])
 
