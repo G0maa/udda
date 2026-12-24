@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { toSqlExecutor } from '@udda/platform/server/lib/drizzle'
 import { useEventBus } from '@udda/platform/server/lib/events/bus'
-import { type NotificationsExecutor, notificationTypeConfig, useNotifications } from '../../notifications.config'
-import { notificationCreated } from '../../notification.events'
+import { type NotificationsExecutor, notificationTypeConfig, useNotifications } from './notifications.config'
+import { notificationCreated } from './notification.events'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import { NotificationUuid } from '../../../shared/notification.schemas'
+import { NotificationUuid } from '../shared/notification.schemas'
 
 export interface CreateNotificationCommand {
   type: string

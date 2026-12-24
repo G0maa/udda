@@ -1,6 +1,6 @@
 import { $fetch, fetch } from '@nuxt/test-utils/e2e'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { ContactDetailDto } from '#shared/app.contract'
+import type { ContractOutputs } from '#shared/app.contract'
 import { USERS } from '~~/test/support/env'
 import { useE2eApp } from '~~/test/e2e/use-e2e-app'
 import { useFiles } from '../../../../files/tests/files-e2e-setup'
@@ -22,7 +22,7 @@ describe('create-contact', () => {
     const { uuid } = await response.json() as { uuid: string }
     track(uuid)
 
-    const detail = await $fetch<ContactDetailDto>(`/api/v1/contacts/${uuid}`, { headers })
+    const detail = await $fetch<ContractOutputs['contacts']['get']>(`/api/v1/contacts/${uuid}`, { headers })
     const { fileUuid: _fileUuid, avatarUuid: _avatarUuid, ...sent } = fullContact
     expect(detail).toEqual({
       ...sent,

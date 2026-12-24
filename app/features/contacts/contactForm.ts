@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { ContactCreateInput, ContactDetailDto, ContactUpdateInput } from '#shared/app.contract'
+import type { ContactCreateInput, ContactDetailDto, ContactUpdateInput } from './contact.types'
 import { PhoneSchema } from '#shared/value-objects/phone'
 
 /** Both names required, email and phone optional. */
@@ -51,7 +51,7 @@ export function toContactCreateInput(values: ContactFormValues, files: FileRefs)
 }
 
 /** The update form does not edit address, discount, balance and birth date: they are sent back unchanged. */
-export function toContactUpdateInput(uuid: string, values: ContactFormValues, files: FileRefs, detail: ContactDetailDto): ContactUpdateInput & { uuid: string } {
+export function toContactUpdateInput(uuid: string, values: ContactFormValues, files: FileRefs, detail: ContactDetailDto): ContactUpdateInput {
   return {
     uuid,
     ...edited(values),

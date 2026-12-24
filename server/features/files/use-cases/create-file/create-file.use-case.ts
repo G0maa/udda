@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { fileStorageKey } from '~~/layers/platform/server/lib/files/keys'
-import type { MimeTypeValue } from '~~/layers/platform/server/lib/files/mime-type'
+import type { MimeTypeValue } from '@udda/platform/shared/mime-type'
 import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { fileCreated } from '../../file.events'

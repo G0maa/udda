@@ -15,8 +15,8 @@ sits in that slice (`use-cases/<action>/<action>.repository.ts`). No business ru
 // server/features/contacts/contact.repository.ts
 export async function softDeleteContact(db: DrizzleExecutor, uuid: ContactUuid): Promise<boolean> { … }
 
-// RIGHT — contact.repository.ts keeps ContactRow, ContactValues, alive and insertContact (its caller is
-// create-contact.use-case.ts, which the inbox also imports); softDeleteContact lives in
+// RIGHT — contact.repository.ts keeps ContactRow, ContactValues, alive and insertContact (called by
+// create-contact.use-case.ts and the inbox's process-inbound-event.use-case.ts); softDeleteContact lives in
 // server/features/contacts/use-cases/delete-contact/delete-contact.repository.ts
 ```
 

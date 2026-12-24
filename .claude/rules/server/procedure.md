@@ -27,7 +27,7 @@ export const createContactContract = oc
 ```
 
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
-`.output` leaks whatever the use case returns. An id is its entity's brand (`ContactUuid`, from `contact.schemas.ts`), not `z.uuid()`, so the procedure hands the use case a typed id. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring the router in `<feature>.registry.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract and schema files.
+`.output` leaks whatever the use case returns. An id is its entity's brand (`ContactUuid`, from `contact.schemas.ts`), not `z.uuid()`, so the procedure hands the use case a typed id. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring the router in `<feature>.registry.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/` and other contract and schema files.
 
 ## A schema lives in the contract that owns it
 
@@ -41,8 +41,8 @@ export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boole
 
 Why: the slice then holds its whole input and output. `<entity>.schemas.ts` holds the entity's brand, plus only
 the schemas that several slices, a feature-root file or another feature use (`ContactInputSchema`, `FileSchema`).
-`shared/app.contract.ts` re-exports, one by one, the types and schemas `app/` needs (a form that validates with
-the contract's schema adds an `export { … }` there).
+`app/` reads the API only through `shared/app.contract.ts`. Its types come from the inferred `ContractInputs` and
+`ContractOutputs`, so an operation adds no type export there; a schema that a form validates with gets an `export { … }`.
 
 ## One procedure per slice, the handler is one call to a use case
 
@@ -77,7 +77,8 @@ Why: the router holds no logic, so adding an endpoint is one slice plus one line
 Every procedure built on `authed` carries `.use(requirePermissions(PERMISSIONS.<ENTITY>_<ACTION>))`, even
 reads. The one exception is `me.get`: every signed-in user reads their own profile. Permission names are `<entity>.<action>` strings (`contact.read`). Add a new one
 to `shared/app.permissions.ts`, use the constant, then grant it to roles (the `role.permissions` column) or
-nobody can call it. A layer keeps its own constant (`NOTIFICATION_PERMISSIONS`), spread into that file.
+nobody can call it. A layer keeps its own constant
+(`NOTIFICATION_PERMISSIONS` in `layers/notifications/shared/notifications.permissions.ts`), spread into that file.
 
 Why: `authed` only proves who the caller is. Without the middleware any signed-in user can call it.
 

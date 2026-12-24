@@ -21,7 +21,7 @@ Finish the use case where a user meets it: a todo page, reached from the navigat
 
 ## Hints
 - Nothing lists todos yet, so confirm a successful create with a toast. The next quest makes the todo visible.
-- Validate the form with the contract's schema, so the browser and the API refuse the same input. The page gets it from `shared/app.contract.ts`, which re-exports only what `app/` uses, so add it there.
+- Validate the form with the contract's schema, so the browser and the API refuse the same input. `app/` imports nothing from `server/`, so add an `export { … }` for it in `shared/app.contract.ts`. Types need no export: name them from `ContractInputs` and `ContractOutputs`, as `app/features/contacts/contact.types.ts` does.
 - The navigation entry and its label live in the UI layer, which has its own locale files.
 - Add each key to `en.json` and `nl.json`. A missing one shows up as a raw key.
 - Actions stay disabled until hydration. The pages rule says what happens to a click before that.

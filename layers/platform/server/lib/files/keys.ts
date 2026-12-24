@@ -1,4 +1,4 @@
-import { mimeTypeSuffix, type MimeTypeValue } from './mime-type'
+import { mimeTypeSuffix, type MimeTypeValue } from '../../../shared/mime-type'
 
 /** Storage key: `<env>/<uuid>[-<variant>].<suffix>`. */
 export function fileStorageKey(options: { env: string, fileUuid: string, mimeType: MimeTypeValue, variantLabel?: string }): string {

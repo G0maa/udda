@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { useNotificationsTestDb } from '../../../tests/notifications-test-setup'
-import { createNotification } from '../../create-notification/create-notification.use-case'
+import { createNotification } from '../../../create-notification'
 import { createUserNotifications } from '../create-user-notifications.use-case'
 
 const { db, NARROW, sender, receiver, send, count } = useNotificationsTestDb()

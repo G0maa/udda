@@ -1,6 +1,6 @@
 import { pgTable, foreignKey, uuid, boolean, varchar, jsonb } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
-import type { MimeTypeValue } from '../../../layers/platform/server/lib/files/mime-type'
+import type { MimeTypeValue } from '@udda/platform/shared/mime-type'
 import { timestamps, timestamptzColumn } from '../../db/columns'
 import { user } from '../users/user.table'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'

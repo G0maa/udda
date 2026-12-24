@@ -2,6 +2,7 @@
 paths:
   - 'app/**/*.queries.ts'
   - 'app/**/*.mutations.ts'
+  - 'app/**/*.types.ts'
   - 'app/composables/**/*.ts'
   - 'app/plugins/**/*.ts'
   - 'colada.options.ts'
@@ -57,6 +58,22 @@ miss the new row. Do not paper over it with optimistic inserts unless the featur
 
 Why: Pinia Colada rethrows query errors during SSR (`ssrCatchError: false`), and Nuxt turns that
 into an error page. Gate optional widgets with `useCan(...)` before they query.
+
+## Types come from the contract, never from `server/`
+
+```ts
+// WRONG — reaches into a slice, and lint rejects it
+import type { ContactDetailDto } from '~~/server/features/contacts/use-cases/view-contact-detail/view-contact-detail.contract'
+
+// RIGHT — app/features/contacts/contact.types.ts
+import type { ContractInputs, ContractOutputs } from '#shared/app.contract'
+
+export type ContactCreateInput = ContractInputs['contacts']['create']
+export type ContactDetailDto = ContractOutputs['contacts']['get']
+```
+
+Each feature names its types once in `<entity>.types.ts`. Why: `app/` follows the contract, not where a
+slice keeps its files.
 
 ## Never `$fetch('/api/…')` by hand
 
