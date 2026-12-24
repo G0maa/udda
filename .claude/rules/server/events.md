@@ -15,7 +15,7 @@ paths:
 
 Subscribers are slices too: `use-cases/<action>/<action>.subscriber.ts` exports a
 `register…Subscriber()` function, and the feature's `<feature>.registry.ts` exports
-`register<Feature>Subscribers()`, which calls them all.
+`register<Entity>Subscribers()`, which calls them all.
 
 A use case emits a domain event inside its transaction; subscribers react inside the **same**
 transaction. That is the outbox: everything a change causes commits or rolls back with it.

@@ -25,7 +25,7 @@ Emit `todo.created`, `todo.updated` and `todo.deleted` from your use cases and r
 - Every emitted event is also stored in `domain_event_log`. Your earlier e2e tests now leave rows there, so extend their cleanup.
 
 ## Done when
-- [ ] `server/features/<feature>/<feature>.events.ts` defines the three events with `defineDomainEvent`, content `{ todoUuid: TodoUuid }`.
+- [ ] `server/features/<feature>/<entity>.events.ts` defines the three events with `defineDomainEvent`, content `{ todoUuid: TodoUuid }`.
 - [ ] Each use case emits its event inside its transaction.
 - [ ] At least one subscriber reacts: a `.subscriber.ts` slice registered from `<feature>.registry.ts`, which `server/events/app.subscribers.ts` calls.
 - [ ] A test you wrote shows the event handler's effect is rolled back with a failing transaction, or exists after a successful one. Run it with `pnpm test:integration`.

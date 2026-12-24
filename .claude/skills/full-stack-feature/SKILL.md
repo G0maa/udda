@@ -54,7 +54,7 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 
 7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids) at the root, emitted in the
    use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
-   registered from `register<Feature>Subscribers()` in `<feature>.registry.ts`, which
+   registered from `register<Entity>Subscribers()` in `<feature>.registry.ts`, which
    `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contacts.registry.ts`.
    Rule: `.claude/rules/server/events.md`.
 

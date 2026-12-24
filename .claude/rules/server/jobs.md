@@ -25,7 +25,7 @@ A job is two files in the slice that owns it: a pure **contract** (`<action>.job
 import { defineJob } from '~~/layers/platform/server/lib/jobs/define'
 
 // RIGHT — server/features/search/use-cases/sync-search-collection/sync-search-collection.job.ts
-// Job contracts: relative imports, package names and `#shared` only (bundled into cli.mjs).
+// Job contract: relative imports, package names and `#shared` only (bundled into cli.mjs).
 import { z } from 'zod'
 import { defineJob } from '../../../../layers/platform/server/lib/jobs/define'
 
