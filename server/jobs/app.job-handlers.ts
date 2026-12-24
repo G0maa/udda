@@ -1,8 +1,8 @@
-import { notificationJobHandlers } from '@udda/notifications/server/notifications.job-handlers'
+import { notificationJobHandlers } from '@udda/notifications/server/notifications.registry'
 import { outboundPublishJobHandler } from '~~/layers/platform/server/lib/outbound/outbound-publish.job-handler'
-import { searchJobHandlers } from '../features/search/search.job-handlers'
-import { exportJobHandlers } from '../features/exports/exports.job-handlers'
-import { inboundJobHandlers } from '../features/inbound/inbound.job-handlers'
+import { searchJobHandlers } from '../features/search/search.registry'
+import { exportJobHandlers } from '../features/exports/exports.registry'
+import { inboundJobHandlers } from '../features/inbound/inbound.registry'
 
 /** Handlers run only in NUXT_ROLE=worker (server/plugins/jobs.ts). */
 export const jobHandlers = [

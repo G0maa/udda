@@ -11,7 +11,7 @@ import type { NotificationUuid } from '../../shared/notification.uuid'
 import { configureNotifications } from '../notifications.config'
 import { defineNotificationTables } from '../db/notification.tables'
 import { notificationJobs } from '../notifications.jobs'
-import { registerNotificationSubscribers } from '../notifications.subscribers'
+import { registerNotificationSubscribers } from '../notifications.registry'
 import { createNotification } from '../use-cases/create-notification/create-notification.use-case'
 
 const TEST = 'system.test-notification'

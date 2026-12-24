@@ -4,6 +4,8 @@ import { deleteContactProcedure } from './use-cases/delete-contact/delete-contac
 import { updateContactProcedure } from './use-cases/update-contact/update-contact.procedure'
 import { viewContactDetailProcedure } from './use-cases/view-contact-detail/view-contact-detail.procedure'
 import { viewContactIndexProcedure } from './use-cases/view-contact-index/view-contact-index.procedure'
+import { registerPublishContactEventsSubscriber } from './use-cases/publish-contact-events/publish-contact-events.subscriber'
+import { registerSyncContactSearchSubscriber } from './use-cases/sync-contact-search/sync-contact-search.subscriber'
 
 export const contactRouter = {
   list: viewContactIndexProcedure,
@@ -12,4 +14,9 @@ export const contactRouter = {
   update: updateContactProcedure,
   delete: deleteContactProcedure,
   export: requestContactExportProcedure,
+}
+
+export function registerContactSubscribers(): void {
+  registerSyncContactSearchSubscriber()
+  registerPublishContactEventsSubscriber()
 }

@@ -1,9 +1,9 @@
-import { notificationRouter } from '@udda/notifications/server/notifications.router'
-import { contactRouter } from './contacts/contact.router'
-import { exportRouter } from './exports/export.router'
-import { fileRouter } from './files/file.router'
+import { notificationRouter } from '@udda/notifications/server/notifications.registry'
+import { contactRouter } from './contacts/contacts.registry'
+import { exportRouter } from './exports/exports.registry'
+import { fileRouter } from './files/files.registry'
 import { authed } from './app.implementer'
-import { meRouter } from './me/me.router'
+import { meRouter } from './me/me.registry'
 
 export const router = authed.router({
   me: meRouter,
