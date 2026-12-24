@@ -3,16 +3,14 @@ import { file } from '~~/server/db/schema'
 import type { DrizzleExecutor } from '../../db/drizzle'
 import type { FileUuid } from './file.schemas'
 
-export type FileRow = typeof file.$inferSelect
-
 export const alive = (uuid: FileUuid) => and(eq(file.uuid, uuid), isNull(file.deletedAt))
 
-export async function findFile(db: DrizzleExecutor, uuid: FileUuid): Promise<FileRow | null> {
+export async function findFile(db: DrizzleExecutor, uuid: FileUuid): Promise<typeof file.$inferSelect | null> {
   const [row] = await db.select().from(file).where(alive(uuid)).limit(1)
   return row ?? null
 }
 
-export async function findFiles(db: DrizzleExecutor, uuids: FileUuid[]): Promise<FileRow[]> {
+export async function findFiles(db: DrizzleExecutor, uuids: FileUuid[]): Promise<(typeof file.$inferSelect)[]> {
   if (uuids.length === 0) {
     return []
   }
