@@ -1,92 +1,142 @@
 ---
 name: full-stack-feature
-description: Add a new feature or entity end to end (contract, table, use cases, procedures, events, jobs, UI, tests) the way the contacts module does it. Use when building a new feature, resource or CRUD module, or extending one across server and client.
+description: Build a new feature, resource or CRUD module, or add one use case (endpoint, action, page, job) to an existing feature, the way the contacts module does it. Goes one use case at a time from contract to browser, covering table, permissions, procedure, events, jobs, search, UI and tests.
 ---
 
 # Full-stack feature
 
-The `contacts` module is the reference implementation: for each step, open the named file and
-follow it. The path-scoped rule for each step loads when you open matching files; it holds the
-WRONG/RIGHT detail. Work test-first at every step (`.claude/rules/tests.md`).
+Build one use case from contract to browser, finish it, then start the next. The `contacts` module is
+the reference implementation: open the named file and follow it. The path-scoped rule for each part
+loads when you open matching files; it holds the WRONG/RIGHT detail. Write each test before its code
+(`.claude/rules/tests.md`).
 
-Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
+Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`), and `<action>` is
+`<verb>-<entity>` (`create-contact`). A server path that starts at `use-cases/`, or is only a file name, is inside
+`server/features/<feature>/`.
 
-## Steps
+## Where to start
 
-1. **Contract:** in the feature, `<entity>.schemas.ts` (starts with the branded `<Entity>Uuid` zod schema and
-   type, used wherever the id appears; then only zod schemas that several slices, a feature-root file or another feature use),
-   `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (the operation's own zod schemas and one `oc` route per endpoint:
-   `.route({ method, path: '/v1/…', tags, summary })`) and `<entity>.contract.ts` (the map of them),
-   added to `shared/app.contract.ts`. Reference: `server/features/contacts/contact.schemas.ts`,
-   `contact.contract.ts`, `use-cases/create-contact/create-contact.contract.ts`.
-   Rule: `.claude/rules/server/procedure.md`.
+- **A new feature:** step 1, then step 2 for one use case, usually create, because the others need rows.
+- **One more use case in an existing feature:** step 2. First find the feature's closest slice, a better
+  model than contacts, and check whether the feature has an `<entity>.events.ts`. Do only the part of
+  step 1 that is missing, such as a column or a permission.
 
-2. **Table and migration:** add `server/features/<feature>/<entity>.table.ts` (`...timestamps`,
-   `timestamptzColumn`, `isoDate` from `server/db/columns.ts`; `uuid().$type<<Entity>Uuid>()` on primary
-   and foreign keys), re-export it from `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
+## 1. Base (once per feature)
+
+1. **Brand:** `<entity>.schemas.ts` with only the branded `<Entity>Uuid` zod schema and type, used wherever
+   the id appears. Reference: `server/features/contacts/contact.schemas.ts`.
+2. **Table and migration:** `<entity>.table.ts` (`...timestamps`, `timestamptzColumn`, `isoDate` from
+   `server/db/columns.ts`; `uuid().$type<<Entity>Uuid>()` on primary and foreign keys). Re-export it from
+   `server/db/schema.ts`, `pnpm db:generate`, read the SQL, `pnpm cli:dev migrate`.
    Rule: `.claude/rules/db/migrations.md`.
+3. **Permissions:** add those of the operations you know to `shared/app.permissions.ts`. Grant them in a
+   migration (`role.permissions`) to the roles that need them; `Udda admin` holds `all_permissions` and
+   needs none. Give the e2e test users what the tests need in `server/db/seed/dev.sql`.
 
-3. **Repository:** `server/features/<feature>/<entity>.repository.ts` holds only what two or more
-   slices share (`alive()`, `insert<Entity>`, a column conversion such as `toDiscountAmount()`); a query one action
-   uses goes in that slice's `<action>.repository.ts`. Functions over `DrizzleExecutor`, soft
-   delete through `alive()`. Reference:
-   `server/features/contacts/contact.repository.ts`,
+No contract, registry, repository or errors yet: each starts with the use case that needs it.
+
+## 2. One use case, contract to browser (repeat)
+
+1. **Contract:** `use-cases/<action>/<action>.contract.ts`, with the zod schemas only it uses and one `oc`
+   route: `.route({ method, path: '/v1/…', tags, summary })`.
+   Reference: `server/features/contacts/use-cases/create-contact/create-contact.contract.ts`.
+   Rule: `.claude/rules/server/procedure.md`.
+2. **Use case:** `<action>.use-case.ts`, one function, database first, writes in one transaction. Add
+   `<action>.repository.ts` for its queries (over `DrizzleExecutor`, skipping soft-deleted rows) and
+   `<action>.mapper.ts`, with a unit test, only when the response has another shape than its source (as
+   `view-contact-detail.mapper.ts`). In a feature with events, a write emits one in its transaction (step 3).
+   Reference: `server/features/contacts/use-cases/`,
    `server/features/contacts/use-cases/update-contact/update-contact.repository.ts`.
-   Rule: `.claude/rules/server/repository.md`.
-
-4. **Errors (feature root):** `<entity>.errors.ts` (subclasses of the platform's `NotFoundApiError` …).
-   Reference: `server/features/contacts/contact.errors.ts`.
-
-5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
-   `<action>.use-case.ts` (one function, database first, writes in one transaction), its
-   `<action>.procedure.ts`, an optional `<action>.repository.ts`, an `<action>.mapper.ts` only when the response has a different shape from its source (as `view-contact-detail.mapper.ts`, with a unit test) and a `tests/` folder. Slices never
-   import each other: code two slices need lives at the feature root, and a feature imports another feature's root files only. Two use cases that do the same steps each keep their own copy until that causes a bug. Exceptions: `contacts.registry.ts` / `contact.contract.ts` import the export slice's procedure / contract.
-   Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
-
-6. **Procedures and permissions:** each `<action>.procedure.ts` is
+   Rules: `.claude/rules/server/use-case.md`, `.claude/rules/server/repository.md`.
+3. **e2e test:** `use-cases/<action>/tests/<action>.e2e.test.ts` against the built server: the behaviour,
+   permission denial with the viewer, error codes. A flow across features goes in `test/e2e/`; behaviour
+   that needs several processes (a job surviving a worker kill, realtime across replicas) in `test/fullstack/`.
+   Reference: `server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts`.
+4. **Endpoint:** in this order, because `authed.<feature>.<name>` exists only once the key is registered:
+   the key in `<entity>.contract.ts`; `<action>.procedure.ts`, which is
    `authed.<feature>.<name>.use(requirePermissions(PERMISSIONS.<ENTITY>_<ACTION>)).handler(…)` calling the
-   use case. The router is only a map of these procedures in `<feature>.registry.ts`, merged into
-   `server/features/app.router.ts`. Add each new permission to `shared/app.permissions.ts`, use the
-   constant, then grant it to the roles that need it in a
-   migration (`role.permissions`), and give the e2e test users what the tests need.
+   use case; the procedure in the router, a plain map in `<feature>.registry.ts`.
    Reference: `server/features/contacts/contacts.registry.ts`.
-
-7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids, each event naming its
-   subject) at the root, emitted in the use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
-   registered from `register<Entity>Subscribers()` in `<feature>.registry.ts`, which
-   `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contacts.registry.ts`.
-   Rule: `.claude/rules/server/events.md`.
-
-8. **Jobs and search (only if needed):** a job is a slice with `<action>.job.ts` and
-   `<action>.job-handler.ts` (a `.cron.ts` beside it for a schedule, plus a `cron-*` compose
-   service); list contracts in `<feature>.jobs.ts` and handlers in `<feature>.registry.ts`, which
-   `server/jobs/app.jobs.ts` and `server/jobs/app.job-handlers.ts` spread. A Typesense collection + collector
-   go in `<feature>/search/`, registered in `server/features/search/search-collections.ts`, synced
-   through the entity event. Reference: `server/features/exports/`, `server/features/contacts/search/`.
-   Rules: `.claude/rules/server/jobs.md`, `.claude/rules/server/search.md`.
-
-9. **Client data:** `app/features/<feature>/<entity>.queries.ts` and `.mutations.ts` with keys
-   under `['<feature>', …]`, and `<entity>.types.ts` naming the types from `ContractInputs` and `ContractOutputs`.
+5. **Client data:** `app/features/<feature>/<entity>.queries.ts` and `.mutations.ts` with keys under
+   `['<feature>', …]`, and `<entity>.types.ts` naming the types from `ContractInputs` and `ContractOutputs`.
+   Every mutation invalidates `['<feature>']`, even before there is a list.
    Reference: `app/features/contacts/contact.queries.ts`, `contact.types.ts`.
    Rule: `.claude/rules/app/data-fetching.md`.
+6. **Page:** `app/pages/<feature>/index.vue` (+ `[<entity>Uuid].vue`), components in
+   `app/features/<feature>/components/`, strings in both `i18n/locales/en.json` and `nl.json`.
+   Reference: `app/pages/contacts/index.vue`. Rule: `.claude/rules/app/pages-components.md`.
+7. **Check** it (see "Done when"), then start the next use case.
 
-10. **Pages and components:** `app/pages/<feature>/index.vue` (+ `[<entity>Uuid].vue`),
-    components in `app/features/<feature>/components/`, strings in both
-    `i18n/locales/en.json` and `nl.json`, a navigation entry in the dashboard shell.
-    Reference: `app/pages/contacts/index.vue`. Rule: `.claude/rules/app/pages-components.md`.
+Skip 5 and 6 for an operation no page uses.
 
-11. **End-to-end tests:** one `<verb>-<entity>.e2e.test.ts` per slice in
-    `use-cases/<verb>-<entity>/tests/` against the built server (the slice's behaviour, permission
-    denial with the viewer, error codes), with setup helpers in `<feature>/tests/`; a flow across features goes in
-    `test/e2e/`. Add a `test/fullstack/` spec only for behaviour that
-    needs several processes (a job surviving a worker kill, realtime across replicas).
-    Reference: `server/features/contacts/use-cases/create-contact/tests/create-contact.e2e.test.ts`.
+The shared lists grow one operation at a time:
+
+| File | First use case | Each later one |
+|---|---|---|
+| `<entity>.contract.ts` | Create with this one key; add to `shared/app.contract.ts` | Add a key |
+| `<feature>.registry.ts` | Create with this one procedure; merge into `server/features/app.router.ts` | Add a line |
+| `<entity>.queries.ts`, `.mutations.ts`, `.types.ts` | Create the ones it needs | Add a function or type |
+| Page | Create, with its entry in `layers/ui/app/components/AppNavigation.vue` | Extend it, or add a page |
+
+**The contract map and the router hold the same keys, only for operations that are built.** Typecheck fails
+between adding a key and its procedure, so add both in the same turn: the Stop hook runs typecheck.
+
+## What lives at the feature root
+
+Slices never import each other, and a feature imports another feature's root files only.
+
+| Starts at the root | Starts in the slice, moves when a second slice (also another feature's) needs it |
+|---|---|
+| Brand and table (step 1) | Input schemas → `<entity>.schemas.ts` |
+| Contract map and registry (first use case) | Queries, `alive()`, column conversions such as `toDiscountAmount()` → `<entity>.repository.ts` |
+| `<entity>.errors.ts`, subclasses of the platform's `NotFoundApiError` … (first use case that can miss) | A job contract → `<action>.job.ts` |
+| `<entity>.events.ts` (first event), `<feature>.jobs.ts` (first job) | e2e setup helpers → `tests/` |
+
+- Contacts shows the end state: `insertContact` is in `server/features/contacts/contact.repository.ts` because
+  the inbox also calls it. A new feature's insert starts in its create slice, as in
+  `server/features/files/use-cases/create-file/create-file.repository.ts`.
+  Errors: `server/features/contacts/contact.errors.ts`.
+- **To move:** move the function, not the whole file, and delete a slice file left empty. Update the imports and
+  `git grep` the old path in `.claude/` and `docs/onboarding/`: the harness test fails on a path that is gone.
+  A test of the function itself moves to the root's `tests/`; a test of the use case stays.
+- Two use cases that do the same steps each keep their own copy until that causes a bug.
+- Two named exceptions: `contacts.registry.ts` and `contact.contract.ts` import from the export slice.
+
+## 3. Effects (only when something must react to a change)
+
+- **Events:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids, each event naming its
+  subject). Emit one from every write the reaction depends on, in that use case's transaction.
+  Rule: `.claude/rules/server/events.md`.
+- **In a feature that already has events,** reuse one that describes the change. For a new event, go through
+  the feature's subscribers: each lists its events by name, so search and NATS ignore one that isn't added.
+- **A subscriber or job is a slice,** built one at a time like a use case, with its own tests but no contract or page:
+  - `<action>.subscriber.ts`, called from `register<Entity>Subscribers()` in `<feature>.registry.ts`. The first
+    one adds that function to `server/events/app.subscribers.ts`.
+    Reference: `server/features/contacts/contacts.registry.ts`.
+  - `<action>.job.ts` and `<action>.job-handler.ts` (for a schedule, a `.cron.ts` beside them and a `cron-*`
+    compose service). Contracts are listed in `<feature>.jobs.ts`, handlers in `<feature>.registry.ts`; the
+    first one adds those lists to `server/jobs/app.jobs.ts` and `server/jobs/app.job-handlers.ts`.
+    `pnpm cli:dev migrate` creates the queue.
+    Reference: `server/features/exports/`. Rule: `.claude/rules/server/jobs.md`.
+- **An endpoint that hands work to a job** (as the CSV export): build the job slice first, since its use case
+  can be tested directly, then the endpoint that enqueues it.
+- **Search comes last:** it needs events from create, update and delete. Put the collection and collector in
+  `search/` at the feature root, register them in `server/features/search/search-collections.ts`, add the collection to
+  `searchCollectionsStep([…])` in `server/cli.ts` and run `pnpm cli:dev migrate`, which
+  creates only the collections listed there. Add the sync subscriber, and only then switch the list to Typesense.
+  Reference: `server/features/contacts/search/`. Rule: `.claude/rules/server/search.md`.
 
 ## Done when
 
+**Each use case,** before the next one starts:
+
 ```bash
-pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm test:e2e
+pnpm lint && pnpm typecheck && pnpm test:unit
+pnpm vitest run --project integration server/features/<feature>/use-cases/<action>
+pnpm vitest run --project e2e server/features/<feature>/use-cases/<action>
 ```
 
-all pass (stop the compose app services before e2e), the PR's CI run (which adds the full-stack suite) is green, and the feature works in `pnpm dev`
-signed in as `admin@udda.local`.
+all pass (skip a suite the slice has no tests for; stop the compose app services before e2e), and it works in
+`pnpm dev` signed in as `admin@udda.local`.
+
+**The feature:** the PR's CI run, which runs every suite, is green.
