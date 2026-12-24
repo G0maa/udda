@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ContactUuid } from '../../../contact.uuid'
+import type { ContactUuid } from '../../../contact.schemas'
 import { toContactIndexItem, toSearchParams } from '../view-contact-index.params'
 
 const pagination = { limit: 20, offset: 40 }

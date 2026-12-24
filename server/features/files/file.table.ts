@@ -4,7 +4,7 @@ import type { MimeTypeValue } from '../../../layers/platform/server/lib/files/mi
 import { timestamps, timestamptzColumn } from '../../db/columns'
 import { user } from '../users/user.table'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { FileUuid } from './file.uuid'
+import type { FileUuid } from './file.schemas'
 
 export const file = pgTable('file', {
   uuid: uuid().$type<FileUuid>().default(sql`uuid_generate_v4()`).primaryKey().notNull(),

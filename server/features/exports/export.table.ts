@@ -4,8 +4,8 @@ import { timestamps } from '../../db/columns'
 import { file } from '../files/file.table'
 import { user } from '../users/user.table'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { FileUuid } from '../files/file.uuid'
-import type { ExportUuid } from './export.uuid'
+import type { FileUuid } from '../files/file.schemas'
+import type { ExportUuid } from './export.schemas'
 
 export const exportStatus = pgEnum('export_status', ['created', 'succeeded', 'failed'])
 export const exportType = pgEnum('export_type', ['contact_csv'])

@@ -1,5 +1,5 @@
 import { NotFoundApiError } from '~~/layers/platform/server/lib/errors'
-import type { ContactUuid } from './contact.uuid'
+import type { ContactUuid } from './contact.schemas'
 
 export class ContactNotFoundError extends NotFoundApiError {
   readonly code = 'contact_not_found'

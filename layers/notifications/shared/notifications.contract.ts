@@ -1,7 +1,7 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
 import { UserUuid } from '@udda/platform/shared/user.uuid'
-import { NotificationUuid } from './notification.uuid'
+import { NotificationUuid } from './notification.schemas'
 
 /** Permissions the notification procedures require. */
 export const NOTIFICATION_PERMISSIONS = {

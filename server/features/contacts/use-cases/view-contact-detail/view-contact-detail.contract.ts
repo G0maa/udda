@@ -2,8 +2,7 @@ import { oc } from '@orpc/contract'
 import { z } from 'zod'
 import { MonetarySchema } from '#shared/schemas/monetary.schema'
 import { FileSchema, PresignedFileSchema } from '../../../files/file.schemas'
-import { ContactInputSchema } from '../../contact.schemas'
-import { ContactUuid } from '../../contact.uuid'
+import { ContactInputSchema, ContactUuid } from '../../contact.schemas'
 
 // The detail response returns the file objects, not the uuids.
 const { fileUuid: _fileUuid, avatarUuid: _avatarUuid, ...ContactDetailFields } = ContactInputSchema.shape

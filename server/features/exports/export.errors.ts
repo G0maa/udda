@@ -1,5 +1,5 @@
 import { NotFoundApiError } from '~~/layers/platform/server/lib/errors'
-import type { ExportUuid } from './export.uuid'
+import type { ExportUuid } from './export.schemas'
 
 export class ExportNotFoundError extends NotFoundApiError {
   readonly code = 'export_not_found'

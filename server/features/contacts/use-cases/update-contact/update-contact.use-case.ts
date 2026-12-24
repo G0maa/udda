@@ -9,7 +9,7 @@ import { contactUpdated } from '../../contact.events'
 import { requestToContactRow } from '../../contact.mappers'
 import { updateContactRow } from './update-contact.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { ContactUuid } from '../../contact.uuid'
+import type { ContactUuid } from '../../contact.schemas'
 
 export async function updateContact(db: DrizzleDb, uuid: ContactUuid, input: z.output<typeof ContactUpdateSchema>, actorUuid: UserUuid): Promise<void> {
   for (const fileUuid of [input.fileUuid, input.avatarUuid]) {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { NotificationUuid } from '../../../../shared/notification.uuid'
+import { NotificationUuid } from '../../../../shared/notification.schemas'
 import { useNotificationsTestDb } from '../../../tests/notifications-test-setup'
 import { markNotificationAsRead } from '../mark-notification-as-read.use-case'
 

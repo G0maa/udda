@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { z } from 'zod'
 import type { ContactInputSchema } from '~~/server/features/contacts/contact.schemas'
 import { requestToContactRow } from '../contact.mappers'
-import type { FileUuid } from '../../files/file.uuid'
+import type { FileUuid } from '../../files/file.schemas'
 
 const emptyInput: z.output<typeof ContactInputSchema> = {
   firstName: null, lastName: null, email: null, phone: null, address: null, discount: null, balance: null, birthDate: null, fileUuid: null, avatarUuid: null,

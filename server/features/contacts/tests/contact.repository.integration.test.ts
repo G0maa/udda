@@ -6,8 +6,8 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as schema from '~~/server/db/schema'
 import { TEST_DATABASE_URL } from '~~/test/support/env'
 import { type ContactValues, insertContact } from '../contact.repository'
-import { FileUuid } from '../../files/file.uuid'
-import type { ContactUuid } from '../contact.uuid'
+import { FileUuid } from '../../files/file.schemas'
+import type { ContactUuid } from '../contact.schemas'
 
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL })
 const db = drizzle({ client: pool, schema })

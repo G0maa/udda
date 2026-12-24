@@ -1,5 +1,5 @@
 import { defineDomainEvent } from '~~/layers/platform/server/lib/events/bus'
-import type { ContactUuid } from './contact.uuid'
+import type { ContactUuid } from './contact.schemas'
 
 export interface ContactEventContent { contactUuid: ContactUuid }
 

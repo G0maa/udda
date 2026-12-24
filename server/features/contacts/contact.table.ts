@@ -4,8 +4,8 @@ import type { AddressDto } from '../../../shared/schemas/address.schema'
 import type { MonetaryDto } from '../../../shared/schemas/monetary.schema'
 import { isoDate, timestamps, timestamptzColumn } from '../../db/columns'
 import { file } from '../files/file.table'
-import type { FileUuid } from '../files/file.uuid'
-import type { ContactUuid } from './contact.uuid'
+import type { FileUuid } from '../files/file.schemas'
+import type { ContactUuid } from './contact.schemas'
 
 export const contact = pgTable('contact', {
   uuid: uuid().$type<ContactUuid>().default(sql`uuid_generate_v4()`).primaryKey().notNull(),

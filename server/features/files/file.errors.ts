@@ -1,5 +1,5 @@
 import { NotFoundApiError } from '~~/layers/platform/server/lib/errors'
-import type { FileUuid } from './file.uuid'
+import type { FileUuid } from './file.schemas'
 
 export class FileNotFoundError extends NotFoundApiError {
   readonly code = 'file_not_found'

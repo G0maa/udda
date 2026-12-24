@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { FileRow } from '../../../../files/file.repository'
-import type { FileUuid } from '../../../../files/file.uuid'
+import type { FileUuid } from '../../../../files/file.schemas'
 import type { ContactRow } from '../../../contact.repository'
-import type { ContactUuid } from '../../../contact.uuid'
+import type { ContactUuid } from '../../../contact.schemas'
 import { contactRowToDetailResponse } from '../view-contact-detail.mapper'
 
 const noFiles = { file: null, avatar: null }

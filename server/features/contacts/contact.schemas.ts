@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { PhoneSchema } from '#shared/value-objects/phone'
 import { AddressSchema } from '#shared/schemas/address.schema'
 import { MonetarySchema } from '#shared/schemas/monetary.schema'
-import { FileUuid } from '../files/file.uuid'
+import { FileUuid } from '../files/file.schemas'
+
+export const ContactUuid = z.uuid().brand<'ContactUuid'>()
+export type ContactUuid = z.output<typeof ContactUuid>
 
 /** Monetary input: EUR only, precision at most 4, not negative. */
 const EurSchema = MonetarySchema.extend({ currency: z.literal('EUR'), amount: z.number().int().min(0), precision: z.number().int().min(0).max(4) })

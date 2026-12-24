@@ -1,6 +1,6 @@
 import { oc } from '@orpc/contract'
 import { z } from 'zod'
-import { ExportUuid } from '../../export.uuid'
+import { ExportUuid } from '../../export.schemas'
 
 // The CSV is made by a job.
 export const requestContactExportContract = oc

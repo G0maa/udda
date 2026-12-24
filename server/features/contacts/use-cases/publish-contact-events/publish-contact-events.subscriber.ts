@@ -4,7 +4,7 @@ import { outboundPublishJob } from '~~/layers/platform/server/lib/outbound/outbo
 import { enqueue } from '~~/layers/platform/server/utils/jobs'
 import { events } from '../../../../events/app.bus'
 import { contactCreated, contactDeleted, contactUpdated } from '../../contact.events'
-import type { ContactUuid } from '../../contact.uuid'
+import type { ContactUuid } from '../../contact.schemas'
 
 export const OUTBOUND_SOURCE = 'udda'
 

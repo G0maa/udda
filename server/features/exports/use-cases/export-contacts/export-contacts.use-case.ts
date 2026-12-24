@@ -4,10 +4,10 @@ import { type DrizzleDb, toSqlExecutor } from '../../../../db/drizzle'
 import { events } from '../../../../events/app.bus'
 import { toCsv } from './csv'
 import { exportSucceeded } from '../../export.events'
-import type { ExportUuid } from '../../export.uuid'
+import type { ExportUuid } from '../../export.schemas'
 import type { ExportContactsData } from '../../export-contacts.job'
 import { completeExport, findExportStatus, findLiveContacts, insertExportFile, lockCreatedExport } from './export-contacts.repository'
-import { FileUuid } from '../../../files/file.uuid'
+import { FileUuid } from '../../../files/file.schemas'
 
 /** CSV columns (English keys). */
 export const CONTACT_CSV_COLUMNS = ['uuid', 'firstName', 'lastName', 'email', 'phone']

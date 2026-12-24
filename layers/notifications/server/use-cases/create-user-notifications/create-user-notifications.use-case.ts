@@ -4,7 +4,7 @@ import { notificationTypeConfig, useNotifications } from '../../notifications.co
 import { userNotificationCreated } from '../../notification.events'
 import { findNotification, findRecipients, insertUserNotifications } from './create-user-notifications.repository'
 import type { UserUuid } from '@udda/platform/shared/user.uuid'
-import type { NotificationUuid } from '../../../shared/notification.uuid'
+import type { NotificationUuid } from '../../../shared/notification.schemas'
 
 const BATCH_SIZE = 500
 
