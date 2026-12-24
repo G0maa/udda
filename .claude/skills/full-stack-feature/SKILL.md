@@ -67,7 +67,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
    Rules: `.claude/rules/server/jobs.md`, `.claude/rules/server/search.md`.
 
 9. **Client data:** `app/features/<feature>/<entity>.queries.ts` and `.mutations.ts` with keys
-   under `['<feature>', …]`. Reference: `app/features/contacts/contact.queries.ts`.
+   under `['<feature>', …]`, and `<entity>.types.ts` naming the types from `ContractInputs` and `ContractOutputs`.
+   Reference: `app/features/contacts/contact.queries.ts`, `contact.types.ts`.
    Rule: `.claude/rules/app/data-fetching.md`.
 
 10. **Pages and components:** `app/pages/<feature>/index.vue` (+ `[<entity>Uuid].vue`),
