@@ -13,7 +13,6 @@ Build your first use case on the server, as one slice: a folder that holds every
 - `server/features/contacts/contact.schemas.ts`
 - `server/features/contacts/contact.contract.ts`
 - `server/features/contacts/contacts.registry.ts`
-- `server/features/contacts/contact.mappers.ts`
 - `server/features/contacts/contact.repository.ts`
 - `shared/app.contract.ts`
 - `server/features/app.router.ts`
@@ -33,8 +32,7 @@ Build your first use case on the server, as one slice: a folder that holds every
 ## Done when
 - [ ] A `POST` under `/v1/…` has a method, path, tag, summary, and zod input and output, and answers 201.
 - [ ] The use case writes inside one `db.transaction`.
-- [ ] A unit test covers the mapper from request to row; `pnpm test:unit` passes.
-- [ ] The slice's `<verb>-<entity>.e2e.test.ts` covers a 201 with the stored row and its owner, a 400 on invalid input, and a 403 as your limited user.
+- [ ] The slice's `<verb>-<entity>.e2e.test.ts` covers a 201 whose stored row holds every field you sent and its owner, a 400 on invalid input, and a 403 as your limited user.
 - [ ] `pnpm test:e2e` passes, including the check in `test/e2e/api.e2e.test.ts` that every registered procedure is in the OpenAPI document. Stop the app containers first if they run (`docker compose stop web1 web2 worker consumer proxy`): they share the queues with the suite.
 - [ ] You signed in through Zitadel as `admin@udda.local` and called it yourself. There is no page yet, but a `fetch` from the browser console of a signed-in page sends your session.
 - [ ] Your tests leave no rows behind.

@@ -2,14 +2,13 @@ import { and, asc, gt, gte, isNotNull, isNull, type SQL } from 'drizzle-orm'
 import { contact } from '~~/server/db/schema'
 import type { Collector } from '~~/layers/platform/server/lib/search/collection'
 import type { DrizzleExecutor } from '../../../db/drizzle'
-import type { ContactRow } from '../contact.repository'
 import type { ContactUuid } from '../contact.schemas'
 import type { TypesenseContact } from './contact.collection'
 
 const BATCH_SIZE = 1_000
 
 /** Missing values are left out (Typesense optional fields). */
-export function toTypesenseContact(row: Pick<ContactRow, 'uuid' | 'firstName' | 'lastName' | 'email' | 'phone' | 'isActive' | 'address'>): TypesenseContact {
+export function toTypesenseContact(row: Pick<typeof contact.$inferSelect, 'uuid' | 'firstName' | 'lastName' | 'email' | 'phone' | 'isActive' | 'address'>): TypesenseContact {
   const address = row.address
   const document: TypesenseContact = {
     id: row.uuid,

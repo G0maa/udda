@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { FileRow } from '../../../../files/file.repository'
+import type { contact, file } from '~~/server/db/schema'
 import type { FileUuid } from '../../../../files/file.schemas'
-import type { ContactRow } from '../../../contact.repository'
 import type { ContactUuid } from '../../../contact.schemas'
 import { contactRowToDetailResponse } from '../view-contact-detail.mapper'
 
 const noFiles = { file: null, avatar: null }
 
-const emptyRow: ContactRow = {
+const emptyRow: typeof contact.$inferSelect = {
   uuid: 'c-1' as ContactUuid, createdAt: '2026-10-18T09:00:00.000Z', updatedAt: '2026-10-18T09:00:00.000Z', deletedAt: null, isActive: true,
   firstName: null, lastName: null, email: null, phone: null, fileUuid: null, avatarUuid: null, discount: null, birthDate: null, balance: null, address: null,
 }
@@ -23,7 +22,7 @@ describe('contactRowToDetailResponse', () => {
 
   it('maps the file and the presigned avatar onto the detail', () => {
     const avatar = { uuid: 'a-1' as FileUuid, name: 'me.png', mimeType: 'image/png' as const, url: 'http://s3/a-1', blurHash: null, variants: [] }
-    const fileRow = { uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' as const } as FileRow
+    const fileRow = { uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' as const } as typeof file.$inferSelect
     const dto = contactRowToDetailResponse({ ...emptyRow, fileUuid: 'f-1' as FileUuid, avatarUuid: 'a-1' as FileUuid }, { file: fileRow, avatar })
     expect(dto.file).toEqual({ uuid: 'f-1', name: 'cv.pdf', mimeType: 'application/pdf' })
     expect(dto.avatar).toEqual(avatar)

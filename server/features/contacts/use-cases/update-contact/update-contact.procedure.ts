@@ -5,4 +5,4 @@ import { authed } from '../../../app.implementer'
 import { updateContact } from './update-contact.use-case'
 
 export const updateContactProcedure = authed.contacts.update.use(requirePermissions(PERMISSIONS.CONTACT_UPDATE))
-  .handler(async ({ input: { uuid, ...input }, context }) => { await updateContact(useDrizzle(), uuid, input, context.user.uuid) })
+  .handler(async ({ input, context }) => { await updateContact(useDrizzle(), input, context.user.uuid) })
