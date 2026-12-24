@@ -3,10 +3,10 @@ paths:
   - '**/*.contract.ts'
   - '**/*.schemas.ts'
   - 'shared/schemas/*.schema.ts'
-  - 'server/features/**/*.router.ts'
+  - 'server/features/**/*.registry.ts'
   - 'server/features/**/*.procedure.ts'
   - 'server/features/app.router.ts'
-  - 'layers/*/server/*.router.ts'
+  - 'layers/*/server/*.registry.ts'
   - 'layers/*/server/**/*.procedure.ts'
 ---
 
@@ -27,7 +27,7 @@ export const createContactContract = oc
 ```
 
 Why: the output schema is what mobile clients and the OpenAPI document see. A procedure without
-`.output` leaks whatever the use case returns. An id is its entity's brand (`ContactUuid`, from `contact.uuid.ts`), not `z.uuid()`, so the procedure hands the use case a typed id. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring `<entity>.router.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract, schema and `*.uuid` files.
+`.output` leaks whatever the use case returns. An id is its entity's brand (`ContactUuid`, from `contact.schemas.ts`), not `z.uuid()`, so the procedure hands the use case a typed id. Add the feature's contract to `shared/app.contract.ts`, and a new operation's contract to `<entity>.contract.ts` (the map mirroring the router in `<feature>.registry.ts`). Contract and schema files are bundled for the browser, so an ESLint rule (`no-restricted-imports` in `eslint.config.mjs`) allows them only zod, `@orpc/contract`, `#shared`, a layer's `shared/`, `@udda/platform/server/lib/files/mime-type` and other contract and schema files.
 
 ## A schema lives in the contract that owns it
 
@@ -39,15 +39,15 @@ export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boole
 export const ContactUpdateSchema = ContactInputSchema.extend({ isActive: z.boolean() })
 ```
 
-Why: the slice then holds its whole input and output. `<entity>.schemas.ts` exists only for schemas
-that several slices, a feature-root file or another feature use (`ContactInputSchema`, `FileSchema`).
+Why: the slice then holds its whole input and output. `<entity>.schemas.ts` holds the entity's brand, plus only
+the schemas that several slices, a feature-root file or another feature use (`ContactInputSchema`, `FileSchema`).
 `shared/app.contract.ts` re-exports, one by one, the types and schemas `app/` needs (a form that validates with
 the contract's schema adds an `export { … }` there).
 
 ## One procedure per slice, the handler is one call to a use case
 
 ```ts
-// WRONG — the router holds the handlers (as contact.router.ts did before the slices)
+// WRONG — the router holds the handlers
 create: authed.contacts.create.use(requirePermissions(PERMISSIONS.CONTACT_CREATE))
   .handler(({ input, context }) => createContact(useDrizzle(), input, context.user.uuid)),
 
@@ -62,7 +62,7 @@ procedure only maps transport to it: input, the user, the database. It never que
 ## The router is a map of procedures
 
 ```ts
-// RIGHT — server/features/contacts/contact.router.ts
+// RIGHT — server/features/contacts/contacts.registry.ts
 export const contactRouter = {
   list: viewContactIndexProcedure,
   create: createContactProcedure,
@@ -104,5 +104,6 @@ the JSON:API error body (`{ errors: [{ status, code, detail, meta }] }`) that cl
 
 ## Register the router
 
-Feature routers (`<entity>.router.ts`, a map of `.procedure.ts` slices) are plain objects merged in `server/features/app.router.ts`. A layer exports its own
-router (`layers/notifications/server/notifications.router.ts`) and the app mounts it there too.
+A feature's router is the first export of `<feature>.registry.ts`: a plain map of its `.procedure.ts` slices,
+merged in `server/features/app.router.ts`. A layer's is in
+`layers/notifications/server/notifications.registry.ts`, and the app mounts it there too.

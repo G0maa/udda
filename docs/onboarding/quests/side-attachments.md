@@ -7,7 +7,7 @@ track: side
 Let a todo carry file attachments. The browser uploads straight to object storage with a presigned URL, so the file bytes never pass through the web replicas. The API only creates a file row, hands out the URL, and confirms the upload afterwards. This keeps replicas stateless and large uploads off the Node process.
 
 ## Look at
-- `server/features/files/file.router.ts`
+- `server/features/files/files.registry.ts`
 - `server/features/files/file-presigner.ts`
 - `layers/platform/server/lib/files/storage.ts`
 - `layers/platform/server/lib/files/keys.ts`

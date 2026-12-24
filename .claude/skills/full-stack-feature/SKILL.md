@@ -13,8 +13,8 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 
 ## Steps
 
-1. **Contract:** in the feature, `<entity>.uuid.ts` (the branded `<Entity>Uuid` zod schema and type,
-   importing only zod; used wherever the id appears), `<entity>.schemas.ts` (only zod schemas that several slices, a feature-root file or another feature use),
+1. **Contract:** in the feature, `<entity>.schemas.ts` (starts with the branded `<Entity>Uuid` zod schema and
+   type, used wherever the id appears; then only zod schemas that several slices, a feature-root file or another feature use),
    `use-cases/<verb>-<entity>/<verb>-<entity>.contract.ts` (the operation's own zod schemas and one `oc` route per endpoint:
    `.route({ method, path: '/v1/…', tags, summary })`) and `<entity>.contract.ts` (the map of them),
    added to `shared/app.contract.ts`. Reference: `server/features/contacts/contact.schemas.ts`,
@@ -41,26 +41,26 @@ Throughout, `<feature>` is plural (`contacts`), `<entity>` singular (`contact`).
 5. **Slices:** one folder per action, `server/features/<feature>/use-cases/<verb>-<entity>/`, with
    `<action>.use-case.ts` (one function, database first, writes in one transaction), its
    `<action>.procedure.ts`, an optional `<action>.repository.ts` and a `tests/` folder. Slices never
-   import each other: code two slices need lives at the feature root, and a feature imports another feature's root files only. Two use cases that do the same steps each keep their own copy until that causes a bug. Exceptions: `contact.router.ts` / `contact.contract.ts` import the export slice's procedure / contract.
+   import each other: code two slices need lives at the feature root, and a feature imports another feature's root files only. Two use cases that do the same steps each keep their own copy until that causes a bug. Exceptions: `contacts.registry.ts` / `contact.contract.ts` import the export slice's procedure / contract.
    Reference: `server/features/contacts/use-cases/`. Rule: `.claude/rules/server/use-case.md`.
 
 6. **Procedures and permissions:** each `<action>.procedure.ts` is
    `authed.<feature>.<name>.use(requirePermissions(PERMISSIONS.<ENTITY>_<ACTION>)).handler(…)` calling the
-   use case. `<entity>.router.ts` is only a map of these procedures, merged into
+   use case. The router is only a map of these procedures in `<feature>.registry.ts`, merged into
    `server/features/app.router.ts`. Add each new permission to `shared/app.permissions.ts`, use the
    constant, then grant it to the roles that need it in a
    migration (`role.permissions`), and give the e2e test users what the tests need.
-   Reference: `server/features/contacts/contact.router.ts`.
+   Reference: `server/features/contacts/contacts.registry.ts`.
 
 7. **Events and subscribers:** `<entity>.events.ts` (`defineDomainEvent`, content holding branded ids) at the root, emitted in the
    use case's transaction. A subscriber is a slice (`use-cases/<action>/<action>.subscriber.ts`),
-   registered from `<feature>.subscribers.ts` (`register<Feature>Subscribers()`), which
-   `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contact.subscribers.ts`.
+   registered from `register<Feature>Subscribers()` in `<feature>.registry.ts`, which
+   `server/events/app.subscribers.ts` calls. Reference: `server/features/contacts/contacts.registry.ts`.
    Rule: `.claude/rules/server/events.md`.
 
 8. **Jobs and search (only if needed):** a job is a slice with `<action>.job.ts` and
    `<action>.job-handler.ts` (a `.cron.ts` beside it for a schedule, plus a `cron-*` compose
-   service); list them in `<feature>.jobs.ts` and `<feature>.job-handlers.ts`, which
+   service); list contracts in `<feature>.jobs.ts` and handlers in `<feature>.registry.ts`, which
    `server/jobs/app.jobs.ts` and `server/jobs/app.job-handlers.ts` spread. A Typesense collection + collector
    go in `<feature>/search/`, registered in `server/features/search/search-collections.ts`, synced
    through the entity event. Reference: `server/features/exports/`, `server/features/contacts/search/`.

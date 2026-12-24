@@ -3,13 +3,13 @@ paths:
   - 'server/**/*.job.ts'
   - 'server/**/*.cron.ts'
   - 'server/**/*.job-handler.ts'
-  - 'server/**/*.job-handlers.ts'
+  - 'server/features/**/*.registry.ts'
   - 'server/**/*.jobs.ts'
   - 'server/jobs/**/*.ts'
   - 'layers/*/server/**/*.job.ts'
   - 'layers/*/server/**/*.job-handler.ts'
   - 'layers/*/server/*.jobs.ts'
-  - 'layers/*/server/*.job-handlers.ts'
+  - 'layers/*/server/*.registry.ts'
   - 'layers/platform/server/lib/jobs/**/*.ts'
 ---
 
@@ -18,14 +18,14 @@ paths:
 A job is two files in the slice that owns it: a pure **contract** (`<action>.job.ts`) and a thin
 **handler** (`<action>.job-handler.ts`). Handlers run only in the worker role (`NUXT_ROLE=worker`).
 
-## The contract uses relative imports and package names only
+## The contract uses relative imports, package names and `#shared` only
 
 ```ts
-// WRONG — esbuild bundles contracts into cli.mjs and does not know Nuxt aliases
+// WRONG — esbuild bundles contracts into cli.mjs and does not know Nuxt's `~~/`
 import { defineJob } from '~~/layers/platform/server/lib/jobs/define'
 
 // RIGHT — server/features/search/use-cases/sync-search-collection/sync-search-collection.job.ts
-// Job contract: relative imports and package names only (bundled into cli.mjs).
+// Job contracts: relative imports, package names and `#shared` only (bundled into cli.mjs).
 import { z } from 'zod'
 import { defineJob } from '../../../../layers/platform/server/lib/jobs/define'
 
@@ -39,7 +39,9 @@ export const searchSyncJob = defineJob({
 
 Why: `cli.mjs enqueue` and `cli.mjs migrate` (queue creation) import every contract through
 `server/jobs/app.jobs.ts` outside Nuxt. No auto-imports either (`useRuntimeConfig` is not there).
-The same holds for `<feature>.jobs.ts` and `*.cron.ts`.
+The same holds for `<feature>.jobs.ts` and `*.cron.ts`. `#shared` works because the root `package.json`
+maps it under `imports`, which esbuild and `tsx` follow. A layer has its own `package.json`, so it doesn't
+work in a layer's job contracts.
 
 ## The handler delegates to a use case
 
@@ -57,12 +59,13 @@ export const exportContactsJobHandler = defineJobHandler(exportContactsJob, asyn
 // WRONG — server/jobs/app.jobs.ts imports one file per use case
 import { exportContactsJob } from '../features/exports/use-cases/export-contacts/export-contacts.job'
 
-// RIGHT — server/features/search/search.jobs.ts, and search.job-handlers.ts for the handlers
+// RIGHT — server/features/search/search.jobs.ts, and search.registry.ts for the handlers
 export const searchJobs = [searchSyncJob, searchRebuildJob] as const
 // server/jobs/app.jobs.ts: [...searchJobs, ...exportJobs, outboundPublishJob, ...inboundJobs, ...notificationJobs]
 ```
 
-Why: a new job touches its feature's list, not the central files. `server/jobs/app.jobs.ts` and
+Why: a new job touches its feature's lists, not the central files. Contracts and handlers are apart because
+`cli.mjs` bundles the contracts, and a registry would pull the server into it. `server/jobs/app.jobs.ts` and
 `server/jobs/app.job-handlers.ts` hold only feature lists (a layer exports both, like
 `layers/notifications/server/notifications.jobs.ts`). A job that has no feature, like `outbound.publish`, sits
 beside its platform code (`layers/platform/server/lib/outbound/outbound-publish.job-handler.ts`).

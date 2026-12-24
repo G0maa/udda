@@ -10,7 +10,7 @@ Export a user's todos to CSV without holding the HTTP request open. The request 
 - `server/features/exports/use-cases/request-contact-export/`
 - `server/features/exports/use-cases/export-contacts/`
 - `server/features/exports/exports.jobs.ts`
-- `server/features/exports/exports.job-handlers.ts`
+- `server/features/exports/exports.registry.ts`
 - `server/jobs/app.jobs.ts`
 - `server/jobs/app.job-handlers.ts`
 - `.claude/rules/server/jobs.md`
