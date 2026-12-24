@@ -10,7 +10,7 @@ paths:
 
 Tests are written first and run against real services. A test sits in a `tests/` folder beside the
 code it covers. A test of one use case goes in that slice; `<feature>/tests/` is only for code that
-slices share (repositories, mappers) and for e2e setup helpers. The suffix names the suite
+slices share (repositories, schemas) and for e2e setup helpers. The suffix names the suite
 (`vitest.config.ts` projects); a file without one runs nowhere. `test/harness/harness.unit.test.ts`
 rejects a missing suffix and a test named after a slice outside that slice:
 
