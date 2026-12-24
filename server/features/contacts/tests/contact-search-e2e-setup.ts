@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { $fetch } from '@nuxt/test-utils/e2e'
-import type { ContactIndexItemDto } from '#shared/app.contract'
+import type { ContractOutputs } from '#shared/app.contract'
 import { USERS } from '~~/test/support/env'
 import { eventually } from '~~/test/support/eventually'
 import type { E2eApp } from '~~/test/e2e/use-e2e-app'
 import { emptyContact, type useContacts } from './contacts-e2e-setup'
 
-type ListResult = { items: ContactIndexItemDto[], meta: { total: number } }
+type ListResult = { items: ContractOutputs['contacts']['list']['items'], meta: { total: number } }
 
 export function useContactSearch({ bearer }: E2eApp, { createContact }: ReturnType<typeof useContacts>) {
   // One token in every test contact, so the assertions only see this file's contacts.

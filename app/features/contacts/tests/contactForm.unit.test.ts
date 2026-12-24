@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { ContactDetailDto } from '#shared/app.contract'
+import type { ContactDetailDto } from '../contact.types'
 import { contactFormSchema, fileSlotUuid, toContactCreateInput, toContactForm, toContactUpdateInput } from '../contactForm'
-import type { ContactUuid } from '~~/server/features/contacts/contact.schemas'
-import type { FileUuid } from '~~/server/features/files/file.schemas'
 
 const valid = { firstName: 'An', lastName: 'Peeters', email: '', phone: '', isActive: true }
 
 const detail: ContactDetailDto = {
-  uuid: 'c-1' as ContactUuid,
+  uuid: 'c-1' as ContactDetailDto['uuid'],
   createdAt: '2026-10-18T09:00:00.000Z',
   updatedAt: '2026-10-18T09:00:00.000Z',
   isActive: false,
@@ -19,8 +17,8 @@ const detail: ContactDetailDto = {
   discount: { amount: 125000, currency: 'EUR', precision: 4 },
   balance: null,
   birthDate: '1990-05-17',
-  file: { uuid: 'f-1' as FileUuid, name: 'cv.pdf', mimeType: 'application/pdf' },
-  avatar: { uuid: 'a-1' as FileUuid, name: 'me.png', mimeType: 'image/png', url: 'http://s3/a-1', blurHash: null, variants: [] },
+  file: { uuid: 'f-1' as NonNullable<ContactDetailDto['file']>['uuid'], name: 'cv.pdf', mimeType: 'application/pdf' },
+  avatar: { uuid: 'a-1' as NonNullable<ContactDetailDto['avatar']>['uuid'], name: 'me.png', mimeType: 'image/png', url: 'http://s3/a-1', blurHash: null, variants: [] },
 }
 
 describe('contact form', () => {

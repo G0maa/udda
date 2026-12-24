@@ -1,5 +1,5 @@
 import { useMutation, useQueryCache } from '@pinia/colada'
-import type { ContactCreateInput, ContactUpdateInput } from '#shared/app.contract'
+import type { ContactCreateInput, ContactUpdateInput } from './contact.types'
 
 /** The list refetched here can predate the search sync; `useContactList` refetches again when the sync lands. */
 function useContactMutation<TVars, TResult>(run: (vars: TVars) => Promise<TResult>) {
@@ -17,7 +17,7 @@ export function useCreateContact() {
 
 export function useUpdateContact() {
   const { $api } = useNuxtApp()
-  return useContactMutation((input: ContactUpdateInput & { uuid: string }) => $api.contacts.update(input))
+  return useContactMutation((input: ContactUpdateInput) => $api.contacts.update(input))
 }
 
 export function useDeleteContact() {

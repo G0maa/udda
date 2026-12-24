@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ContactIndexItemDto } from '#shared/app.contract'
+import type { ContactIndexItemDto } from '~/features/contacts/contact.types'
 import { PERMISSIONS } from '#shared/app.permissions'
 import ContactDeleteModal from '~/features/contacts/components/ContactDeleteModal.vue'
 import ContactExportButton from '~/features/contacts/components/ContactExportButton.vue'

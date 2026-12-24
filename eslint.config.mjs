@@ -26,4 +26,14 @@ export default withNuxt({
       }],
     }],
   },
+}, {
+  files: ['app/**/*.{ts,vue}', 'layers/*/app/**/*.{ts,vue}'],
+  rules: {
+    'no-restricted-imports': ['error', {
+      patterns: [{
+        regex: String.raw`(^|[/#])server/`,
+        message: 'The browser side imports nothing from a server/ folder, types included. Use shared/app.contract.ts (ContractInputs, ContractOutputs, a form\'s schema) or a layer\'s shared/.',
+      }],
+    }],
+  },
 })
