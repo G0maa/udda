@@ -10,6 +10,7 @@ import { FileUuid } from '../../../../files/file.schemas'
 import { insertContact } from '../../../contact.repository'
 import { ContactUuid } from '../../../contact.schemas'
 import { contactWithEveryField } from '../../../tests/contact-fixtures'
+import { ContactUpdateSchema } from '../update-contact.contract'
 import { updateContactRow } from '../update-contact.repository'
 import { updateContact } from '../update-contact.use-case'
 
@@ -45,6 +46,17 @@ describe('update contact', () => {
 
     const [row] = await db.select().from(schema.contact).where(eq(schema.contact.uuid, uuid))
     expect(row).toMatchObject({ ...input, discount: 125000 })
+  })
+
+  it('clears a discount', async () => {
+    const [admin] = await db.select({ uuid: schema.user.uuid }).from(schema.user).where(eq(schema.user.userId, USERS.admin.sub))
+    const uuid = await insertContact(db, { discount: 125000 })
+    created.push(uuid)
+
+    await updateContact(db, ContactUpdateSchema.parse({ ...empty, uuid, isActive: true }), admin!.uuid)
+
+    const [row] = await db.select().from(schema.contact).where(eq(schema.contact.uuid, uuid))
+    expect(row!.discount).toBeNull()
   })
 })
 
